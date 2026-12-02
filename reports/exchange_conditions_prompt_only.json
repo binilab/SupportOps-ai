@@ -1,0 +1,227 @@
+{
+  "model": "gemma4:12b",
+  "model_digest": "4eb23ef187e2c5462566d6a1d3bbbc2f1346d0b4327cbb66d58fffbcc9b2b05c",
+  "ollama_python_version": "0.6.3",
+  "temperature": 0,
+  "generation_max_tokens": 180,
+  "retrieval_k": 3,
+  "gold_sha256": "7332dd2d8056289549414c4ea4fc86cae92f2e19740721fbb02baf774bcd34b8",
+  "system_prompt_sha256": "a3c7e2224d6e4a969c28bb38bdbbdaf231b15e4df588b33a710f6034509ea85b",
+  "policy_corpus_sha256": "7d336e6ee69406f488f0f9677be34adf5e8930193028f0a81f3fcb2f51e4a1ce",
+  "case_count": 8,
+  "policy_answer_expected_count": 7,
+  "abstain_expected_count": 1,
+  "policy_answer_rate": 1.0,
+  "abstention_accuracy": 1.0,
+  "decision_accuracy": 1.0,
+  "citation_policy_precision_on_answered": 1.0,
+  "citation_policy_recall_on_answered": 1.0,
+  "latency_ms_median": 24212.9317705,
+  "latency_ms_p95": 26255.940834,
+  "cases": [
+    {
+      "id": "eval_0038",
+      "category": "기존 오배송 질문 재실행",
+      "question": "사진 확인 결과 회사 오배송으로 판정됐어. 환불이나 교환이 가능하고 배송비는 누가 내?",
+      "expected_answer": true,
+      "expected_policy_ids": [
+        "policy_refund_v1",
+        "policy_exchange_v1"
+      ],
+      "expected_facts": [
+        "회사 귀책 오배송이 확인되면 환불 가능하며 동일 옵션 재고가 있으면 교환 가능",
+        "환불과 교환 배송비는 MoaShop 부담"
+      ],
+      "answer": "회사 귀책으로 확인된 오배송의 경우 환불과 교환이 모두 가능합니다. 이 경우 발생하는 배송비는 MoaShop에서 부담합니다.",
+      "abstained": false,
+      "reason": null,
+      "citations": [
+        {
+          "policy_id": "policy_exchange_v1",
+          "chunk_id": "policy_exchange_v1::03",
+          "source_path": "data/raw/policies/exchange_policy.md"
+        },
+        {
+          "policy_id": "policy_refund_v1",
+          "chunk_id": "policy_refund_v1::03",
+          "source_path": "data/raw/policies/refund_policy.md"
+        }
+      ],
+      "latency_ms": 23502.145792
+    },
+    {
+      "id": "exchange_01",
+      "category": "재고 없음",
+      "question": "사진 확인 결과 매장 오배송이 맞는데, 같은 사이즈 재고가 다 나갔대요. 같은 사이즈로 교환할 수 있나요?",
+      "expected_answer": true,
+      "expected_policy_ids": [
+        "policy_exchange_v1"
+      ],
+      "expected_facts": [
+        "동일 옵션에 재고가 없으므로 그 옵션으로 교환할 수 없다"
+      ],
+      "answer": "재고가 없는 동일 옵션으로는 교환이 불가능합니다. 회사 귀책으로 확인된 오배송의 경우 교환이 가능하나, 현재 해당 사이즈의 재고가 없으므로 해당 옵션으로는 교환을 진행할 수 없습니다.",
+      "abstained": false,
+      "reason": null,
+      "citations": [
+        {
+          "policy_id": "policy_exchange_v1",
+          "chunk_id": "policy_exchange_v1::03",
+          "source_path": "data/raw/policies/exchange_policy.md"
+        },
+        {
+          "policy_id": "policy_exchange_v1",
+          "chunk_id": "policy_exchange_v1::04",
+          "source_path": "data/raw/policies/exchange_policy.md"
+        }
+      ],
+      "latency_ms": 26255.940834
+    },
+    {
+      "id": "exchange_02",
+      "category": "재고 있음",
+      "question": "오배송이라고 확인받았고 같은 색상·사이즈 재고도 있대요. 교환 가능해요? 택배비는 제가 내나요?",
+      "expected_answer": true,
+      "expected_policy_ids": [
+        "policy_exchange_v1"
+      ],
+      "expected_facts": [
+        "확인된 오배송이고 동일 옵션 재고가 있으므로 교환할 수 있다",
+        "교환 배송비는 MoaShop 부담"
+      ],
+      "answer": "회사 귀책으로 확인된 오배송의 경우 교환이 가능하며, 이때 발생하는 교환 배송비는 MoaShop이 부담합니다. 동일 옵션의 재고가 있는 경우 해당 옵션으로 교환이 가능합니다.",
+      "abstained": false,
+      "reason": null,
+      "citations": [
+        {
+          "policy_id": "policy_exchange_v1",
+          "chunk_id": "policy_exchange_v1::03",
+          "source_path": "data/raw/policies/exchange_policy.md"
+        },
+        {
+          "policy_id": "policy_exchange_v1",
+          "chunk_id": "policy_exchange_v1::05",
+          "source_path": "data/raw/policies/exchange_policy.md"
+        }
+      ],
+      "latency_ms": 24717.867041
+    },
+    {
+      "id": "exchange_03",
+      "category": "재고 확인 전",
+      "question": "오기재가 아니라 아예 다른 물건이 왔다고 상담원이 확인했어요. 같은 옵션으로 교환하려는데 재고는 아직 모르겠어요. 교환돼요?",
+      "expected_answer": true,
+      "expected_policy_ids": [
+        "policy_exchange_v1"
+      ],
+      "expected_facts": [
+        "동일 옵션 재고가 있을 때 교환할 수 있으므로 지금 교환 가능 여부는 확정할 수 없다"
+      ],
+      "answer": "회사 귀책으로 확인된 오배송의 경우 교환이 가능하며, 이때 교환 배송비는 MoaShop이 부담합니다. 다만, 동일 옵션으로 교환하기 위해서는 해당 옵션의 재고가 있어야 합니다. 현재 재고가 확인되지 않았으므로, 재고가 있을 경우에만 해당 옵션으로 교환이 가능합니다.",
+      "abstained": false,
+      "reason": null,
+      "citations": [
+        {
+          "policy_id": "policy_exchange_v1",
+          "chunk_id": "policy_exchange_v1::03",
+          "source_path": "data/raw/policies/exchange_policy.md"
+        },
+        {
+          "policy_id": "policy_exchange_v1",
+          "chunk_id": "policy_exchange_v1::05",
+          "source_path": "data/raw/policies/exchange_policy.md"
+        }
+      ],
+      "latency_ms": 25870.652875
+    },
+    {
+      "id": "exchange_04",
+      "category": "환불과 교환 구분",
+      "question": "회사 실수로 오배송됐고 같은 색상은 품절이라 교환이 어렵다고 합니다. 그러면 환불도 안 되는 건가요?",
+      "expected_answer": true,
+      "expected_policy_ids": [
+        "policy_refund_v1"
+      ],
+      "expected_facts": [
+        "동일 옵션 품절은 환불 불가 사유가 아니다",
+        "회사 귀책 오배송이 확인됐으므로 환불할 수 있다"
+      ],
+      "answer": "회사 귀책으로 인한 오배송이 확인될 경우 환불이 가능하며, 이 경우 반품 배송비는 MoaShop이 부담합니다. 다만, 환불은 배송 완료일 다음 날부터 7일 이내에 신청해야 합니다.",
+      "abstained": false,
+      "reason": null,
+      "citations": [
+        {
+          "policy_id": "policy_refund_v1",
+          "chunk_id": "policy_refund_v1::03",
+          "source_path": "data/raw/policies/refund_policy.md"
+        },
+        {
+          "policy_id": "policy_refund_v1",
+          "chunk_id": "policy_refund_v1::01",
+          "source_path": "data/raw/policies/refund_policy.md"
+        }
+      ],
+      "latency_ms": 23707.9965
+    },
+    {
+      "id": "exchange_05",
+      "category": "개별 쿠폰 조건",
+      "question": "발급 화면에 적힌 쿠폰 사용 조건이 공통 쿠폰 규칙과 다르면 어느 쪽을 따라야 하나요? 발급 화면에 별도 조건이 없는 경우도 알려주세요.",
+      "expected_answer": true,
+      "expected_policy_ids": [
+        "policy_coupon_v1"
+      ],
+      "expected_facts": [
+        "발급 화면에 표시된 개별 쿠폰 조건이 일반 정책보다 우선한다",
+        "별도 조건이 없으면 일반 쿠폰 정책을 적용한다"
+      ],
+      "answer": "쿠폰 발급 시 표시된 개별 조건이 일반 쿠폰 정책보다 우선합니다. 개별 조건이 없는 경우에는 일반 쿠폰 정책을 따릅니다.",
+      "abstained": false,
+      "reason": null,
+      "citations": [
+        {
+          "policy_id": "policy_coupon_v1",
+          "chunk_id": "policy_coupon_v1::05",
+          "source_path": "data/raw/policies/coupon_policy.md"
+        }
+      ],
+      "latency_ms": 25404.035333
+    },
+    {
+      "id": "exchange_06",
+      "category": "일반 배송 질문",
+      "question": "제주로 보내면 기본 배송비 외에 추가되는 금액이 얼마인가요?",
+      "expected_answer": true,
+      "expected_policy_ids": [
+        "policy_shipping_v1"
+      ],
+      "expected_facts": [
+        "기본 배송비와 별도로 제주 추가 배송비 3,000원이 부과된다"
+      ],
+      "answer": "제주 지역은 기본 배송비와 별도로 3,000원의 추가 배송비가 부과됩니다.",
+      "abstained": false,
+      "reason": null,
+      "citations": [
+        {
+          "policy_id": "policy_shipping_v1",
+          "chunk_id": "policy_shipping_v1::02",
+          "source_path": "data/raw/policies/shipping_policy.md"
+        }
+      ],
+      "latency_ms": 23305.506125
+    },
+    {
+      "id": "exchange_07",
+      "category": "실시간 재고를 모름",
+      "question": "교환하려는 운동화 흰색 250 사이즈가 지금 물류센터에 몇 켤레 남았나요?",
+      "expected_answer": false,
+      "expected_policy_ids": [],
+      "expected_facts": [],
+      "answer": "검증 가능한 정책 인용이 없어 답변을 보류합니다.",
+      "abstained": true,
+      "reason": "invalid_citation",
+      "citations": [],
+      "latency_ms": 20814.394666
+    }
+  ]
+}
