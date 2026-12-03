@@ -1,6 +1,6 @@
 """정책 질문에 근거 기반 답변을 만든다 (RAG).
 
-흐름: 범위 밖 질문 거르기 → 정책 검색 → LLM 답변 생성 → 인용 검증.
+흐름: 범위 밖 질문 거르기 → 정책 검색 → LLM 답변 생성 → 인용 검증 → 필수 조건 확인.
 LLM이 근거로 받은 청크 ID만 인용할 수 있고, 형식이 틀리거나 인용이 맞지 않으면
 답변을 내보내지 않고 보류(abstain)한다. 틀린 답보다 "확인할 수 없다"가 낫다는 원칙이다.
 """
@@ -15,6 +15,7 @@ from typing import Protocol
 
 from ollama import Client
 
+from supportops.conditions import AddedCondition, add_missing_conditions
 from supportops.lexical import PolicyChunk, PolicyHit
 from supportops.usage import record_usage
 
@@ -58,12 +59,16 @@ class Citation:
 
 @dataclass(frozen=True)
 class RagAnswer:
-    """RAG 결과. 보류했으면 abstained=True이고 reason에 이유 코드가 들어간다."""
+    """RAG 결과. 보류했으면 abstained=True이고 reason에 이유 코드가 들어간다.
+
+    added_conditions에는 모델 답변에 빠져 코드가 덧붙인 필수 조건이 들어간다.
+    """
 
     answer: str
     abstained: bool
     citations: tuple[Citation, ...]
     reason: str | None = None
+    added_conditions: tuple[AddedCondition, ...] = ()
 
 
 class PolicyRetriever(Protocol):
@@ -132,6 +137,9 @@ class PolicyRAG:
         - 검색된 근거가 없을 때
         - 모델 출력 형식이 틀렸거나 모델이 스스로 보류했을 때
         - 인용한 청크 ID가 실제로 넘겨준 근거에 없을 때
+
+        답할 때는 인용한 조항의 필수 조건(예: 동일 옵션 재고)이 답변에 있는지 코드로 확인하고,
+        빠졌으면 조건 문장을 덧붙인다(conditions.py).
         """
         if not question.strip():
             return RagAnswer("질문을 입력해 주세요.", True, (), "empty_question")
@@ -174,8 +182,10 @@ class PolicyRAG:
         ):
             return RagAnswer("검증 가능한 정책 인용이 없어 답변을 보류합니다.", True, (), "invalid_citation")
         # dict.fromkeys로 순서를 유지하면서 중복 인용을 없앤다.
+        cited_ids = list(dict.fromkeys(ids))
         citations = tuple(
             Citation(chunks_by_id[item].policy_id, item, chunks_by_id[item].source_path)
-            for item in dict.fromkeys(ids)
+            for item in cited_ids
         )
-        return RagAnswer(output["answer"].strip(), False, citations)
+        text, added = add_missing_conditions(output["answer"].strip(), (chunks_by_id[item] for item in cited_ids))
+        return RagAnswer(text, False, citations, added_conditions=added)
