@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SupportOps AI · 상담원 보조</title>
+<style>
+  :root { --ink:#1d2430; --muted:#5b6472; --line:#d9dee6; --bg:#f3f5f8; --blue:#2563c9; --ok:#1d7a43; --okbg:#e3f4ea; --warn:#8a5a00; --warnbg:#fff3d6; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", "Noto Sans CJK KR", "Malgun Gothic", sans-serif; color:var(--ink); background:var(--bg); font-size:15px; }
+  header { background:#1f3a5f; color:#fff; padding:14px 28px; display:flex; align-items:baseline; gap:14px; }
+  header h1 { margin:0; font-size:19px; }
+  header p { margin:0; opacity:.8; font-size:13.5px; }
+  main { display:grid; grid-template-columns: 380px minmax(0, 1fr); gap:18px; padding:18px 28px; max-width:1280px; margin:0 auto; }
+  section { background:#fff; border:1px solid var(--line); border-radius:10px; padding:18px; }
+  h2 { font-size:15px; margin:0 0 12px; }
+  textarea { width:100%; min-height:96px; padding:10px; border:1px solid #c5ccd6; border-radius:8px; font:inherit; resize:vertical; }
+  label { font-size:13px; color:var(--muted); display:block; margin:12px 0 4px; }
+  input[type=date] { padding:6px 8px; border:1px solid #c5ccd6; border-radius:6px; font:inherit; }
+  .examples { display:flex; flex-direction:column; gap:6px; margin-top:14px; }
+  .examples button { text-align:left; background:#f6f7f9; border:1px solid var(--line); border-radius:8px; padding:8px 10px; font:inherit; font-size:13.5px; cursor:pointer; color:var(--ink); }
+  .examples button:hover { border-color:#9fb3d1; }
+  .ask { margin-top:14px; width:100%; background:var(--blue); color:#fff; border:0; border-radius:8px; padding:10px; font:inherit; font-weight:600; cursor:pointer; }
+  .ask:disabled { background:#9aa6b6; cursor:wait; }
+  .note { font-size:12.5px; color:var(--muted); margin-top:12px; line-height:1.6; }
+  .empty { color:var(--muted); font-size:14px; line-height:1.7; }
+  .status { display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:10px; }
+  .badge { font-size:12.5px; font-weight:600; border-radius:999px; padding:3px 10px; }
+  .badge.ok { background:var(--okbg); color:var(--ok); }
+  .badge.hold { background:var(--warnbg); color:var(--warn); }
+  .meta { font-size:12.5px; color:var(--muted); }
+  .question { font-size:13.5px; color:var(--muted); margin-bottom:6px; }
+  .answer { font-size:16px; line-height:1.75; padding:12px 14px; border:1px solid var(--line); border-radius:8px; background:#fbfcfd; }
+  .answer.hold { border:1.5px dashed #d4a017; background:#fffaf0; }
+  h3 { font-size:14px; margin:18px 0 8px; }
+  .cite { border:1px solid var(--line); border-radius:8px; margin-bottom:8px; }
+  .cite summary { cursor:pointer; padding:8px 12px; font-size:13.5px; }
+  .cite code { background:#e8f0fe; color:#1f4fae; border-radius:4px; padding:1px 6px; font-size:12.5px; }
+  .cite .body { padding:0 12px 10px; font-size:13.5px; line-height:1.7; white-space:pre-wrap; color:#2d3542; }
+  ol.trace { margin:0; padding-left:20px; font-size:13.5px; line-height:1.7; }
+  ol.trace code { word-break:break-all; font-size:12.5px; background:#f1f3f6; border-radius:4px; padding:1px 5px; }
+  .none { font-size:13.5px; color:var(--muted); }
+  .error { color:#b4421c; }
+  @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>SupportOps AI</h1>
+  <p>MoaShop 상담원 보조 · 근거를 인용하고, 근거가 없으면 답하지 않습니다</p>
+</header>
+<main>
+  <section>
+    <h2>고객 문의</h2>
+    <textarea id="question" placeholder="예: ORD-1008 지금 취소 가능해?"></textarea>
+    <label for="asOf">기준일 (환불·취소 기간 계산용)</label>
+    <input type="date" id="asOf" value="2026-10-05">
+    <button class="ask" id="ask">질문하기</button>
+    <div class="examples" id="examples">
+      <button>ORD-1008 지금 취소 가능해?</button>
+      <button>ORD-9999 취소 가능해?</button>
+      <button>제주도는 배송비가 더 붙어?</button>
+      <button>사진 확인 결과 회사 오배송으로 판정됐어. 환불이나 교환이 가능하고 배송비는 누가 내?</button>
+      <button>내 할인 쿠폰의 최소 주문 금액이 얼마야?</button>
+    </div>
+    <p class="note">주문·상품·정책은 모두 직접 만든 합성 데이터입니다. 실제 환불·취소는 실행하지 않습니다. 정책 답변은 로컬 모델로 만들기 때문에 20~30초가 걸릴 수 있습니다.</p>
+  </section>
+  <section id="result">
+    <p class="empty">왼쪽에 고객 문의를 입력하면 답변, 근거로 쓴 정책 조항, 주문 조회와 규칙 판정 과정을 이곳에 보여 줍니다.</p>
+  </section>
+</main>
+<script>
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const toolNames = { get_order: "주문 조회", get_product: "상품 조회", check_refund_eligibility: "환불 규칙 판정", check_cancel_eligibility: "취소 규칙 판정" };
+
+  document.querySelectorAll("#examples button").forEach((b) => b.addEventListener("click", () => { $("question").value = b.textContent; ask(); }));
+  $("ask").addEventListener("click", ask);
+  $("question").addEventListener("keydown", (e) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) ask(); });
+
+  async function ask() {
+    const question = $("question").value.trim();
+    if (!question) return;
+    const body = { question };
+    if ($("asOf").value) body.as_of = $("asOf").value;
+    $("ask").disabled = true;
+    $("result").innerHTML = `<p class="question">${esc(question)}</p><p class="empty">정책 문서를 찾고 답변을 만드는 중입니다…</p>`;
+    const started = performance.now();
+    try {
+      const res = await fetch("/v1/answer", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+      const seconds = ((performance.now() - started) / 1000).toFixed(1);
+      if (!res.ok) {
+        const detail = (await res.json().catch(() => ({}))).detail;
+        $("result").innerHTML = `<p class="question">${esc(question)}</p><p class="error">요청을 처리하지 못했습니다 (HTTP ${res.status}${detail ? ", " + esc(typeof detail === "string" ? detail : "입력 오류") : ""}).</p>`;
+        return;
+      }
+      render(question, await res.json(), seconds, res.headers.get("X-Request-ID"));
+    } catch (err) {
+      $("result").innerHTML = `<p class="question">${esc(question)}</p><p class="error">서버에 연결할 수 없습니다.</p>`;
+    } finally {
+      $("ask").disabled = false;
+    }
+  }
+
+  function render(question, data, seconds, requestId) {
+    const hold = data.abstained;
+    const cites = data.citations.length
+      ? data.citations.map((c) => `<details class="cite" data-chunk="${esc(c.chunk_id)}"><summary><code>${esc(c.chunk_id)}</code> ${esc(c.source_path)}</summary><div class="body">원문을 불러오는 중…</div></details>`).join("")
+      : `<p class="none">인용한 정책이 없습니다.${hold ? " 근거가 없어 답변을 보류했습니다." : ""}</p>`;
+    const trace = data.trace.length
+      ? `<ol class="trace">${data.trace.map((t) => `<li><b>${esc(toolNames[t.name] || t.name)}</b> <code>${esc(JSON.stringify(t.arguments))}</code><br>→ <code>${esc(t.result)}</code></li>`).join("")}</ol>`
+      : `<p class="none">도구를 쓰지 않은 정책 질문입니다.</p>`;
+    $("result").innerHTML = `
+      <p class="question">${esc(question)}</p>
+      <div class="status">
+        <span class="badge ${hold ? "hold" : "ok"}">${hold ? "보류" : "답변"}</span>
+        <span class="meta">결과 코드 <code>${esc(data.outcome)}</code> · ${seconds}초${requestId ? " · 요청 " + esc(requestId.slice(0, 8)) : ""}</span>
+      </div>
+      <div class="answer ${hold ? "hold" : ""}">${esc(data.answer)}</div>
+      <h3>근거로 쓴 정책 조항</h3>${cites}
+      <h3>실행 내역</h3>${trace}`;
+    document.querySelectorAll(".cite").forEach(async (d, i) => {
+      if (i === 0) d.open = true;
+      const body = d.querySelector(".body");
+      try {
+        const res = await fetch(`/v1/chunks/${encodeURIComponent(d.dataset.chunk)}`);
+        const c = await res.json();
+        body.textContent = res.ok ? `${c.title} › ${c.heading}\n\n${c.text}` : "원문을 찾을 수 없습니다.";
+      } catch { body.textContent = "원문을 불러오지 못했습니다."; }
+    });
+  }
+</script>
+</body>
+</html>

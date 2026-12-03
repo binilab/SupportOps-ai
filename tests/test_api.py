@@ -128,3 +128,18 @@ def test_usage_counts_multiple_model_calls_without_guessing_missing_counts() -> 
     assert get_usage() == (20, 5)
     reset_usage()
     assert get_usage() is None
+
+
+def test_web_page_and_chunk_lookup(monkeypatch: pytest.MonkeyPatch) -> None:
+    """상담원 웹 화면이 열리고, 인용 청크 원문은 서비스가 가진 ID만 조회되는지 확인한다 (DB 없이)."""
+    monkeypatch.delenv("SUPPORTOPS_DATABASE_URL", raising=False)
+    with TestClient(create_app(router=FixedRouter(), policy_rag=FixedRAG())) as client:
+        page = client.get("/")
+        assert page.status_code == 200
+        assert "SupportOps AI" in page.text and "/v1/answer" in page.text
+        chunk = client.get("/v1/chunks/policy_cancel_v1::01")
+        assert chunk.status_code == 200
+        body = chunk.json()
+        assert body["policy_id"] == "policy_cancel_v1"
+        assert body["text"]
+        assert client.get("/v1/chunks/policy_unknown::99").status_code == 404

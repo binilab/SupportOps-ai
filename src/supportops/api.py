@@ -1,8 +1,10 @@
 """고객지원 에이전트를 HTTP API로 제공한다 (FastAPI, 읽기 전용).
 
 엔드포인트
-- GET  /health     : DB 연결 확인
-- POST /v1/answer  : 질문을 받아 답변, 보류 여부, 인용, 도구 실행 내역을 돌려준다.
+- GET  /                     : 상담원용 웹 화면 (질문 입력, 답변·인용·실행 내역 확인)
+- GET  /health               : DB 연결 확인
+- GET  /v1/chunks/{chunk_id} : 인용된 정책 청크의 원문
+- POST /v1/answer            : 질문을 받아 답변, 보류 여부, 인용, 도구 실행 내역을 돌려준다.
 
 요청마다 요청 ID, 결과 코드, 지연 시간, 토큰 수를 JSON 한 줄로 로그에 남긴다.
 """
@@ -22,7 +24,7 @@ from uuid import uuid4
 
 import httpx
 from fastapi import Depends, FastAPI, HTTPException, Request, Response
-from fastapi.responses import JSONResponse
+from fastapi.responses import HTMLResponse, JSONResponse
 from ollama import RequestError, ResponseError
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 from sqlalchemy import text as sql_text
@@ -37,6 +39,7 @@ from supportops.rag import ORDER_ID_RE, OllamaAnswerModel, PolicyRAG
 from supportops.usage import get_usage, reset_usage
 
 ROOT = Path(__file__).resolve().parents[2]
+STATIC_DIR = Path(__file__).resolve().parent / "static"
 # 구조화 로그: 메시지에 JSON 한 줄만 찍어서 로그 수집 도구가 바로 파싱할 수 있게 한다.
 LOG = logging.getLogger("supportops.api")
 LOG.setLevel(logging.INFO)
@@ -81,6 +84,17 @@ class ToolTraceResponse(BaseModel):
     result: str
 
 
+class ChunkResponse(BaseModel):
+    """GET /v1/chunks/{chunk_id} 응답 본문. 상담원이 인용 근거를 원문으로 확인할 때 쓴다."""
+
+    chunk_id: str
+    policy_id: str
+    source_path: str
+    title: str
+    heading: str
+    text: str
+
+
 class AnswerResponse(BaseModel):
     """POST /v1/answer 응답 본문."""
 
@@ -121,6 +135,8 @@ def create_app(
     engine: Engine | None = make_engine(configured_url) if configured_url else None
     order_router = router or OllamaOrderRouter()
     chunks = load_policy_chunks(ROOT / "data/raw/policies", ROOT)
+    chunk_by_id = {chunk.chunk_id: chunk for chunk in chunks}
+
     @asynccontextmanager
     async def lifespan(_: FastAPI) -> AsyncIterator[None]:
         """서버가 종료될 때 DB 연결 풀을 정리한다."""
@@ -178,6 +194,19 @@ def create_app(
             raise HTTPException(status_code=503, detail="database not configured")
         with Session(engine) as session:
             yield SQLAlchemyStructuredStore(session)
+
+    @service.get("/", response_class=HTMLResponse, include_in_schema=False)
+    def index() -> HTMLResponse:
+        """상담원용 웹 화면. 화면은 /v1/answer와 /v1/chunks만 호출한다."""
+        return HTMLResponse((STATIC_DIR / "index.html").read_text(encoding="utf-8"))
+
+    @service.get("/v1/chunks/{chunk_id}", response_model=ChunkResponse)
+    def chunk_detail(chunk_id: str) -> ChunkResponse:
+        """인용된 청크의 원문을 돌려준다. 서비스가 가진 정책 청크만 조회할 수 있다."""
+        chunk = chunk_by_id.get(chunk_id)
+        if chunk is None:
+            raise HTTPException(status_code=404, detail="chunk not found")
+        return ChunkResponse(**vars(chunk))
 
     @service.get("/health")
     def health() -> dict[str, str]:
