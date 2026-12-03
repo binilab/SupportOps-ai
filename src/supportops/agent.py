@@ -136,8 +136,12 @@ class SupportAgent:
         )
 
     def _policy_result(self, answer: RagAnswer) -> AgentResult:
-        """정책 RAG 결과를 에이전트 결과 형식으로 바꾼다."""
-        return AgentResult(answer.answer, answer.abstained, answer.reason or "policy_answer", None, (), answer.citations)
+        """정책 RAG 결과를 에이전트 결과 형식으로 바꾼다. 코드가 덧붙인 조건은 실행 내역에 남긴다."""
+        trace = tuple(
+            ToolTrace("check_required_conditions", {"chunk_id": item.chunk_id}, f"added_condition={item.name}")
+            for item in answer.added_conditions
+        )
+        return AgentResult(answer.answer, answer.abstained, answer.reason or "policy_answer", None, trace, answer.citations)
 
     def run(self, question: str, as_of: date | None = None) -> AgentResult:
         """질문을 처리한다.

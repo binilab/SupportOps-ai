@@ -72,7 +72,7 @@
 <script>
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-  const toolNames = { get_order: "주문 조회", get_product: "상품 조회", check_refund_eligibility: "환불 규칙 판정", check_cancel_eligibility: "취소 규칙 판정" };
+  const toolNames = { get_order: "주문 조회", get_product: "상품 조회", check_refund_eligibility: "환불 규칙 판정", check_cancel_eligibility: "취소 규칙 판정", check_required_conditions: "필수 조건 확인" };
 
   document.querySelectorAll("#examples button").forEach((b) => b.addEventListener("click", () => { $("question").value = b.textContent; ask(); }));
   $("ask").addEventListener("click", ask);
