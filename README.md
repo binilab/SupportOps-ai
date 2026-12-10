@@ -98,10 +98,10 @@ API 명세, 로컬 실행, 테스트 DB 설정은 [실행·운영 가이드](doc
 ```bash
 python3 -m pip install -e '.[dev]'
 python3 scripts/validate_gold_dataset.py   # 평가셋 형식·정책 ID 검증
-python3 -m pytest -q                       # DB 없이 23개 통과, DB 통합 테스트 2개는 건너뜀
+python3 -m pytest -q                       # DB 없이 28개 통과, DB 통합 테스트 2개는 건너뜀
 ```
 
-GitHub Actions CI는 PostgreSQL/pgvector를 띄워 DB 통합 테스트까지 25개를 모두 실행합니다. CI에서는 실제 LLM 대신 가짜 모델을 써서 규칙·검증 경로를 확인합니다.
+GitHub Actions CI는 PostgreSQL/pgvector를 띄워 DB 통합 테스트까지 30개를 모두 실행합니다. CI에서는 실제 LLM 대신 가짜 모델을 써서 규칙·검증 경로를 확인합니다.
 
 ## 코드 구성
 
