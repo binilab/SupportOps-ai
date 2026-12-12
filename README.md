@@ -93,15 +93,33 @@ curl -sS http://127.0.0.1:8000/v1/answer \
 
 API 명세, 로컬 실행, 테스트 DB 설정은 [실행·운영 가이드](docs/OPERATIONS.md)를 참고해 주세요.
 
+## MCP 서버로 도구 쓰기
+
+에이전트가 쓰는 정책 검색, 주문 조회, 환불·취소 규칙 판단을 MCP 서버로도 열었습니다. MCP를 지원하는 다른 LLM 클라이언트가 붙어도 에이전트와 같은 규칙으로 판단하게 하려는 것입니다. 네 도구 모두 조회만 하는 읽기 전용(`readOnlyHint`)으로 표시했고, DB 대신 저장소의 CSV를 읽어서 Docker 없이 실행됩니다.
+
+| 도구 | 하는 일 |
+|---|---|
+| `search_policy` | 정책 섹션을 검색해 인용할 `chunk_id`와 원문을 돌려줍니다. 기본은 BM25이고 `SUPPORTOPS_MCP_RETRIEVER=hybrid`이면 서비스와 같은 하이브리드 검색을 씁니다. |
+| `get_order` | 주문과 상품 정보를 조회합니다. |
+| `check_refund` | 기준일을 받아 단순 변심 환불을 신청할 수 있는지 판단합니다. |
+| `check_cancel` | 전체 주문 취소를 요청할 수 있는지 판단합니다. |
+
+```bash
+python3 -m pip install -e .
+python3 -m supportops.mcp_server     # stdio로 실행
+```
+
+클라이언트 설정에는 `{"command": "python3", "args": ["-m", "supportops.mcp_server"]}`를 등록하면 됩니다. 주문 ID나 날짜 형식이 틀리면 추측하지 않고 오류로 돌려줍니다. `tests/test_mcp_server.py`는 주문 10건 모두에서 MCP 도구의 환불 판단이 에이전트가 쓰는 규칙과 같은지 확인합니다.
+
 ## 테스트
 
 ```bash
 python3 -m pip install -e '.[dev]'
 python3 scripts/validate_gold_dataset.py   # 평가셋 형식·정책 ID 검증
-python3 -m pytest -q                       # DB 없이 28개 통과, DB 통합 테스트 2개는 건너뜀
+python3 -m pytest -q                       # DB 없이 34개 통과, DB 통합 테스트 2개는 건너뜀
 ```
 
-GitHub Actions CI는 PostgreSQL/pgvector를 띄워 DB 통합 테스트까지 30개를 모두 실행합니다. CI에서는 실제 LLM 대신 가짜 모델을 써서 규칙·검증 경로를 확인합니다.
+GitHub Actions CI는 PostgreSQL/pgvector를 띄워 DB 통합 테스트까지 36개를 모두 실행합니다. CI에서는 실제 LLM 대신 가짜 모델을 써서 규칙·검증 경로를 확인합니다.
 
 ## 코드 구성
 
@@ -116,6 +134,7 @@ GitHub Actions CI는 PostgreSQL/pgvector를 띄워 DB 통합 테스트까지 30�
 | `src/supportops/agent.py` | 주문/정책 질문 분기, 도구 호출 검증, 답변 구성 |
 | `src/supportops/structured.py`, `database.py` | 주문·상품 데이터 (CSV, PostgreSQL) |
 | `src/supportops/api.py` | FastAPI 서비스와 구조화 로그 |
+| `src/supportops/mcp_server.py` | 같은 도구를 MCP 서버로 제공 (읽기 전용) |
 | `scripts/` | 평가 실행, DB 적재, 단일 질문 실행 |
 | `reports/` | 평가 결과 원본(JSON)과 수동 검토 기록 |
 | `data/raw/policies/` | 합성 정책 문서 8개 |

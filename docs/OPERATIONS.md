@@ -116,7 +116,7 @@ SUPPORTOPS_TEST_DATABASE_URL="postgresql://supportops:$SUPPORTOPS_DB_PASSWORD@12
 docker stop supportops-test-db
 ```
 
-GitHub Actions(`.github/workflows/ci.yml`)는 push와 pull request마다 Python 3.11, CPU용 PyTorch, pgvector PostgreSQL을 준비해 평가셋 검증과 pytest 30개를 실행하고 `docker compose config`도 확인한다. CI는 가짜 모델로 규칙·검증·DB 경로를 확인하므로 Ollama나 API 키가 필요 없다. 실제 LLM 답변 품질은 [실험 기록](EXPERIMENTS.md)을 본다.
+GitHub Actions(`.github/workflows/ci.yml`)는 push와 pull request마다 Python 3.11, CPU용 PyTorch, pgvector PostgreSQL을 준비해 평가셋 검증과 pytest 36개를 실행하고 `docker compose config`도 확인한다. CI는 가짜 모델로 규칙·검증·DB 경로를 확인하므로 Ollama나 API 키가 필요 없다. 실제 LLM 답변 품질은 [실험 기록](EXPERIMENTS.md)을 본다.
 
 ## 5. 문제 해결
 
