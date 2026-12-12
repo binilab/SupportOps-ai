@@ -16,11 +16,12 @@ import re
 from datetime import date
 from functools import lru_cache
 from pathlib import Path
-from typing import TypedDict
 
 from mcp.server.mcpserver import MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
 from mcp.types import ToolAnnotations
+# Python 3.11에서는 pydantic이 typing.TypedDict를 도구 출력 스키마로 읽지 못한다.
+from typing_extensions import TypedDict
 
 from supportops.eligibility import Assessment, check_cancel_eligibility, check_refund_eligibility
 from supportops.lexical import BM25PolicyIndex, PolicyChunk, load_policy_chunks
@@ -31,7 +32,6 @@ ORDER_ID = re.compile(r"ORD-\d{4}")
 MAX_RESULTS = 5
 # 조회만 하고 바깥 상태를 바꾸지 않는다는 표시. 클라이언트가 실행 전 확인 여부를 정할 때 참고한다.
 READ_ONLY = ToolAnnotations(read_only_hint=True, destructive_hint=False, idempotent_hint=True, open_world_hint=False)
-
 
 
 class PolicySection(TypedDict):
