@@ -111,15 +111,31 @@ python3 -m supportops.mcp_server     # stdio로 실행
 
 클라이언트 설정에는 `{"command": "python3", "args": ["-m", "supportops.mcp_server"]}`를 등록하면 됩니다. 주문 ID나 날짜 형식이 틀리면 추측하지 않고 오류로 돌려줍니다. `tests/test_mcp_server.py`는 주문 10건 모두에서 MCP 도구의 환불 판단이 에이전트가 쓰는 규칙과 같은지 확인합니다.
 
+## PDF·워드·엑셀·PPT 정책 문서 읽기
+
+실제 정책은 Markdown보다 PDF나 워드, 엑셀, 교육용 PPT로 오는 경우가 많아서, 같은 정책 8개를 네 형식으로 바꿔 놓고 다시 읽어 봤습니다 (`data/raw/policy_formats/`). `src/supportops/documents.py`가 형식마다 제목·소제목·목록을 되살려 Markdown과 같은 섹션 청크로 만듭니다.
+
+| 읽는 방법 | 섹션 일치 | 머리말·꼬리말이 섞인 청크 | 정책 검색 Recall@5 | 1위 근거 보존 |
+|---|---:|---:|---:|---:|
+| 구조 복원 (DOCX·XLSX·PPTX) | 35/35 | 0 | 0.946 | 37/37 |
+| 구조 복원 (PDF) | 32/35 | 0 | 0.946 | 36/37 |
+| 글자만 뽑아 200자씩 자르기 | 0/35 | PPTX 24/24 · PDF 8/23 | 0.946 | 16~18/37 |
+
+정책 단위 Recall@5는 어떤 방법이든 0.946으로 같았습니다. 하지만 글자만 뽑아 자르면 Markdown에서 1위였던 근거 섹션이 1위 청크에 통째로 들어 있는 문항이 37개 중 16~18개뿐이었습니다. 검색 지표가 같아도 LLM에 넘어가는 근거는 달라질 수 있어서 따로 쟀습니다. PDF는 줄이 바뀐 자리의 띄어쓰기를 11곳 중 8곳만 맞게 되살렸고, 남은 문제는 [실험 기록](docs/EXPERIMENTS.md#5-문서-형식별-읽기-pdfdocxxlsxpptx)에 정리했습니다.
+
+```bash
+python3 scripts/evaluate_formats.py > reports/format_parsing_bm25.json
+```
+
 ## 테스트
 
 ```bash
 python3 -m pip install -e '.[dev]'
 python3 scripts/validate_gold_dataset.py   # 평가셋 형식·정책 ID 검증
-python3 -m pytest -q                       # DB 없이 34개 통과, DB 통합 테스트 2개는 건너뜀
+python3 -m pytest -q                       # DB 없이 49개 통과, DB 통합 테스트 2개는 건너뜀
 ```
 
-GitHub Actions CI는 PostgreSQL/pgvector를 띄워 DB 통합 테스트까지 36개를 모두 실행합니다. CI에서는 실제 LLM 대신 가짜 모델을 써서 규칙·검증 경로를 확인합니다.
+GitHub Actions CI는 PostgreSQL/pgvector를 띄워 DB 통합 테스트까지 51개를 모두 실행합니다. CI에서는 실제 LLM 대신 가짜 모델을 써서 규칙·검증 경로를 확인합니다.
 
 ## 코드 구성
 
@@ -135,9 +151,11 @@ GitHub Actions CI는 PostgreSQL/pgvector를 띄워 DB 통합 테스트까지 36�
 | `src/supportops/structured.py`, `database.py` | 주문·상품 데이터 (CSV, PostgreSQL) |
 | `src/supportops/api.py` | FastAPI 서비스와 구조화 로그 |
 | `src/supportops/mcp_server.py` | 같은 도구를 MCP 서버로 제공 (읽기 전용) |
+| `src/supportops/documents.py` | PDF·DOCX·XLSX·PPTX 정책 문서를 섹션 구조로 읽기 |
 | `scripts/` | 평가 실행, DB 적재, 단일 질문 실행 |
 | `reports/` | 평가 결과 원본(JSON)과 수동 검토 기록 |
 | `data/raw/policies/` | 합성 정책 문서 8개 |
+| `data/raw/policy_formats/` | 같은 정책을 PDF·DOCX·XLSX·PPTX로 바꾼 파일 |
 | `data/raw/structured/` | 합성 주문 10건·상품 10건 |
 | `data/eval/gold_dataset.jsonl` | 평가셋 40문항 |
 
@@ -147,4 +165,5 @@ GitHub Actions CI는 PostgreSQL/pgvector를 띄워 DB 통합 테스트까지 36�
 - 인용 ID가 실제 근거에 있는지는 확인하지만, 답변 문장이 근거에서 논리적으로 따라오는지까지 자동으로 보장하지는 않습니다. 실제로 교환 재고 조건, 개별 쿠폰 조건의 우선순위를 빠뜨린 답변이 3건 있었습니다.
 - 로컬 `gemma4:12b`의 정책 답변은 질문당 20초대가 걸려 실제 상담 보조로 쓰기에는 느립니다.
 - 수동 평가는 한 사람이 했습니다.
+- 문서 형식 비교는 직접 만든 깔끔한 문서로 했습니다. 스캔 PDF(OCR)나 표가 섞인 문서는 아직 다루지 않습니다.
 - 인증, 실제 결제·환불 연동, 클라우드 배포는 범위 밖입니다.
