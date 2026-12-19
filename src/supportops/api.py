@@ -22,6 +22,7 @@ from time import perf_counter
 from typing import AsyncIterator, Callable, Iterator
 from uuid import uuid4
 
+import anthropic
 import httpx
 from fastapi import Depends, FastAPI, HTTPException, Request, Response
 from fastapi.responses import HTMLResponse, JSONResponse
@@ -32,11 +33,12 @@ from sqlalchemy.engine import Engine
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
-from supportops.agent import OllamaOrderRouter, OrderRouter, SupportAgent
+from supportops.agent import OrderRouter, SupportAgent
 from supportops.database import SQLAlchemyStructuredStore, make_engine
 from supportops.lexical import load_policy_chunks
-from supportops.rag import ORDER_ID_RE, OllamaAnswerModel, PolicyRAG
-from supportops.usage import get_usage, reset_usage
+from supportops.providers import make_answer_model, make_order_router
+from supportops.rag import ORDER_ID_RE, PolicyRAG
+from supportops.usage import get_cost, get_usage, reset_usage
 
 ROOT = Path(__file__).resolve().parents[2]
 STATIC_DIR = Path(__file__).resolve().parent / "static"
@@ -107,7 +109,7 @@ class AnswerResponse(BaseModel):
 
 @lru_cache(maxsize=1)
 def _production_rag() -> PolicyRAG:
-    """서비스용 정책 RAG를 만든다 (하이브리드 검색 + Ollama).
+    """서비스용 정책 RAG를 만든다 (하이브리드 검색 + 설정한 LLM).
 
     임베딩 모델을 불러오는 데 시간이 걸려서, 서버 시작 시점이 아니라 첫 정책 질문이 올 때 한 번만 만든다.
     """
@@ -117,7 +119,7 @@ def _production_rag() -> PolicyRAG:
 
     chunks = load_policy_chunks(ROOT / "data/raw/policies", ROOT)
     retriever = HybridPolicyIndex(BM25PolicyIndex(chunks), DensePolicyIndex(chunks, load_embedding_model()))
-    return PolicyRAG(retriever, OllamaAnswerModel())
+    return PolicyRAG(retriever, make_answer_model())
 
 
 def create_app(
@@ -133,7 +135,7 @@ def create_app(
     """
     configured_url = database_url or os.environ.get("SUPPORTOPS_DATABASE_URL")
     engine: Engine | None = make_engine(configured_url) if configured_url else None
-    order_router = router or OllamaOrderRouter()
+    order_router = router or make_order_router()
     chunks = load_policy_chunks(ROOT / "data/raw/policies", ROOT)
     chunk_by_id = {chunk.chunk_id: chunk for chunk in chunks}
 
@@ -161,7 +163,7 @@ def create_app(
         except SQLAlchemyError:
             LOG.exception("database request failed")
             response = JSONResponse({"detail": "database unavailable"}, status_code=503)
-        except (httpx.HTTPError, RequestError, ResponseError):
+        except (httpx.HTTPError, RequestError, ResponseError, anthropic.AnthropicError):
             LOG.exception("model request failed")
             response = JSONResponse({"detail": "model unavailable"}, status_code=503)
         except Exception:
@@ -183,8 +185,8 @@ def create_app(
             ),
             "input_tokens": getattr(request.state, "input_tokens", None),
             "output_tokens": getattr(request.state, "output_tokens", None),
-            # 로컬 Ollama라 금전 비용은 추정하지 않는다.
-            "model_cost": None,
+            # USD. 로컬 Ollama는 금전 비용을 추정하지 않고 null로 둔다.
+            "model_cost": getattr(request.state, "model_cost", None),
         }, ensure_ascii=False))
         return response
 
@@ -229,6 +231,7 @@ def create_app(
         usage = get_usage()
         if usage is not None:
             request.state.input_tokens, request.state.output_tokens = usage
+            request.state.model_cost = get_cost()
         return AnswerResponse(
             answer=result.answer,
             abstained=result.abstained,
