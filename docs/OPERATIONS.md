@@ -54,9 +54,23 @@ python3 scripts/ask_support.py 'ORD-1008 지금 취소 가능해?' --as-of 2026-
 |---|---|---|
 | `SUPPORTOPS_DATABASE_URL` | 주문·상품 DB 주소 | 없음 (없으면 `/health`가 503) |
 | `OLLAMA_HOST` | Ollama 서버 주소 | Ollama SDK 기본값 |
-| `SUPPORTOPS_AGENT_MODEL` | 주문 라우터 모델 | `qwen2.5:3b` |
-| `SUPPORTOPS_RAG_MODEL` | 정책 답변 모델 | `gemma4:12b` |
+| `SUPPORTOPS_LLM_PROVIDER` | `ollama` 또는 `anthropic` | `ollama` |
+| `SUPPORTOPS_AGENT_MODEL` | 주문 라우터 모델 | `qwen2.5:3b` / `claude-haiku-5-5` |
+| `SUPPORTOPS_RAG_MODEL` | 정책 답변 모델 | `gemma4:12b` / `claude-haiku-5-5` |
+| `SUPPORTOPS_ANTHROPIC_EFFORT` | Claude의 effort | `low` |
+| `ANTHROPIC_API_KEY` | 상용 API 키 (`anthropic`일 때만) | 없음 |
 | `SUPPORTOPS_TEST_DATABASE_URL` | DB 통합 테스트용 주소 | 없음 (없으면 2개 건너뜀) |
+
+### 상용 API로 실행
+
+기본값은 로컬 Ollama다. `.env`에 `SUPPORTOPS_LLM_PROVIDER=anthropic`과 `ANTHROPIC_API_KEY`를 넣으면 Compose의 API 서비스가 Claude를 쓴다. 스크립트는 `.env`를 자동으로 읽지 않으므로 셸에 올린 뒤 실행한다.
+
+```bash
+set -a; source .env; set +a
+SUPPORTOPS_LLM_PROVIDER=anthropic python3 scripts/ask_support.py 'ORD-1008 지금 취소 가능해?' --as-of 2026-10-05
+```
+
+프롬프트, JSON 스키마, 인용·주문 ID 검증, 환불·취소 규칙은 두 provider가 같이 쓴다. 평가 스크립트는 `--max-cost-usd`(기본 1달러)를 넘으면 멈춘다.
 
 ## 3. API
 
@@ -90,12 +104,12 @@ DB에 `SELECT 1`을 보내 성공하면 `{"status": "ok"}`. Ollama 모델 준비
 | 상태 코드 | 경우 |
 |---|---|
 | 422 | 입력 형식 오류 |
-| 503 | DB 미설정·접속 장애, Ollama 호출 장애 |
+| 503 | DB 미설정·접속 장애, LLM 호출 장애 |
 | 500 | 그 밖의 내부 오류 (예외 내용은 응답에 넣지 않음) |
 
 ### 로그
 
-요청마다 JSON 한 줄을 남긴다: 요청 ID, 경로, 상태 코드, 결과 코드, 보류 여부, 지연 시간, Ollama 입력·출력 토큰 수. 모델을 호출하지 않았으면 토큰 값은 `null`이다. 로컬 모델이라 금전 비용은 `model_cost: null`로 둔다. 질문 원문과 주문 상세는 남기지 않는다.
+요청마다 JSON 한 줄을 남긴다: 요청 ID, 경로, 상태 코드, 결과 코드, 보류 여부, 지연 시간, LLM 입력·출력 토큰 수, API 비용(`model_cost`, USD). 모델을 호출하지 않았으면 토큰 값은 `null`이고, 로컬 모델이거나 단가를 모르는 모델이면 비용은 `null`이다. 질문 원문과 주문 상세는 남기지 않는다.
 
 ## 4. 테스트와 CI
 
@@ -116,7 +130,7 @@ SUPPORTOPS_TEST_DATABASE_URL="postgresql://supportops:$SUPPORTOPS_DB_PASSWORD@12
 docker stop supportops-test-db
 ```
 
-GitHub Actions(`.github/workflows/ci.yml`)는 push와 pull request마다 Python 3.11, CPU용 PyTorch, pgvector PostgreSQL을 준비해 평가셋 검증과 pytest 51개를 실행하고 `docker compose config`도 확인한다. CI는 가짜 모델로 규칙·검증·DB 경로를 확인하므로 Ollama나 API 키가 필요 없다. 실제 LLM 답변 품질은 [실험 기록](EXPERIMENTS.md)을 본다.
+GitHub Actions(`.github/workflows/ci.yml`)는 push와 pull request마다 Python 3.11, CPU용 PyTorch, pgvector PostgreSQL을 준비해 평가셋 검증과 pytest 58개를 실행하고 `docker compose config`도 확인한다. CI는 가짜 모델로 규칙·검증·DB 경로를 확인하므로 Ollama나 API 키가 필요 없다. 실제 LLM 답변 품질은 [실험 기록](EXPERIMENTS.md)을 본다.
 
 ## 5. 문제 해결
 

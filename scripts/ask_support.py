@@ -12,9 +12,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from supportops.agent import OllamaOrderRouter, SupportAgent  # noqa: E402
+from supportops.agent import SupportAgent  # noqa: E402
 from supportops.lexical import load_policy_chunks  # noqa: E402
-from supportops.rag import ORDER_ID_RE, OllamaAnswerModel, PolicyRAG  # noqa: E402
+from supportops.providers import make_answer_model, make_order_router  # noqa: E402
+from supportops.rag import ORDER_ID_RE, PolicyRAG  # noqa: E402
 from supportops.structured import StructuredStore  # noqa: E402
 
 
@@ -34,10 +35,10 @@ def main() -> int:
 
         rag = PolicyRAG(
             HybridPolicyIndex(BM25PolicyIndex(chunks), DensePolicyIndex(chunks, load_embedding_model())),
-            OllamaAnswerModel(),
+            make_answer_model(),
         )
     store = StructuredStore(ROOT / "data/raw/structured/orders.csv", ROOT / "data/raw/structured/products.csv")
-    result = SupportAgent(store, OllamaOrderRouter(), chunks, rag).run(args.question, args.as_of)
+    result = SupportAgent(store, make_order_router(), chunks, rag).run(args.question, args.as_of)
     print(json.dumps({
         "answer": result.answer,
         "abstained": result.abstained,
