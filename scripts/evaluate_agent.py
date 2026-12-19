@@ -1,10 +1,11 @@
 """Gold 데이터의 도구 사용 문항으로 에이전트의 도구 라우팅과 결정론적 판정 결과를 평가한다.
-실행: python3 scripts/evaluate_agent.py > reports/phase5_agent_local.json (로컬 Ollama 필요)"""
+실행: python3 scripts/evaluate_agent.py > report.json (로컬 Ollama 필요)
+상용 API: python3 scripts/evaluate_agent.py --provider anthropic --model claude-haiku-5-5 > report.json"""
 
 from __future__ import annotations
 
+import argparse
 import hashlib
-import importlib.metadata
 import json
 import statistics
 import sys
@@ -15,10 +16,12 @@ from time import perf_counter_ns
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from supportops.agent import OllamaOrderRouter, SupportAgent  # noqa: E402
+from supportops.agent import SupportAgent  # noqa: E402
 from supportops.lexical import load_policy_chunks  # noqa: E402
+from supportops.providers import PROVIDERS, describe_model, make_order_router  # noqa: E402
 from supportops.rag import ORDER_ID_RE  # noqa: E402
 from supportops.structured import StructuredStore  # noqa: E402
+from supportops.usage import get_cost, get_usage, reset_usage  # noqa: E402
 
 GOLD_PATH = ROOT / "data" / "eval" / "gold_dataset.jsonl"
 EXPECTATIONS_PATH = ROOT / "data" / "eval" / "agent_expectations.json"
@@ -29,6 +32,11 @@ EVAL_DATE = date(2026, 10, 5)
 
 def main() -> int:
     """도구가 필요한 Gold 문항을 에이전트로 실행하고 정확도와 지연 시간을 담은 보고서를 출력한다."""
+    parser = argparse.ArgumentParser(description="주문 도구 호출과 판정을 평가합니다.")
+    parser.add_argument("--provider", choices=PROVIDERS, help="생략하면 SUPPORTOPS_LLM_PROVIDER")
+    parser.add_argument("--model", help="생략하면 provider 기본 모델")
+    parser.add_argument("--max-cost-usd", type=float, default=1.0, help="이 실행의 API 비용이 넘으면 중단")
+    args = parser.parse_args()
     rows = [json.loads(line) for line in GOLD_PATH.read_text(encoding="utf-8").splitlines() if line.strip()]
     # 주문 도구가 필요한 문항만 평가 대상으로 삼는다.
     selected = [row for row in rows if row["needs_tool"]]
@@ -36,14 +44,17 @@ def main() -> int:
     if {row["id"] for row in selected} != set(expectations):
         raise ValueError("Agent expectations must cover every tool Gold case exactly")
     store = StructuredStore(ORDERS_PATH, PRODUCTS_PATH)
-    router = OllamaOrderRouter()
-    model_digest = next(item.digest for item in router.client.list().models if item.model == router.model)
+    router = make_order_router(args.provider, args.model)
+    model_info = describe_model(router)
     agent = SupportAgent(store, router, load_policy_chunks(ROOT / "data" / "raw" / "policies", ROOT))
 
     cases = []
     for row in selected:
+        reset_usage()
         started = perf_counter_ns()
         result = agent.run(row["question"], EVAL_DATE)
+        latency_ms = (perf_counter_ns() - started) / 1_000_000
+        tokens = get_usage()
         expected = expectations[row["id"]]
         match = ORDER_ID_RE.search(row["question"])
         if match is None:
@@ -86,13 +97,18 @@ def main() -> int:
             "tool_sequence_correct": tool_names == row["expected_tools"],
             "outcome_correct": result.outcome == expected["outcome"],
             "abstention_correct": result.abstained == (not row["answerable"]),
-            "latency_ms": (perf_counter_ns() - started) / 1_000_000,
+            "latency_ms": latency_ms,
+            "input_tokens": tokens[0] if tokens else None,
+            "output_tokens": tokens[1] if tokens else None,
+            "cost_usd": get_cost(),
         }
         case["workflow_success"] = all(
             case[key]
             for key in ("initial_tool_correct", "arguments_correct", "tool_sequence_correct", "outcome_correct", "abstention_correct")
         )
         cases.append(case)
+        if (total_cost := sum(case["cost_usd"] or 0 for case in cases)) > args.max_cost_usd:
+            raise RuntimeError(f"API cost {total_cost:.4f} USD exceeded --max-cost-usd {args.max_cost_usd}")
     # p95는 정렬된 지연 시간에서 nearest-rank 방식으로 고른다.
     latencies = sorted(case["latency_ms"] for case in cases)
     # 정책 문서 내용이 바뀌면 보고서와 대조할 수 있도록 코퍼스 해시를 남긴다.
@@ -103,9 +119,7 @@ def main() -> int:
         policy_digest.update(path.read_bytes())
         policy_digest.update(b"\0")
     report = {
-        "model": router.model,
-        "model_digest": model_digest,
-        "ollama_python_version": importlib.metadata.version("ollama"),
+        **model_info,
         "evaluation_date": EVAL_DATE.isoformat(),
         "gold_sha256": hashlib.sha256(GOLD_PATH.read_bytes()).hexdigest(),
         "policy_corpus_sha256": policy_digest.hexdigest(),
@@ -119,6 +133,9 @@ def main() -> int:
         "outcome_accuracy": sum(case["outcome_correct"] for case in cases) / len(cases),
         "abstention_accuracy": sum(case["abstention_correct"] for case in cases) / len(cases),
         "workflow_success_rate": sum(case["workflow_success"] for case in cases) / len(cases),
+        "input_tokens": sum(case["input_tokens"] or 0 for case in cases),
+        "output_tokens": sum(case["output_tokens"] or 0 for case in cases),
+        "cost_usd": sum(case["cost_usd"] or 0 for case in cases) if model_info["provider"] != "ollama" else None,
         "latency_ms_median": statistics.median(latencies),
         "latency_ms_p95": latencies[max(0, (95 * len(latencies) + 99) // 100 - 1)],
         "cases": cases,

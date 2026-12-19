@@ -132,10 +132,10 @@ python3 scripts/evaluate_formats.py > reports/format_parsing_bm25.json
 ```bash
 python3 -m pip install -e '.[dev]'
 python3 scripts/validate_gold_dataset.py   # 평가셋 형식·정책 ID 검증
-python3 -m pytest -q                       # DB 없이 49개 통과, DB 통합 테스트 2개는 건너뜀
+python3 -m pytest -q                       # DB 없이 56개 통과, DB 통합 테스트 2개는 건너뜀
 ```
 
-GitHub Actions CI는 PostgreSQL/pgvector를 띄워 DB 통합 테스트까지 51개를 모두 실행합니다. CI에서는 실제 LLM 대신 가짜 모델을 써서 규칙·검증 경로를 확인합니다.
+GitHub Actions CI는 PostgreSQL/pgvector를 띄워 DB 통합 테스트까지 58개를 모두 실행합니다. CI에서는 실제 LLM 대신 가짜 모델을 써서 규칙·검증 경로를 확인합니다.
 
 ## 코드 구성
 
@@ -146,6 +146,7 @@ GitHub Actions CI는 PostgreSQL/pgvector를 띄워 DB 통합 테스트까지 51�
 | `src/supportops/hybrid.py` | 두 검색 결과를 RRF로 결합 |
 | `src/supportops/vector_store.py` | pgvector 저장·검색 (메모리 검색과 결과 비교용) |
 | `src/supportops/rag.py` | 근거 기반 답변 생성과 인용 검증 |
+| `src/supportops/anthropic_models.py`, `providers.py` | 상용 API(Claude) 구현과 provider 선택 |
 | `src/supportops/eligibility.py` | 환불·취소 가능 여부 규칙 |
 | `src/supportops/agent.py` | 주문/정책 질문 분기, 도구 호출 검증, 답변 구성 |
 | `src/supportops/structured.py`, `database.py` | 주문·상품 데이터 (CSV, PostgreSQL) |

@@ -85,6 +85,18 @@ class AnswerModel(Protocol):
     def generate(self, question: str, evidence: list[PolicyChunk]) -> dict: ...
 
 
+def build_user_prompt(question: str, evidence: list[PolicyChunk]) -> str:
+    """근거 청크와 질문을 모델에 보낼 문장으로 만든다. 모든 provider가 같은 문장을 쓴다.
+
+    청크마다 ID를 붙여서 넘겨야 모델이 어떤 근거를 썼는지 ID로 답할 수 있다.
+    """
+    context = "\n\n".join(
+        f"[청크 ID: {chunk.chunk_id}; 정책 ID: {chunk.policy_id}; {chunk.title} / {chunk.heading}]\n{chunk.text}"
+        for chunk in evidence
+    )
+    return f"정책 근거:\n{context}\n\n질문: {question}"
+
+
 class OllamaAnswerModel:
     """로컬 Ollama 모델로 답변을 생성한다. 모델과 주소는 환경 변수로 바꿀 수 있다."""
 
@@ -98,16 +110,11 @@ class OllamaAnswerModel:
         재현성을 위해 temperature=0으로 고정한다. JSON 파싱에 실패하면 빈 dict를 돌려주고,
         호출한 쪽(PolicyRAG)에서 형식 오류로 보고 답변을 보류한다.
         """
-        # 청크마다 ID를 붙여서 넘겨야 모델이 어떤 근거를 썼는지 ID로 답할 수 있다.
-        context = "\n\n".join(
-            f"[청크 ID: {chunk.chunk_id}; 정책 ID: {chunk.policy_id}; {chunk.title} / {chunk.heading}]\n{chunk.text}"
-            for chunk in evidence
-        )
         response = self.client.chat(
             model=self.model,
             messages=[
                 {"role": "system", "content": SYSTEM_PROMPT},
-                {"role": "user", "content": f"정책 근거:\n{context}\n\n질문: {question}"},
+                {"role": "user", "content": build_user_prompt(question, evidence)},
             ],
             format=ANSWER_SCHEMA,
             options={"temperature": 0, "num_predict": 180},

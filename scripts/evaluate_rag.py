@@ -1,11 +1,11 @@
 """정책 RAG의 답변/보류 판단과 출처 인용을 Gold 데이터로 평가한다.
-실행: python3 scripts/evaluate_rag.py > reports/phase4_rag_local.json (로컬 Ollama 필요)"""
+실행: python3 scripts/evaluate_rag.py > report.json (로컬 Ollama 필요)
+상용 API: python3 scripts/evaluate_rag.py --provider anthropic --model claude-haiku-5-5 > report.json"""
 
 from __future__ import annotations
 
 import argparse
 import hashlib
-import importlib.metadata
 import json
 import statistics
 import sys
@@ -18,7 +18,9 @@ sys.path.insert(0, str(ROOT / "src"))
 from supportops.dense import DensePolicyIndex, load_embedding_model  # noqa: E402
 from supportops.hybrid import HybridPolicyIndex  # noqa: E402
 from supportops.lexical import BM25PolicyIndex, load_policy_chunks  # noqa: E402
-from supportops.rag import OllamaAnswerModel, PolicyRAG, RETRIEVAL_K, SYSTEM_PROMPT  # noqa: E402
+from supportops.providers import PROVIDERS, describe_model, make_answer_model  # noqa: E402
+from supportops.rag import PolicyRAG, RETRIEVAL_K, SYSTEM_PROMPT  # noqa: E402
+from supportops.usage import get_cost, get_usage, reset_usage  # noqa: E402
 
 GOLD_PATH = ROOT / "data" / "eval" / "gold_dataset.jsonl"
 POLICY_DIR = ROOT / "data" / "raw" / "policies"
@@ -28,18 +30,26 @@ def main() -> int:
     """Gold 전체 문항에 RAG를 실행하고 답변율, 보류 정확도, 인용 정밀도/재현율을 담은 보고서를 출력한다."""
     parser = argparse.ArgumentParser(description="정책 답변과 인용을 평가합니다.")
     parser.add_argument("--dataset", type=Path, default=GOLD_PATH, help="평가 문항이 담긴 JSONL 파일")
-    dataset = parser.parse_args().dataset.read_bytes()
+    parser.add_argument("--provider", choices=PROVIDERS, help="생략하면 SUPPORTOPS_LLM_PROVIDER")
+    parser.add_argument("--model", help="생략하면 provider 기본 모델")
+    parser.add_argument("--max-cost-usd", type=float, default=1.0, help="이 실행의 API 비용이 넘으면 중단")
+    args = parser.parse_args()
+    dataset = args.dataset.read_bytes()
     rows = [json.loads(line) for line in dataset.decode("utf-8").splitlines() if line.strip()]
     if not rows:
         parser.error("평가 파일에 질문이 없습니다.")
     chunks = load_policy_chunks(POLICY_DIR, ROOT)
-    model = OllamaAnswerModel()
-    model_digest = next(item.digest for item in model.client.list().models if item.model == model.model)
+    model = make_answer_model(args.provider, args.model)
+    model_info = describe_model(model)
     rag = PolicyRAG(HybridPolicyIndex(BM25PolicyIndex(chunks), DensePolicyIndex(chunks, load_embedding_model())), model)
+    rag.retriever.search("배송비", RETRIEVAL_K)  # 임베딩 첫 실행 시간이 첫 문항에 섞이지 않게 미리 한 번 검색한다.
     cases = []
     for row in rows:
+        reset_usage()
         start = perf_counter_ns()
         answer = rag.answer(row["question"])
+        latency_ms = (perf_counter_ns() - start) / 1_000_000
+        tokens = get_usage()
         cases.append({
             "id": row["id"],
             "category": row["category"],
@@ -52,8 +62,15 @@ def main() -> int:
             "abstained": answer.abstained,
             "reason": answer.reason,
             "citations": [citation.__dict__ for citation in answer.citations],
-            "latency_ms": (perf_counter_ns() - start) / 1_000_000,
+            "added_conditions": [item.__dict__ for item in answer.added_conditions],
+            "latency_ms": latency_ms,
+            # 모델을 부르기 전에 보류한 문항은 토큰 수가 None이다.
+            "input_tokens": tokens[0] if tokens else None,
+            "output_tokens": tokens[1] if tokens else None,
+            "cost_usd": get_cost(),
         })
+        if (total_cost := sum(case["cost_usd"] or 0 for case in cases)) > args.max_cost_usd:
+            raise RuntimeError(f"API cost {total_cost:.4f} USD exceeded --max-cost-usd {args.max_cost_usd}")
 
     positive = [case for case in cases if case["expected_answer"]]
     negative = [case for case in cases if not case["expected_answer"]]
@@ -77,11 +94,7 @@ def main() -> int:
         policy_digest.update(b"\0")
 
     report = {
-        "model": model.model,
-        "model_digest": model_digest,
-        "ollama_python_version": importlib.metadata.version("ollama"),
-        "temperature": 0,
-        "generation_max_tokens": 180,
+        **model_info,
         "retrieval_k": RETRIEVAL_K,
         "gold_sha256": hashlib.sha256(dataset).hexdigest(),
         "system_prompt_sha256": hashlib.sha256(SYSTEM_PROMPT.encode("utf-8")).hexdigest(),
@@ -95,6 +108,10 @@ def main() -> int:
         "decision_accuracy": sum(case["abstained"] != case["expected_answer"] for case in cases) / len(cases),
         "citation_policy_precision_on_answered": statistics.mean(item["precision"] for item in citation_scores) if citation_scores else 0,
         "citation_policy_recall_on_answered": statistics.mean(item["recall"] for item in citation_scores) if citation_scores else 0,
+        "model_call_count": sum(case["input_tokens"] is not None for case in cases),
+        "input_tokens": sum(case["input_tokens"] or 0 for case in cases),
+        "output_tokens": sum(case["output_tokens"] or 0 for case in cases),
+        "cost_usd": sum(case["cost_usd"] or 0 for case in cases) if model_info["provider"] != "ollama" else None,
         "latency_ms_median": statistics.median(latencies),
         "latency_ms_p95": latencies[max(0, (95 * len(latencies) + 99) // 100 - 1)],
         "cases": cases,
