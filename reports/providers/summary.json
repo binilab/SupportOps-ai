@@ -1,0 +1,233 @@
+{
+  "policy_answers": {
+    "gemma4:12b": {
+      "runs": 3,
+      "judge_all_facts_per_run": [
+        23,
+        23,
+        23
+      ],
+      "judge_scored_per_run": [
+        25,
+        25,
+        25
+      ],
+      "judge_unsupported_claim_per_run": [
+        1,
+        1,
+        1
+      ],
+      "judge_missing_fact_ids_per_run": [
+        [
+          "eval_0001",
+          "eval_0040"
+        ],
+        [
+          "eval_0001",
+          "eval_0040"
+        ],
+        [
+          "eval_0001",
+          "eval_0040"
+        ]
+      ],
+      "expected_answer_count": 25,
+      "answered_per_run": [
+        25,
+        25,
+        25
+      ],
+      "abstained_per_run": [
+        15,
+        15,
+        15
+      ],
+      "expected_abstain_count": 15,
+      "code_added_condition_per_run": [
+        1,
+        1,
+        1
+      ],
+      "citation_precision_mean": 1.0,
+      "citation_recall_mean": 0.94,
+      "latency_s_median": 18.426181334000002,
+      "latency_s_p95": 36.481978417,
+      "input_tokens_mean": 1758.16,
+      "output_tokens_mean": 85.24,
+      "cost_usd_per_1000_run1": null,
+      "cost_usd_per_1000_run1_upper": null,
+      "cost_usd_per_1000_per_run": [
+        null,
+        null,
+        null
+      ],
+      "cost_usd_total": 0
+    },
+    "gpt-6-luna": {
+      "runs": 3,
+      "judge_all_facts_per_run": [
+        23,
+        21,
+        22
+      ],
+      "judge_scored_per_run": [
+        25,
+        25,
+        25
+      ],
+      "judge_unsupported_claim_per_run": [
+        1,
+        1,
+        2
+      ],
+      "judge_missing_fact_ids_per_run": [
+        [
+          "eval_0026",
+          "eval_0040"
+        ],
+        [
+          "eval_0026",
+          "eval_0027",
+          "eval_0029",
+          "eval_0040"
+        ],
+        [
+          "eval_0026",
+          "eval_0029",
+          "eval_0040"
+        ]
+      ],
+      "expected_answer_count": 25,
+      "answered_per_run": [
+        25,
+        25,
+        25
+      ],
+      "abstained_per_run": [
+        15,
+        15,
+        15
+      ],
+      "expected_abstain_count": 15,
+      "code_added_condition_per_run": [
+        1,
+        0,
+        0
+      ],
+      "citation_precision_mean": 1.0,
+      "citation_recall_mean": 0.9333333333333333,
+      "latency_s_median": 1.0937905,
+      "latency_s_p95": 1.945045875,
+      "input_tokens_mean": 1713.48,
+      "output_tokens_mean": 78.69333333333333,
+      "cost_usd_per_1000_run1": 0.21138800000000002,
+      "cost_usd_per_1000_run1_upper": 0.25422500000000003,
+      "cost_usd_per_1000_per_run": [
+        0.21138800000000002,
+        0.056104799999999996,
+        0.0567048
+      ],
+      "cost_usd_total": 0.00871394
+    },
+    "gpt-6.2-sol": {
+      "runs": 3,
+      "judge_all_facts_per_run": [
+        23,
+        21,
+        5
+      ],
+      "judge_scored_per_run": [
+        25,
+        22,
+        5
+      ],
+      "judge_unsupported_claim_per_run": [
+        0,
+        0,
+        0
+      ],
+      "judge_missing_fact_ids_per_run": [
+        [
+          "eval_0026",
+          "eval_0040"
+        ],
+        [
+          "eval_0026"
+        ],
+        []
+      ],
+      "expected_answer_count": 25,
+      "answered_per_run": [
+        25,
+        25,
+        25
+      ],
+      "abstained_per_run": [
+        15,
+        15,
+        15
+      ],
+      "expected_abstain_count": 15,
+      "code_added_condition_per_run": [
+        0,
+        0,
+        0
+      ],
+      "citation_precision_mean": 1.0,
+      "citation_recall_mean": 0.94,
+      "latency_s_median": 2.1245095419999998,
+      "latency_s_p95": 3.417275583,
+      "input_tokens_mean": 1731.48,
+      "output_tokens_mean": 98.01333333333334,
+      "cost_usd_per_1000_run1": 4.45656,
+      "cost_usd_per_1000_run1_upper": 5.322299999999999,
+      "cost_usd_per_1000_per_run": [
+        4.45656,
+        2.320752,
+        2.309952
+      ],
+      "cost_usd_total": 0.24202839999999998
+    }
+  },
+  "order_handling": {
+    "qwen2.5:3b": {
+      "runs": 3,
+      "case_count": 11,
+      "workflow_success_per_run": [
+        11,
+        11,
+        11
+      ],
+      "latency_s_median": 1.0556012909999999,
+      "latency_s_p95": 5.449758625,
+      "cost_usd_per_1000": null,
+      "cost_usd_total": 0
+    },
+    "gpt-6-luna": {
+      "runs": 3,
+      "case_count": 11,
+      "workflow_success_per_run": [
+        11,
+        11,
+        11
+      ],
+      "latency_s_median": 0.7299566670000001,
+      "latency_s_p95": 2.454387459,
+      "cost_usd_per_1000": 0.03761818181818182,
+      "cost_usd_total": 0.0012414
+    },
+    "gpt-6.2-sol": {
+      "runs": 3,
+      "case_count": 11,
+      "workflow_success_per_run": [
+        11,
+        11,
+        11
+      ],
+      "latency_s_median": 1.2908495,
+      "latency_s_p95": 2.454496958,
+      "cost_usd_per_1000": 0.7723636363636364,
+      "cost_usd_total": 0.025488
+    }
+  }
+}
