@@ -54,25 +54,29 @@ python3 scripts/ask_support.py 'ORD-1008 지금 취소 가능해?' --as-of 2026-
 |---|---|---|
 | `SUPPORTOPS_DATABASE_URL` | 주문·상품 DB 주소 | 없음 (없으면 `/health`가 503) |
 | `OLLAMA_HOST` | Ollama 서버 주소 | Ollama SDK 기본값 |
-| `SUPPORTOPS_LLM_PROVIDER` | `ollama` 또는 `anthropic` | `ollama` |
-| `SUPPORTOPS_AGENT_MODEL` | 주문 라우터 모델 | `qwen2.5:3b` / `claude-haiku-5-5` |
-| `SUPPORTOPS_RAG_MODEL` | 정책 답변 모델 | `gemma4:12b` / `claude-haiku-5-5` |
+| `SUPPORTOPS_LLM_PROVIDER` | `ollama`, `openai`, `anthropic` | `ollama` |
+| `SUPPORTOPS_AGENT_MODEL` | 주문 라우터 모델 | `qwen2.5:3b` / `gpt-6-luna` / `claude-haiku-5-5` |
+| `SUPPORTOPS_RAG_MODEL` | 정책 답변 모델 | `gemma4:12b` / `gpt-6-luna` / `claude-haiku-5-5` |
+| `SUPPORTOPS_OPENAI_REASONING_EFFORT` | OpenAI의 reasoning effort | `low` |
 | `SUPPORTOPS_ANTHROPIC_EFFORT` | Claude의 effort | `low` |
-| `ANTHROPIC_API_KEY` | 상용 API 키 (`anthropic`일 때만) | 없음 |
+| `OPENAI_API_KEY` | OpenAI API 키 (`openai`일 때만) | 없음 |
+| `ANTHROPIC_API_KEY` | Claude API 키 (`anthropic`일 때만) | 없음 |
 | `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY`, `LANGFUSE_BASE_URL` | Langfuse 트레이싱 (키가 없으면 꺼짐) | 없음 |
 | `SUPPORTOPS_TRACE_CONTENT` | 트레이스에 질문·답변·주문 내용까지 담을지 | `false` |
 | `SUPPORTOPS_TEST_DATABASE_URL` | DB 통합 테스트용 주소 | 없음 (없으면 2개 건너뜀) |
 
 ### 상용 API로 실행
 
-기본값은 로컬 Ollama다. `.env`에 `SUPPORTOPS_LLM_PROVIDER=anthropic`과 `ANTHROPIC_API_KEY`를 넣으면 Compose의 API 서비스가 Claude를 쓴다. 스크립트는 `.env`를 자동으로 읽지 않으므로 셸에 올린 뒤 실행한다.
+기본값은 로컬 Ollama다. `.env`에 `SUPPORTOPS_LLM_PROVIDER=openai`와 `OPENAI_API_KEY`를 넣으면 Compose의 API 서비스가 OpenAI Responses API를 쓴다. 스크립트는 `.env`를 자동으로 읽지 않으므로 셸에 올린 뒤 실행한다.
 
 ```bash
 set -a; source .env; set +a
-SUPPORTOPS_LLM_PROVIDER=anthropic python3 scripts/ask_support.py 'ORD-1008 지금 취소 가능해?' --as-of 2026-10-05
+SUPPORTOPS_LLM_PROVIDER=openai python3 scripts/ask_support.py 'ORD-1008 지금 취소 가능해?' --as-of 2026-10-05
 ```
 
-프롬프트, JSON 스키마, 인용·주문 ID 검증, 환불·취소 규칙은 두 provider가 같이 쓴다. 평가 스크립트는 `--max-cost-usd`(기본 1달러)를 넘으면 멈춘다.
+프롬프트, JSON 스키마, 인용·주문 ID 검증, 환불·취소 규칙은 두 provider가 같이 쓴다. 평가 스크립트는 `--max-cost-usd`(기본 1달러)를 넘으면 멈춘다. OpenAI 요청은 `store=False`로 보내 응답을 OpenAI 쪽에 저장하지 않는다.
+
+Claude(`anthropic`) 연결 코드와 가짜 클라이언트 테스트도 있지만, API 키가 없어 실제 호출로는 검증하지 않았다.
 
 ## 3. API
 
@@ -151,7 +155,7 @@ SUPPORTOPS_TEST_DATABASE_URL="postgresql://supportops:$SUPPORTOPS_DB_PASSWORD@12
 docker stop supportops-test-db
 ```
 
-GitHub Actions(`.github/workflows/ci.yml`)는 push와 pull request마다 Python 3.11, CPU용 PyTorch, pgvector PostgreSQL을 준비해 평가셋 검증과 pytest 61개를 실행하고 `docker compose config`도 확인한다. CI는 가짜 모델로 규칙·검증·DB 경로를 확인하므로 Ollama나 API 키나 Langfuse 키가 필요 없다. 테스트는 셸에 Langfuse 키가 있어도 트레이스를 보내지 않는다. 실제 LLM 답변 품질은 [실험 기록](EXPERIMENTS.md)을 본다.
+GitHub Actions(`.github/workflows/ci.yml`)는 push와 pull request마다 Python 3.11, CPU용 PyTorch, pgvector PostgreSQL을 준비해 평가셋 검증과 pytest 67개를 실행하고 `docker compose config`도 확인한다. CI는 가짜 모델로 규칙·검증·DB 경로를 확인하므로 Ollama나 API 키나 Langfuse 키가 필요 없다. 테스트는 셸에 Langfuse 키가 있어도 트레이스를 보내지 않는다. 실제 LLM 답변 품질은 [실험 기록](EXPERIMENTS.md)을 본다.
 
 ## 5. 문제 해결
 

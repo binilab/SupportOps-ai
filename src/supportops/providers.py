@@ -8,7 +8,7 @@ import os
 from supportops.agent import OllamaOrderRouter, OrderRouter
 from supportops.rag import AnswerModel, OllamaAnswerModel
 
-PROVIDERS = ("ollama", "anthropic")
+PROVIDERS = ("ollama", "openai", "anthropic")
 
 
 def provider_name(provider: str | None = None) -> str:
@@ -21,7 +21,12 @@ def provider_name(provider: str | None = None) -> str:
 
 def make_answer_model(provider: str | None = None, model: str | None = None) -> AnswerModel:
     """정책 답변 모델을 만든다."""
-    if provider_name(provider) == "anthropic":
+    name = provider_name(provider)
+    if name == "openai":
+        from supportops.openai_models import OpenAIAnswerModel
+
+        return OpenAIAnswerModel(model)
+    if name == "anthropic":
         from supportops.anthropic_models import AnthropicAnswerModel
 
         return AnthropicAnswerModel(model)
@@ -30,7 +35,12 @@ def make_answer_model(provider: str | None = None, model: str | None = None) -> 
 
 def make_order_router(provider: str | None = None, model: str | None = None) -> OrderRouter:
     """주문 라우터를 만든다."""
-    if provider_name(provider) == "anthropic":
+    name = provider_name(provider)
+    if name == "openai":
+        from supportops.openai_models import OpenAIOrderRouter
+
+        return OpenAIOrderRouter(model)
+    if name == "anthropic":
         from supportops.anthropic_models import AnthropicOrderRouter
 
         return AnthropicOrderRouter(model)
@@ -50,7 +60,15 @@ def describe_model(client_holder: AnswerModel | OrderRouter) -> dict[str, object
             "sdk_version": importlib.metadata.version("ollama"),
             "temperature": 0,
         }
-    # Claude 5.5 모델은 temperature를 받지 않으므로 effort만 남긴다.
+    # 상용 추론 모델은 temperature를 받지 않으므로 effort만 남긴다.
+    module = type(client_holder).__module__
+    if module.endswith("openai_models"):
+        return {
+            "provider": "openai",
+            "model": client_holder.model,
+            "reasoning_effort": client_holder.effort,
+            "sdk_version": importlib.metadata.version("openai"),
+        }
     return {
         "provider": "anthropic",
         "model": client_holder.model,
