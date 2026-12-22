@@ -1,0 +1,54 @@
+{
+  "source": "Langfuse에 기록된 OpenAI 호출 전체 (연결 확인, 평가, eval_0033 분석, judge)",
+  "note": "recorded_usd는 캐시 쓰기 할증(1.25배)을 빼고 계산한 값, upper_usd는 캐시에서 읽지 않은 1,024토큰 이상 입력을 모두 캐시에 썼다고 가정한 상한. 청구서 금액이 아니다. 마지막 judge 호출 23회는 캐시 쓰기 단가를 반영한 코드로 실행해 두 값에 같은 금액을 더했다.",
+  "rows": [
+    {
+      "model": "gpt-6-luna",
+      "step": "generate-policy-answer",
+      "calls": 82,
+      "input_tokens": 140338,
+      "output_tokens": 6375,
+      "recorded_usd": 0.0089,
+      "upper_usd": 0.0101
+    },
+    {
+      "model": "gpt-6-luna",
+      "step": "route-order-question",
+      "calls": 35,
+      "input_tokens": 8604,
+      "output_tokens": 910,
+      "recorded_usd": 0.0013,
+      "upper_usd": 0.0013
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "step": "generate-policy-answer",
+      "calls": 81,
+      "input_tokens": 139917,
+      "output_tokens": 7776,
+      "recorded_usd": 0.242,
+      "upper_usd": 0.2816
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "step": "route-order-question",
+      "calls": 33,
+      "input_tokens": 8454,
+      "output_tokens": 858,
+      "recorded_usd": 0.0255,
+      "upper_usd": 0.0255
+    },
+    {
+      "model": "gpt-6.3-astra",
+      "step": "generate-verdict",
+      "calls": 191,
+      "input_tokens": 139573,
+      "output_tokens": 20540,
+      "recorded_usd": 1.9402,
+      "upper_usd": 1.9568
+    }
+  ],
+  "total_calls": 422,
+  "total_recorded_usd": 2.218,
+  "total_upper_usd": 2.2753
+}

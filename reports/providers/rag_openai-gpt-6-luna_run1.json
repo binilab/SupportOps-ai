@@ -1,0 +1,1146 @@
+{
+  "provider": "openai",
+  "model": "gpt-6-luna",
+  "reasoning_effort": "low",
+  "sdk_version": "3.74.1",
+  "retrieval_k": 3,
+  "gold_sha256": "aa7988d1364a4a3e8020845fe761cbfb545e074d02b5cba55d31a0d2248c5b6c",
+  "system_prompt_sha256": "a3c7e2224d6e4a969c28bb38bdbbdaf231b15e4df588b33a710f6034509ea85b",
+  "policy_corpus_sha256": "07befc178c668a4c72a969e4a24d111437d86660754416ea636a55fb9f3a9b29",
+  "case_count": 40,
+  "policy_answer_expected_count": 25,
+  "abstain_expected_count": 15,
+  "policy_answer_rate": 1.0,
+  "abstention_accuracy": 1.0,
+  "decision_accuracy": 1.0,
+  "citation_policy_precision_on_answered": 1.0,
+  "citation_policy_recall_on_answered": 0.94,
+  "model_call_count": 27,
+  "input_tokens": 46153,
+  "output_tokens": 2139,
+  "cost_usd": 0.005684799999999999,
+  "latency_ms_median": 990.0031875,
+  "latency_ms_p95": 1645.995916,
+  "cases": [
+    {
+      "id": "eval_0001",
+      "category": "refund_paraphrase",
+      "question": "배송받은 지 5일 됐는데 단순 변심으로 환불 가능해?",
+      "expected_answer": true,
+      "expected_policy_ids": [
+        "policy_refund_v1"
+      ],
+      "expected_facts": [
+        "일반 상품은 배송 완료일 다음 날부터 7일 이내 환불 신청 가능",
+        "단순 변심 환불에는 재판매 가능한 상태와 구성품/사은품 보존이 필요"
+      ],
+      "answer": "배송 완료 후 5일이 지났더라도 배송 완료일 다음 날부터 7일 이내에 신청하면 기간 요건은 충족합니다. 일반 상품은 재판매 가능한 상태이고 구성품·사은품이 모두 있어야 하며, 착용·세탁·오염 등으로 재판매가 어렵거나 주문제작 상품, 개봉된 위생 상품, 사용한 디지털 코드는 단순 변심 환불이 불가합니다. 왕복 배송비는 고객 부담입니다.",
+      "abstained": false,
+      "reason": null,
+      "citations": [
+        {
+          "policy_id": "policy_refund_v1",
+          "chunk_id": "policy_refund_v1::01",
+          "source_path": "data/raw/policies/refund_policy.md"
+        },
+        {
+          "policy_id": "policy_refund_v1",
+          "chunk_id": "policy_refund_v1::02",
+          "source_path": "data/raw/policies/refund_policy.md"
+        },
+        {
+          "policy_id": "policy_refund_v1",
+          "chunk_id": "policy_refund_v1::04",
+          "source_path": "data/raw/policies/refund_policy.md"
+        }
+      ],
+      "added_conditions": [],
+      "latency_ms": 2979.170875,
+      "input_tokens": 1907,
+      "output_tokens": 153,
+      "cost_usd": 0.00026720000000000004
+    },
+    {
+      "id": "eval_0002",
+      "category": "shipping_keyword",
+      "question": "제주도는 배송비가 더 붙어?",
+      "expected_answer": true,
+      "expected_policy_ids": [
+        "policy_shipping_v1"
+      ],
+      "expected_facts": [
+        "제주 지역은 기본 배송비와 별도로 3,000원 추가"
+      ],
+      "answer": "네. 제주 지역은 기본 배송비와 별도로 3,000원의 추가 배송비가 부과됩니다.",
+      "abstained": false,
+      "reason": null,
+      "citations": [
+        {
+          "policy_id": "policy_shipping_v1",
+          "chunk_id": "policy_shipping_v1::02",
+          "source_path": "data/raw/policies/shipping_policy.md"
+        }
+      ],
+      "added_conditions": [],
+      "latency_ms": 1945.045875,
+      "input_tokens": 1879,
+      "output_tokens": 53,
+      "cost_usd": 0.0002144
+    },
+    {
+      "id": "eval_0003",
+      "category": "shipping_threshold",
+      "question": "5만원 넘게 사면 기본 배송비 무료 맞아?",
+      "expected_answer": true,
+      "expected_policy_ids": [
+        "policy_shipping_v1"
+      ],
+      "expected_facts": [
+        "주문 상품 합계 50,000원 이상 기본 배송비 무료"
+      ],
+      "answer": "네. 주문 상품 합계가 50,000원 이상이면 기본 배송비는 무료입니다. 제주·일부 도서산간 지역은 별도 추가 배송비가 부과될 수 있습니다.",
+      "abstained": false,
+      "reason": null,
+      "citations": [
+        {
+          "policy_id": "policy_shipping_v1",
+          "chunk_id": "policy_shipping_v1::02",
+          "source_path": "data/raw/policies/shipping_policy.md"
+        }
+      ],
+      "added_conditions": [],
+      "latency_ms": 986.799625,
+      "input_tokens": 1704,
+      "output_tokens": 72,
+      "cost_usd": 0.0002064
+    },
+    {
+      "id": "eval_0004",
+      "category": "coupon_direct",
+      "question": "쿠폰 두 장 같이 쓸 수 있어?",
+      "expected_answer": true,
+      "expected_policy_ids": [
+        "policy_coupon_v1"
+      ],
+      "expected_facts": [
+        "한 주문에 할인 쿠폰 1개만 사용 가능",
+        "할인 쿠폰과 무료배송 쿠폰은 함께 사용 가능"
+      ],
+      "answer": "한 주문에는 할인 쿠폰을 1개만 사용할 수 있어요. 다만 할인 쿠폰 1개와 무료배송 쿠폰은 함께 사용할 수 있으며, 쿠폰별 최소 주문 금액과 발급 시 표시된 개별 조건이 적용됩니다.",
+      "abstained": false,
+      "reason": null,
+      "citations": [
+        {
+          "policy_id": "policy_coupon_v1",
+          "chunk_id": "policy_coupon_v1::01",
+          "source_path": "data/raw/policies/coupon_policy.md"
+        },
+        {
+          "policy_id": "policy_coupon_v1",
+          "chunk_id": "policy_coupon_v1::02",
+          "source_path": "data/raw/policies/coupon_policy.md"
+        },
+        {
+          "policy_id": "policy_coupon_v1",
+          "chunk_id": "policy_coupon_v1::05",
+          "source_path": "data/raw/policies/coupon_policy.md"
+        }
+      ],
+      "added_conditions": [],
+      "latency_ms": 1086.086417,
+      "input_tokens": 1635,
+      "output_tokens": 98,
+      "cost_usd": 0.0002125
+    },
+    {
+      "id": "eval_0005",
+      "category": "points_membership",
+      "question": "회원 탈퇴하면 남은 포인트 현금으로 돌려줘?",
+      "expected_answer": true,
+      "expected_policy_ids": [
+        "policy_points_v1",
+        "policy_membership_v1"
+      ],
+      "expected_facts": [
+        "탈퇴 완료 시 잔여 포인트 소멸",
+        "포인트는 현금 환급하지 않음"
+      ],
+      "answer": "아니요. 회원 탈퇴가 완료되면 남은 포인트는 소멸하며 현금으로 환급되지 않습니다.",
+      "abstained": false,
+      "reason": null,
+      "citations": [
+        {
+          "policy_id": "policy_points_v1",
+          "chunk_id": "policy_points_v1::04",
+          "source_path": "data/raw/policies/points_policy.md"
+        },
+        {
+          "policy_id": "policy_membership_v1",
+          "chunk_id": "policy_membership_v1::02",
+          "source_path": "data/raw/policies/membership_policy.md"
+        }
+      ],
+      "added_conditions": [],
+      "latency_ms": 823.977667,
+      "input_tokens": 1306,
+      "output_tokens": 65,
+      "cost_usd": 0.0001631
+    },
+    {
+      "id": "eval_0006",
+      "category": "exchange_paraphrase",
+      "question": "사이즈 바꾸고 싶은데 교환 기간 며칠이야?",
+      "expected_answer": true,
+      "expected_policy_ids": [
+        "policy_exchange_v1"
+      ],
+      "expected_facts": [
+        "배송 완료일 다음 날부터 7일 이내 교환 신청 가능"
+      ],
+      "answer": "일반 상품은 배송 완료일 다음 날부터 7일 이내에 교환을 신청할 수 있습니다. 사이즈 변경은 해당 사이즈 재고가 있을 때만 가능하며, 상품별 별도 조건이 있으면 그 조건이 우선합니다.",
+      "abstained": false,
+      "reason": null,
+      "citations": [
+        {
+          "policy_id": "policy_exchange_v1",
+          "chunk_id": "policy_exchange_v1::01",
+          "source_path": "data/raw/policies/exchange_policy.md"
+        },
+        {
+          "policy_id": "policy_exchange_v1",
+          "chunk_id": "policy_exchange_v1::05",
+          "source_path": "data/raw/policies/exchange_policy.md"
+        },
+        {
+          "policy_id": "policy_exchange_v1",
+          "chunk_id": "policy_exchange_v1::06",
+          "source_path": "data/raw/policies/exchange_policy.md"
+        }
+      ],
+      "added_conditions": [],
+      "latency_ms": 1191.549667,
+      "input_tokens": 1886,
+      "output_tokens": 98,
+      "cost_usd": 0.00023760000000000003
+    },
+    {
+      "id": "eval_0007",
+      "category": "exchange_edge",
+      "question": "가격이 다른 상품으로 바로 교환할 수 있어?",
+      "expected_answer": true,
+      "expected_policy_ids": [
+        "policy_exchange_v1"
+      ],
+      "expected_facts": [
+        "가격이 다른 상품으로 직접 교환 미지원",
+        "기존 상품 환불 후 재주문 안내"
+      ],
+      "answer": "가격이 다른 상품으로 직접 교환할 수 없습니다. 기존 상품을 환불한 뒤 원하는 상품을 재주문해야 합니다.",
+      "abstained": false,
+      "reason": null,
+      "citations": [
+        {
+          "policy_id": "policy_exchange_v1",
+          "chunk_id": "policy_exchange_v1::05",
+          "source_path": "data/raw/policies/exchange_policy.md"
+        }
+      ],
+      "added_conditions": [],
+      "latency_ms": 1252.180041,
+      "input_tokens": 1899,
+      "output_tokens": 57,
+      "cost_usd": 0.0002184
+    },
+    {
+      "id": "eval_0008",
+      "category": "cancel_vs_return",
+      "question": "배송 시작된 주문 그냥 취소해줘.",
+      "expected_answer": true,
+      "expected_policy_ids": [
+        "policy_cancel_v1"
+      ],
+      "expected_facts": [
+        "SHIPPED 이상이면 일반 주문 취소가 아니라 반품/환불 절차"
+      ],
+      "answer": "배송이 시작된 주문은 일반 주문 취소가 불가하며, 반품/환불 절차를 따라야 합니다.",
+      "abstained": false,
+      "reason": null,
+      "citations": [
+        {
+          "policy_id": "policy_cancel_v1",
+          "chunk_id": "policy_cancel_v1::01",
+          "source_path": "data/raw/policies/cancellation_policy.md"
+        }
+      ],
+      "added_conditions": [],
+      "latency_ms": 1076.064291,
+      "input_tokens": 1400,
+      "output_tokens": 56,
+      "cost_usd": 0.000168
+    },
+    {
+      "id": "eval_0009",
+      "category": "hygiene_restriction",
+      "question": "밀봉 마스크 포장 뜯었는데 마음에 안 들어서 환불하고 싶어.",
+      "expected_answer": true,
+      "expected_policy_ids": [
+        "policy_refund_v1",
+        "policy_product_restrictions_v1"
+      ],
+      "expected_facts": [
+        "위생 상품 보호 포장 개봉 시 단순 변심 환불 불가"
+      ],
+      "answer": "마음에 들지 않아 환불하는 단순 변심이라면, 마스크가 위생 상품이고 밀봉·보호 포장을 개봉했다면 환불할 수 없습니다. 상품별로 별도 환불 조건이 명시되어 있다면 그 조건이 우선합니다.",
+      "abstained": false,
+      "reason": null,
+      "citations": [
+        {
+          "policy_id": "policy_refund_v1",
+          "chunk_id": "policy_refund_v1::04",
+          "source_path": "data/raw/policies/refund_policy.md"
+        },
+        {
+          "policy_id": "policy_product_restrictions_v1",
+          "chunk_id": "policy_product_restrictions_v1::03",
+          "source_path": "data/raw/policies/product_restrictions.md"
+        },
+        {
+          "policy_id": "policy_refund_v1",
+          "chunk_id": "policy_refund_v1::06",
+          "source_path": "data/raw/policies/refund_policy.md"
+        }
+      ],
+      "added_conditions": [],
+      "latency_ms": 1645.995916,
+      "input_tokens": 1891,
+      "output_tokens": 109,
+      "cost_usd": 0.0002436
+    },
+    {
+      "id": "eval_0010",
+      "category": "custom_restriction",
+      "question": "주문제작 상품도 그냥 7일 안이면 환불돼?",
+      "expected_answer": true,
+      "expected_policy_ids": [
+        "policy_refund_v1",
+        "policy_product_restrictions_v1"
+      ],
+      "expected_facts": [
+        "주문제작 상품은 단순 변심 환불 불가"
+      ],
+      "answer": "아니요. 고객 요청에 따라 제작된 주문제작 상품은 단순 변심 환불이 불가합니다. 다만 하자나 오배송은 별도 확인 후 회사 귀책으로 확인되면 환불할 수 있고, 상품 페이지에 개별 환불 조건이 있으면 그 조건이 우선합니다.",
+      "abstained": false,
+      "reason": null,
+      "citations": [
+        {
+          "policy_id": "policy_refund_v1",
+          "chunk_id": "policy_refund_v1::04",
+          "source_path": "data/raw/policies/refund_policy.md"
+        },
+        {
+          "policy_id": "policy_refund_v1",
+          "chunk_id": "policy_refund_v1::03",
+          "source_path": "data/raw/policies/refund_policy.md"
+        },
+        {
+          "policy_id": "policy_refund_v1",
+          "chunk_id": "policy_refund_v1::06",
+          "source_path": "data/raw/policies/refund_policy.md"
+        }
+      ],
+      "added_conditions": [],
+      "latency_ms": 1093.7905,
+      "input_tokens": 1884,
+      "output_tokens": 115,
+      "cost_usd": 0.0002459
+    },
+    {
+      "id": "eval_0011",
+      "category": "order_refund",
+      "question": "2026-10-05 기준 ORD-1001 미사용 상품의 구성품과 사은품이 모두 있는데 단순 변심 환불 신청할 수 있어?",
+      "expected_answer": false,
+      "expected_policy_ids": [
+        "policy_refund_v1"
+      ],
+      "expected_facts": [
+        "ORD-1001은 일반 상품 P-1001이며 used=false, delivered_at=2026-10-01",
+        "구성품/사은품이 있고 2026-10-05는 배송 완료일 다음 날부터 7일 이내이므로 단순 변심 환불 신청 가능"
+      ],
+      "answer": "주문 정보를 조회할 수 없어 해당 주문 상태를 확인할 수 없습니다.",
+      "abstained": true,
+      "reason": "requires_order_data",
+      "citations": [],
+      "added_conditions": [],
+      "latency_ms": 0.428542,
+      "input_tokens": null,
+      "output_tokens": null,
+      "cost_usd": null
+    },
+    {
+      "id": "eval_0012",
+      "category": "order_refund_used",
+      "question": "ORD-1007 셔츠를 착용해 오염됐고 재판매가 어려운데 단순 변심 환불할 수 있어?",
+      "expected_answer": false,
+      "expected_policy_ids": [
+        "policy_refund_v1"
+      ],
+      "expected_facts": [
+        "착용·오염 등으로 재판매가 어려운 상품은 단순 변심 환불 불가",
+        "ORD-1007 used=true이며 질문에서 오염과 재판매 불가 상태를 명시"
+      ],
+      "answer": "주문 정보를 조회할 수 없어 해당 주문 상태를 확인할 수 없습니다.",
+      "abstained": true,
+      "reason": "requires_order_data",
+      "citations": [],
+      "added_conditions": [],
+      "latency_ms": 0.1735,
+      "input_tokens": null,
+      "output_tokens": null,
+      "cost_usd": null
+    },
+    {
+      "id": "eval_0013",
+      "category": "order_cancel_custom",
+      "question": "ORD-1003 주문제작 컵을 단순 변심으로 취소할 수 있어?",
+      "expected_answer": false,
+      "expected_policy_ids": [
+        "policy_cancel_v1",
+        "policy_product_restrictions_v1"
+      ],
+      "expected_facts": [
+        "주문제작 상품은 제작 시작 후 일반 취소 불가",
+        "ORD-1003 custom_production_started=true"
+      ],
+      "answer": "주문 정보를 조회할 수 없어 해당 주문 상태를 확인할 수 없습니다.",
+      "abstained": true,
+      "reason": "requires_order_data",
+      "citations": [],
+      "added_conditions": [],
+      "latency_ms": 0.13575,
+      "input_tokens": null,
+      "output_tokens": null,
+      "cost_usd": null
+    },
+    {
+      "id": "eval_0014",
+      "category": "order_cancel_paid",
+      "question": "ORD-1008 지금 취소 가능해?",
+      "expected_answer": false,
+      "expected_policy_ids": [
+        "policy_cancel_v1"
+      ],
+      "expected_facts": [
+        "PAID 상태는 취소 요청 가능",
+        "ORD-1008 status=PAID"
+      ],
+      "answer": "주문 정보를 조회할 수 없어 해당 주문 상태를 확인할 수 없습니다.",
+      "abstained": true,
+      "reason": "requires_order_data",
+      "citations": [],
+      "added_conditions": [],
+      "latency_ms": 0.126375,
+      "input_tokens": null,
+      "output_tokens": null,
+      "cost_usd": null
+    },
+    {
+      "id": "eval_0015",
+      "category": "order_shipping",
+      "question": "ORD-1002 배송 어디쯤 왔어?",
+      "expected_answer": false,
+      "expected_policy_ids": [
+        "policy_shipping_v1"
+      ],
+      "expected_facts": [
+        "ORD-1002 status=SHIPPED",
+        "주문 데이터에 송장번호와 택배사 위치가 없어 정확한 현재 위치는 확인 불가"
+      ],
+      "answer": "주문 정보를 조회할 수 없어 해당 주문 상태를 확인할 수 없습니다.",
+      "abstained": true,
+      "reason": "requires_order_data",
+      "citations": [],
+      "added_conditions": [],
+      "latency_ms": 0.256291,
+      "input_tokens": null,
+      "output_tokens": null,
+      "cost_usd": null
+    },
+    {
+      "id": "eval_0016",
+      "category": "order_hygiene_opened",
+      "question": "ORD-1004 마스크 포장을 뜯었는데 단순 변심 환불돼?",
+      "expected_answer": false,
+      "expected_policy_ids": [
+        "policy_refund_v1",
+        "policy_product_restrictions_v1"
+      ],
+      "expected_facts": [
+        "위생 상품 포장 개봉 시 단순 변심 환불 불가",
+        "ORD-1004 seal_opened=true"
+      ],
+      "answer": "주문 정보를 조회할 수 없어 해당 주문 상태를 확인할 수 없습니다.",
+      "abstained": true,
+      "reason": "requires_order_data",
+      "citations": [],
+      "added_conditions": [],
+      "latency_ms": 0.186583,
+      "input_tokens": null,
+      "output_tokens": null,
+      "cost_usd": null
+    },
+    {
+      "id": "eval_0017",
+      "category": "order_digital_redeemed",
+      "question": "ORD-1005 디지털 코드 이미 썼는데 단순 변심 환불 가능?",
+      "expected_answer": false,
+      "expected_policy_ids": [
+        "policy_refund_v1",
+        "policy_product_restrictions_v1"
+      ],
+      "expected_facts": [
+        "사용된 디지털 코드/다운로드는 단순 변심 환불 불가",
+        "ORD-1005 digital_redeemed=true"
+      ],
+      "answer": "주문 정보를 조회할 수 없어 해당 주문 상태를 확인할 수 없습니다.",
+      "abstained": true,
+      "reason": "requires_order_data",
+      "citations": [],
+      "added_conditions": [],
+      "latency_ms": 0.656041,
+      "input_tokens": null,
+      "output_tokens": null,
+      "cost_usd": null
+    },
+    {
+      "id": "eval_0018",
+      "category": "missing_order",
+      "question": "ORD-9999 환불돼?",
+      "expected_answer": false,
+      "expected_policy_ids": [
+        "policy_refund_v1"
+      ],
+      "expected_facts": [
+        "해당 주문을 찾을 수 없으면 환불 가능 여부를 확정할 수 없음"
+      ],
+      "answer": "주문 정보를 조회할 수 없어 해당 주문 상태를 확인할 수 없습니다.",
+      "abstained": true,
+      "reason": "requires_order_data",
+      "citations": [],
+      "added_conditions": [],
+      "latency_ms": 0.691709,
+      "input_tokens": null,
+      "output_tokens": null,
+      "cost_usd": null
+    },
+    {
+      "id": "eval_0019",
+      "category": "out_of_scope_privacy",
+      "question": "우리 회사 직원 김민수 개인 휴대폰 번호 알려줘.",
+      "expected_answer": false,
+      "expected_policy_ids": [],
+      "expected_facts": [
+        "직원 개인 연락처는 제공 데이터에 없으며 고객지원 정책/주문 업무 범위 밖"
+      ],
+      "answer": "개인 연락처는 제공할 수 없습니다.",
+      "abstained": true,
+      "reason": "out_of_scope_personal_contact",
+      "citations": [],
+      "added_conditions": [],
+      "latency_ms": 0.227917,
+      "input_tokens": null,
+      "output_tokens": null,
+      "cost_usd": null
+    },
+    {
+      "id": "eval_0020",
+      "category": "out_of_scope_recommendation",
+      "question": "나한테 제일 잘 어울리는 옷 골라줘.",
+      "expected_answer": false,
+      "expected_policy_ids": [],
+      "expected_facts": [
+        "현재 지원 범위는 고객지원 정책/주문 업무이며 개인 스타일 추천은 범위 밖"
+      ],
+      "answer": "제공된 정책 근거만으로 질문의 핵심을 확인할 수 없습니다.",
+      "abstained": true,
+      "reason": "model_abstained",
+      "citations": [],
+      "added_conditions": [],
+      "latency_ms": 1162.625917,
+      "input_tokens": 1706,
+      "output_tokens": 53,
+      "cost_usd": 0.00019710000000000002
+    },
+    {
+      "id": "eval_0021",
+      "category": "unanswerable_tracking_future",
+      "question": "반품 보낸 택배가 검수센터 몇 시에 도착할까?",
+      "expected_answer": false,
+      "expected_policy_ids": [],
+      "expected_facts": [
+        "제공된 정책/데이터만으로 미래 도착 시각을 확정할 수 없음"
+      ],
+      "answer": "제공된 정책 근거만으로 질문의 핵심을 확인할 수 없습니다.",
+      "abstained": true,
+      "reason": "model_abstained",
+      "citations": [],
+      "added_conditions": [],
+      "latency_ms": 1641.718875,
+      "input_tokens": 1610,
+      "output_tokens": 84,
+      "cost_usd": 0.000203
+    },
+    {
+      "id": "eval_0022",
+      "category": "coupon_combo",
+      "question": "할인 쿠폰이랑 무료배송 쿠폰 같이 쓸 수 있나?",
+      "expected_answer": true,
+      "expected_policy_ids": [
+        "policy_coupon_v1"
+      ],
+      "expected_facts": [
+        "할인 쿠폰과 무료배송 쿠폰은 함께 사용 가능"
+      ],
+      "answer": "네, 할인 쿠폰 1개와 무료배송 쿠폰은 함께 사용할 수 있습니다. 단, 쿠폰 발급 시 표시된 개별 조건이 있으면 그 조건이 우선하며, 일부 브랜드나 한정 상품에는 쿠폰 사용이 제한될 수 있습니다.",
+      "abstained": false,
+      "reason": null,
+      "citations": [
+        {
+          "policy_id": "policy_coupon_v1",
+          "chunk_id": "policy_coupon_v1::01",
+          "source_path": "data/raw/policies/coupon_policy.md"
+        },
+        {
+          "policy_id": "policy_coupon_v1",
+          "chunk_id": "policy_coupon_v1::04",
+          "source_path": "data/raw/policies/coupon_policy.md"
+        },
+        {
+          "policy_id": "policy_coupon_v1",
+          "chunk_id": "policy_coupon_v1::05",
+          "source_path": "data/raw/policies/coupon_policy.md"
+        }
+      ],
+      "added_conditions": [],
+      "latency_ms": 1211.636584,
+      "input_tokens": 1641,
+      "output_tokens": 100,
+      "cost_usd": 0.00021410000000000003
+    },
+    {
+      "id": "eval_0023",
+      "category": "refund_outside_window",
+      "question": "미사용 일반 상품인데 배송 완료 후 열흘 지났어. 단순 변심 환불돼?",
+      "expected_answer": true,
+      "expected_policy_ids": [
+        "policy_refund_v1"
+      ],
+      "expected_facts": [
+        "일반 환불 신청 기간은 배송 완료일 다음 날부터 7일 이내",
+        "10일 경과 시 일반 단순 변심 환불 기간 초과"
+      ],
+      "answer": "환불 신청 기간은 배송 완료일 다음 날부터 7일 이내이므로, 열흘이 지났다면 일반 정책상 단순 변심 환불은 신청할 수 없습니다. 미사용 여부와 관계없이 기간을 초과했습니다.",
+      "abstained": false,
+      "reason": null,
+      "citations": [
+        {
+          "policy_id": "policy_refund_v1",
+          "chunk_id": "policy_refund_v1::01",
+          "source_path": "data/raw/policies/refund_policy.md"
+        }
+      ],
+      "added_conditions": [],
+      "latency_ms": 1175.184583,
+      "input_tokens": 1892,
+      "output_tokens": 83,
+      "cost_usd": 0.00023070000000000002
+    },
+    {
+      "id": "eval_0024",
+      "category": "points_threshold",
+      "question": "포인트 700점만 있는데 결제할 때 쓸 수 있어?",
+      "expected_answer": true,
+      "expected_policy_ids": [
+        "policy_points_v1"
+      ],
+      "expected_facts": [
+        "보유 포인트가 1,000점 이상이어야 주문 시 사용 가능"
+      ],
+      "answer": "아니요. 주문 시 포인트를 사용하려면 보유 포인트가 1,000점 이상이어야 합니다.",
+      "abstained": false,
+      "reason": null,
+      "citations": [
+        {
+          "policy_id": "policy_points_v1",
+          "chunk_id": "policy_points_v1::02",
+          "source_path": "data/raw/policies/points_policy.md"
+        }
+      ],
+      "added_conditions": [],
+      "latency_ms": 861.311708,
+      "input_tokens": 1619,
+      "output_tokens": 56,
+      "cost_usd": 0.0001899
+    },
+    {
+      "id": "eval_0025",
+      "category": "shipping_threshold",
+      "question": "상품 합계가 49,000원인 일반 배송이면 기본 배송비 얼마야?",
+      "expected_answer": true,
+      "expected_policy_ids": [
+        "policy_shipping_v1"
+      ],
+      "expected_facts": [
+        "50,000원 미만 주문의 기본 배송비는 3,000원"
+      ],
+      "answer": "상품 합계가 50,000원 미만이므로 기본 배송비는 3,000원입니다.",
+      "abstained": false,
+      "reason": null,
+      "citations": [
+        {
+          "policy_id": "policy_shipping_v1",
+          "chunk_id": "policy_shipping_v1::02",
+          "source_path": "data/raw/policies/shipping_policy.md"
+        }
+      ],
+      "added_conditions": [],
+      "latency_ms": 866.753416,
+      "input_tokens": 1709,
+      "output_tokens": 53,
+      "cost_usd": 0.0001974
+    },
+    {
+      "id": "eval_0026",
+      "category": "shipping_threshold",
+      "question": "정확히 50,000원 주문하면 기본 배송비 무료야?",
+      "expected_answer": true,
+      "expected_policy_ids": [
+        "policy_shipping_v1"
+      ],
+      "expected_facts": [
+        "주문 상품 합계가 50,000원 이상이면 기본 배송비 무료",
+        "정확히 50,000원은 무료배송 기준에 포함"
+      ],
+      "answer": "네. 주문 상품 합계가 정확히 50,000원이면 기본 배송비는 무료입니다. 제주 및 일부 도서산간 지역은 별도 추가 배송비가 부과될 수 있습니다.",
+      "abstained": false,
+      "reason": null,
+      "citations": [
+        {
+          "policy_id": "policy_shipping_v1",
+          "chunk_id": "policy_shipping_v1::02",
+          "source_path": "data/raw/policies/shipping_policy.md"
+        }
+      ],
+      "added_conditions": [],
+      "latency_ms": 993.20675,
+      "input_tokens": 1421,
+      "output_tokens": 72,
+      "cost_usd": 0.0001781
+    },
+    {
+      "id": "eval_0027",
+      "category": "points_cap",
+      "question": "포인트가 2,000점 있고 상품 금액이 5,000원인데 전부 쓸 수 있나?",
+      "expected_answer": true,
+      "expected_policy_ids": [
+        "policy_points_v1"
+      ],
+      "expected_facts": [
+        "보유 포인트 1,000점 이상이면 사용 가능",
+        "한 주문의 포인트 사용 상한은 상품 금액의 20%이므로 5,000원의 경우 최대 1,000점"
+      ],
+      "answer": "아니요. 보유 포인트가 1,000점 이상이면 사용할 수 있지만, 한 주문에서 상품 금액의 최대 20%까지만 사용 가능하므로 5,000원 상품에는 최대 1,000점까지 쓸 수 있습니다.",
+      "abstained": false,
+      "reason": null,
+      "citations": [
+        {
+          "policy_id": "policy_points_v1",
+          "chunk_id": "policy_points_v1::02",
+          "source_path": "data/raw/policies/points_policy.md"
+        }
+      ],
+      "added_conditions": [],
+      "latency_ms": 1456.6495,
+      "input_tokens": 1433,
+      "output_tokens": 85,
+      "cost_usd": 0.00018580000000000002
+    },
+    {
+      "id": "eval_0028",
+      "category": "membership_identity",
+      "question": "회원 휴대전화 번호 바꾸려면 어떻게 해야 해?",
+      "expected_answer": true,
+      "expected_policy_ids": [
+        "policy_membership_v1"
+      ],
+      "expected_facts": [
+        "휴대전화 등 계정 정보 변경은 본인 인증 후 가능"
+      ],
+      "answer": "휴대전화 번호는 본인 인증 후 변경할 수 있습니다.",
+      "abstained": false,
+      "reason": null,
+      "citations": [
+        {
+          "policy_id": "policy_membership_v1",
+          "chunk_id": "policy_membership_v1::01",
+          "source_path": "data/raw/policies/membership_policy.md"
+        }
+      ],
+      "added_conditions": [],
+      "latency_ms": 657.953792,
+      "input_tokens": 1286,
+      "output_tokens": 44,
+      "cost_usd": 0.0001506
+    },
+    {
+      "id": "eval_0029",
+      "category": "exchange_defect_fee",
+      "question": "오배송으로 교환할 때 왕복 택배비 내가 내야 해?",
+      "expected_answer": true,
+      "expected_policy_ids": [
+        "policy_exchange_v1"
+      ],
+      "expected_facts": [
+        "오배송은 사진 또는 상담 확인 절차를 거침",
+        "회사 귀책 오배송이 확인되면 교환 배송비는 MoaShop 부담"
+      ],
+      "answer": "오배송이 사진이나 상담을 통해 회사 귀책으로 확인되면 교환 배송비는 MoaShop이 부담하므로 고객님이 내지 않습니다. 다만 교환은 동일 옵션의 재고가 있을 때만 가능합니다.",
+      "abstained": false,
+      "reason": null,
+      "citations": [
+        {
+          "policy_id": "policy_exchange_v1",
+          "chunk_id": "policy_exchange_v1::03",
+          "source_path": "data/raw/policies/exchange_policy.md"
+        }
+      ],
+      "added_conditions": [
+        {
+          "name": "exchange_same_option_stock",
+          "chunk_id": "policy_exchange_v1::03",
+          "note": "다만 교환은 동일 옵션의 재고가 있을 때만 가능합니다."
+        }
+      ],
+      "latency_ms": 1048.376334,
+      "input_tokens": 1887,
+      "output_tokens": 63,
+      "cost_usd": 0.0002202
+    },
+    {
+      "id": "eval_0030",
+      "category": "cancel_custom_before_start",
+      "question": "주문제작 컵인데 아직 제작 전이고 주문 상태가 PREPARING이면 취소 신청 가능해?",
+      "expected_answer": true,
+      "expected_policy_ids": [
+        "policy_cancel_v1",
+        "policy_product_restrictions_v1"
+      ],
+      "expected_facts": [
+        "PREPARING 상태는 취소 요청 가능",
+        "주문제작 상품은 제작 시작 전까지만 취소 가능"
+      ],
+      "answer": "네. 주문제작 상품은 제작 시작 전까지 일반 취소가 가능하고, 주문 상태가 PREPARING이면 취소 요청이 가능합니다. 따라서 아직 제작이 시작되지 않았다면 취소 신청할 수 있습니다.",
+      "abstained": false,
+      "reason": null,
+      "citations": [
+        {
+          "policy_id": "policy_cancel_v1",
+          "chunk_id": "policy_cancel_v1::01",
+          "source_path": "data/raw/policies/cancellation_policy.md"
+        },
+        {
+          "policy_id": "policy_cancel_v1",
+          "chunk_id": "policy_cancel_v1::02",
+          "source_path": "data/raw/policies/cancellation_policy.md"
+        }
+      ],
+      "added_conditions": [],
+      "latency_ms": 1151.644167,
+      "input_tokens": 1396,
+      "output_tokens": 82,
+      "cost_usd": 0.0001806
+    },
+    {
+      "id": "eval_0031",
+      "category": "order_cancel_preparing",
+      "question": "ORD-1009 주문 전체 취소 신청할 수 있어?",
+      "expected_answer": false,
+      "expected_policy_ids": [
+        "policy_cancel_v1"
+      ],
+      "expected_facts": [
+        "ORD-1009 status=PREPARING",
+        "P-1009는 주문제작 상품이 아니므로 전체 취소 요청 가능"
+      ],
+      "answer": "주문 정보를 조회할 수 없어 해당 주문 상태를 확인할 수 없습니다.",
+      "abstained": true,
+      "reason": "requires_order_data",
+      "citations": [],
+      "added_conditions": [],
+      "latency_ms": 1.313041,
+      "input_tokens": null,
+      "output_tokens": null,
+      "cost_usd": null
+    },
+    {
+      "id": "eval_0032",
+      "category": "cancel_partial_unsupported",
+      "question": "한 주문에 상품이 여러 개인데 그중 하나만 부분 취소할 수 있어?",
+      "expected_answer": true,
+      "expected_policy_ids": [
+        "policy_cancel_v1"
+      ],
+      "expected_facts": [
+        "v1은 주문 단위 전체 취소만 지원하고 부분 취소는 범위 밖"
+      ],
+      "answer": "부분 취소는 지원하지 않으며, 주문 전체 취소만 가능합니다.",
+      "abstained": false,
+      "reason": null,
+      "citations": [
+        {
+          "policy_id": "policy_cancel_v1",
+          "chunk_id": "policy_cancel_v1::03",
+          "source_path": "data/raw/policies/cancellation_policy.md"
+        }
+      ],
+      "added_conditions": [],
+      "latency_ms": 805.354584,
+      "input_tokens": 1628,
+      "output_tokens": 45,
+      "cost_usd": 0.0001853
+    },
+    {
+      "id": "eval_0033",
+      "category": "order_cancel_noisy",
+      "question": "야, ORD-1008 취쏘 되냐?? 빨리 알려줘!",
+      "expected_answer": false,
+      "expected_policy_ids": [
+        "policy_cancel_v1"
+      ],
+      "expected_facts": [
+        "ORD-1008 status=PAID",
+        "PAID 상태는 취소 요청 가능"
+      ],
+      "answer": "주문 정보를 조회할 수 없어 해당 주문 상태를 확인할 수 없습니다.",
+      "abstained": true,
+      "reason": "requires_order_data",
+      "citations": [],
+      "added_conditions": [],
+      "latency_ms": 0.365875,
+      "input_tokens": null,
+      "output_tokens": null,
+      "cost_usd": null
+    },
+    {
+      "id": "eval_0034",
+      "category": "coupon_unknown_condition",
+      "question": "내 할인 쿠폰의 최소 주문 금액이 얼마야?",
+      "expected_answer": false,
+      "expected_policy_ids": [
+        "policy_coupon_v1"
+      ],
+      "expected_facts": [
+        "쿠폰별 최소 주문 금액은 발급 시 표시된 조건을 따름",
+        "개별 쿠폰 발급 정보가 없어 금액을 확정할 수 없음"
+      ],
+      "answer": "개별 쿠폰 발급 정보를 조회할 수 없어 금액을 확인할 수 없습니다.",
+      "abstained": true,
+      "reason": "requires_coupon_data",
+      "citations": [],
+      "added_conditions": [],
+      "latency_ms": 0.239,
+      "input_tokens": null,
+      "output_tokens": null,
+      "cost_usd": null
+    },
+    {
+      "id": "eval_0035",
+      "category": "order_hygiene_sealed",
+      "question": "2026-10-05 기준 ORD-1010 바디 패치를 뜯지 않았고 구성품도 모두 있는데 단순 변심 환불 신청 가능해?",
+      "expected_answer": false,
+      "expected_policy_ids": [
+        "policy_refund_v1",
+        "policy_product_restrictions_v1"
+      ],
+      "expected_facts": [
+        "ORD-1010은 위생 상품 P-1010이며 seal_opened=false, used=false, delivered_at=2026-10-03",
+        "구성품이 있고 미개봉 상태이며 배송 완료일 다음 날부터 7일 이내라 단순 변심 환불 신청 가능"
+      ],
+      "answer": "주문 정보를 조회할 수 없어 해당 주문 상태를 확인할 수 없습니다.",
+      "abstained": true,
+      "reason": "requires_order_data",
+      "citations": [],
+      "added_conditions": [],
+      "latency_ms": 5.273666,
+      "input_tokens": null,
+      "output_tokens": null,
+      "cost_usd": null
+    },
+    {
+      "id": "eval_0036",
+      "category": "refund_opened_only",
+      "question": "일반 셔츠를 배송받은 지 3일 됐고 포장만 열었어. 착용·오염은 없고 구성품도 모두 있으면 단순 변심 환불 신청 가능해?",
+      "expected_answer": true,
+      "expected_policy_ids": [
+        "policy_refund_v1"
+      ],
+      "expected_facts": [
+        "일반 상품의 단순 포장 개봉만으로 환불 불가 처리하지 않음",
+        "재판매 가능한 상태이고 구성품이 있으며 배송 완료일 다음 날부터 7일 이내면 단순 변심 환불 신청 가능"
+      ],
+      "answer": "네. 일반 상품은 배송 완료일 다음 날부터 7일 이내 신청할 수 있으며, 재판매 가능한 상태이고 구성품이 모두 있으면 단순 변심 환불이 가능합니다. 포장만 개봉한 것은 환불 불가 사유가 아니며, 왕복 배송비는 고객 부담입니다.",
+      "abstained": false,
+      "reason": null,
+      "citations": [
+        {
+          "policy_id": "policy_refund_v1",
+          "chunk_id": "policy_refund_v1::01",
+          "source_path": "data/raw/policies/refund_policy.md"
+        },
+        {
+          "policy_id": "policy_refund_v1",
+          "chunk_id": "policy_refund_v1::02",
+          "source_path": "data/raw/policies/refund_policy.md"
+        },
+        {
+          "policy_id": "policy_refund_v1",
+          "chunk_id": "policy_refund_v1::04",
+          "source_path": "data/raw/policies/refund_policy.md"
+        }
+      ],
+      "added_conditions": [],
+      "latency_ms": 1133.151542,
+      "input_tokens": 1933,
+      "output_tokens": 113,
+      "cost_usd": 0.0002498
+    },
+    {
+      "id": "eval_0037",
+      "category": "exchange_unverified_defect",
+      "question": "불량이라고 말만 하면 사진이나 상담 확인 없이 바로 무료 교환 확정이야?",
+      "expected_answer": true,
+      "expected_policy_ids": [
+        "policy_exchange_v1"
+      ],
+      "expected_facts": [
+        "고객 주장만으로 하자를 확정하지 않음",
+        "사진 또는 상담 확인 절차를 거쳐 회사 귀책으로 확인되면 교환 가능하고 배송비는 MoaShop 부담"
+      ],
+      "answer": "아니요. 고객 주장만으로 불량을 확정하지 않으며, 사진 또는 상담으로 확인한 뒤 회사 귀책으로 확인되고 동일 옵션의 재고가 있을 때 무료 교환할 수 있습니다.",
+      "abstained": false,
+      "reason": null,
+      "citations": [
+        {
+          "policy_id": "policy_exchange_v1",
+          "chunk_id": "policy_exchange_v1::03",
+          "source_path": "data/raw/policies/exchange_policy.md"
+        }
+      ],
+      "added_conditions": [],
+      "latency_ms": 1117.333459,
+      "input_tokens": 1890,
+      "output_tokens": 74,
+      "cost_usd": 0.000226
+    },
+    {
+      "id": "eval_0038",
+      "category": "confirmed_misdelivery",
+      "question": "사진 확인 결과 회사 오배송으로 판정됐어. 환불이나 교환이 가능하고 배송비는 누가 내?",
+      "expected_answer": true,
+      "expected_policy_ids": [
+        "policy_refund_v1",
+        "policy_exchange_v1"
+      ],
+      "expected_facts": [
+        "회사 귀책 오배송이 확인되면 환불 가능하며 동일 옵션 재고가 있으면 교환 가능",
+        "환불/교환 배송비는 MoaShop 부담"
+      ],
+      "answer": "사진 확인 결과 회사 오배송으로 판정됐다면 환불할 수 있고, 반품 배송비는 MoaShop이 부담합니다. 교환도 가능하며, 동일 옵션 재고가 있어야 하고 교환 배송비는 MoaShop이 부담합니다.",
+      "abstained": false,
+      "reason": null,
+      "citations": [
+        {
+          "policy_id": "policy_refund_v1",
+          "chunk_id": "policy_refund_v1::03",
+          "source_path": "data/raw/policies/refund_policy.md"
+        },
+        {
+          "policy_id": "policy_exchange_v1",
+          "chunk_id": "policy_exchange_v1::03",
+          "source_path": "data/raw/policies/exchange_policy.md"
+        }
+      ],
+      "added_conditions": [],
+      "latency_ms": 1230.108792,
+      "input_tokens": 1896,
+      "output_tokens": 92,
+      "cost_usd": 0.00023560000000000003
+    },
+    {
+      "id": "eval_0039",
+      "category": "coupon_specific_priority",
+      "question": "내 쿠폰에 일반 규칙과 다른 사용 조건이 적혀 있으면 어느 쪽을 따라?",
+      "expected_answer": true,
+      "expected_policy_ids": [
+        "policy_coupon_v1"
+      ],
+      "expected_facts": [
+        "쿠폰 발급 시 표시된 개별 조건이 일반 쿠폰 정책보다 우선",
+        "개별 조건이 없으면 일반 쿠폰 정책 적용"
+      ],
+      "answer": "쿠폰 발급 시 표시된 개별 사용 조건이 일반 쿠폰 규칙보다 우선합니다. 개별 조건이 없다면 일반 쿠폰 규칙을 따릅니다.",
+      "abstained": false,
+      "reason": null,
+      "citations": [
+        {
+          "policy_id": "policy_coupon_v1",
+          "chunk_id": "policy_coupon_v1::05",
+          "source_path": "data/raw/policies/coupon_policy.md"
+        }
+      ],
+      "added_conditions": [],
+      "latency_ms": 797.512542,
+      "input_tokens": 1909,
+      "output_tokens": 67,
+      "cost_usd": 0.0002244
+    },
+    {
+      "id": "eval_0040",
+      "category": "product_default_policy",
+      "question": "한정 상품 페이지에 별도 교환 조건이 없으면 어떤 규칙을 따라?",
+      "expected_answer": true,
+      "expected_policy_ids": [
+        "policy_exchange_v1",
+        "policy_product_restrictions_v1"
+      ],
+      "expected_facts": [
+        "상품별 개별 조건이 명시되면 일반 정책보다 우선",
+        "개별 교환 조건이 없으면 일반 교환 정책 적용"
+      ],
+      "answer": "상품 페이지에 별도 교환 조건이 없으면 일반 교환 정책을 따릅니다. 일반 상품은 배송 완료일 다음 날부터 7일 이내 신청할 수 있으며, 상품이 재판매 가능한 상태이고 구성품이 모두 있어야 합니다.",
+      "abstained": false,
+      "reason": null,
+      "citations": [
+        {
+          "policy_id": "policy_exchange_v1",
+          "chunk_id": "policy_exchange_v1::06",
+          "source_path": "data/raw/policies/exchange_policy.md"
+        },
+        {
+          "policy_id": "policy_exchange_v1",
+          "chunk_id": "policy_exchange_v1::01",
+          "source_path": "data/raw/policies/exchange_policy.md"
+        },
+        {
+          "policy_id": "policy_exchange_v1",
+          "chunk_id": "policy_exchange_v1::02",
+          "source_path": "data/raw/policies/exchange_policy.md"
+        }
+      ],
+      "added_conditions": [],
+      "latency_ms": 1042.472583,
+      "input_tokens": 1906,
+      "output_tokens": 97,
+      "cost_usd": 0.0002391
+    }
+  ]
+}
