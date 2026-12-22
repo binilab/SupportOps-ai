@@ -88,3 +88,51 @@ PDF·DOCX·XLSX·PPTX 정책 문서는 `documents.py`에서 제목·소제목·�
 - 글자만 뽑아 고정 길이로 자르는 방법도 비교했다. 정책 단위 Recall은 같거나 더 높았지만, 근거 섹션이 잘리거나 꼬리말이 섞인 청크가 LLM에 넘어가는 경우가 많아서 쓰지 않았다 ([실험 기록](EXPERIMENTS.md#5-문서-형식별-읽기-pdfdocxxlsxpptx)).
 - 문서 로더 라이브러리를 따로 쓰지 않고 pdfplumber, python-docx, openpyxl, python-pptx로 직접 읽었다. 머리말·꼬리말을 빼는 기준이나 줄바꿈을 잇는 규칙을 직접 정하고, 그 규칙이 맞았는지 따로 세어 보고 싶었기 때문이다.
 - 청크 ID 규칙(`정책ID::번호`)이 형식과 상관없이 같아서, Markdown 대신 워드 파일을 넣어도 인용과 원문 조회가 그대로 동작한다.
+
+## 11. 처리 순서
+
+**정책 질문 처리**
+1. 정책 Markdown 8개를 소제목 단위로 나눈 35개 청크에서 BM25와 임베딩 검색을 각각 실행합니다.
+2. 두 검색의 순위를 RRF로 합쳐 상위 정책 3개를 고릅니다.
+3. LLM에 근거 청크를 주고 JSON(답변, 보류 여부, 사용한 청크 ID)으로 답하게 합니다.
+4. 모델이 인용한 청크 ID가 실제로 넘겨준 근거에 있는지 코드로 확인하고, 아니면 답변을 보류합니다.
+
+**주문 질문 처리**
+1. 작은 LLM이 `get_order` 도구 호출과 요청 종류(환불/취소/배송)를 제안합니다.
+2. 제안된 주문 ID가 질문의 주문 ID와 다르거나 요청 종류가 이상하면 조회하지 않습니다.
+3. 주문·상품을 조회하고, 환불·취소 가능 여부는 LLM이 아니라 Python 규칙이 판단합니다.
+4. 답변 문구와 인용 정책도 규칙 판단 결과에 따라 코드에서 정합니다.
+
+## 12. 코드 구성
+
+| 경로 | 역할 |
+|---|---|
+| `src/supportops/lexical.py` | 정책 문서를 청크로 나누고 BM25로 검색 |
+| `src/supportops/dense.py` | 다국어 임베딩 모델로 검색 |
+| `src/supportops/hybrid.py` | 두 검색 결과를 RRF로 결합 |
+| `src/supportops/vector_store.py` | pgvector 저장·검색 (메모리 검색과 결과 비교용) |
+| `src/supportops/rag.py` | 근거 기반 답변 생성과 인용 검증 |
+| `src/supportops/openai_models.py`, `anthropic_models.py`, `providers.py` | 상용 API 구현과 provider 선택 (Claude는 실제 호출 미검증) |
+| `src/supportops/eligibility.py` | 환불·취소 가능 여부 규칙 |
+| `src/supportops/agent.py` | 주문/정책 질문 분기, 도구 호출 검증, 답변 구성 |
+| `src/supportops/structured.py`, `database.py` | 주문·상품 데이터 (CSV, PostgreSQL) |
+| `src/supportops/api.py` | FastAPI 서비스와 구조화 로그 |
+| `src/supportops/tracing.py` | Langfuse 트레이싱 (키가 없으면 꺼짐, 기본값은 원문 제외) |
+| `src/supportops/mcp_server.py` | 같은 도구를 MCP 서버로 제공 (읽기 전용) |
+| `src/supportops/documents.py` | PDF·DOCX·XLSX·PPTX 정책 문서를 섹션 구조로 읽기 |
+| `scripts/` | 평가 실행, DB 적재, 단일 질문 실행 |
+| `reports/` | 평가 결과 원본(JSON)과 수동 검토 기록 (`providers/`는 모델 비교) |
+| `data/raw/policies/` | 합성 정책 문서 8개 |
+| `data/raw/policy_formats/` | 같은 정책을 PDF·DOCX·XLSX·PPTX로 바꾼 파일 |
+| `data/raw/structured/` | 합성 주문 10건·상품 10건 |
+| `data/eval/gold_dataset.jsonl` | 평가셋 40문항 |
+
+## 13. 한계
+
+- 오타가 있는 취소 질문(`eval_0033`)은 하이브리드 검색에서도 취소 정책을 상위 5개 안에 찾지 못합니다. [트레이스로 확인한 원인](EXPERIMENTS.md#7-langfuse-트레이스로-본-eval_0033)은 정책 문서에 없는 오타 단어였습니다. 주문 ID가 있어 서비스에서는 주문 처리로 맞게 답하지만, 주문 ID 없이 오타로 물으면 실패할 수 있습니다.
+- 인용 ID가 실제 근거에 있는지는 확인하지만, 답변 문장이 근거에서 논리적으로 따라오는지까지 자동으로 보장하지는 않습니다. 실제로 교환 재고 조건, 개별 쿠폰 조건의 우선순위를 빠뜨린 답변이 3건 있었습니다.
+- 로컬 `gemma4:12b`의 정책 답변은 질문당 20초 안팎이 걸려 실제 상담 보조로 쓰기에는 느립니다.
+- 수동 평가는 한 사람이 했습니다. 모델 비교는 LLM judge로 채점했고, 다른 회사 모델이나 사람으로 다시 확인하지 않았습니다.
+- Claude 연결 코드는 실제 호출로 검증하지 않았습니다.
+- 문서 형식 비교는 직접 만든 깔끔한 문서로 했습니다. 스캔 PDF(OCR)나 표가 섞인 문서는 아직 다루지 않습니다.
+- 인증, 실제 결제·환불 연동, 클라우드 배포는 범위 밖입니다.
