@@ -24,6 +24,7 @@ from uuid import uuid4
 
 import anthropic
 import httpx
+import openai
 from fastapi import Depends, FastAPI, HTTPException, Request, Response
 from fastapi.responses import HTMLResponse, JSONResponse
 from ollama import RequestError, ResponseError
@@ -166,7 +167,7 @@ def create_app(
         except SQLAlchemyError:
             LOG.exception("database request failed")
             response = JSONResponse({"detail": "database unavailable"}, status_code=503)
-        except (httpx.HTTPError, RequestError, ResponseError, anthropic.AnthropicError):
+        except (httpx.HTTPError, RequestError, ResponseError, anthropic.AnthropicError, openai.OpenAIError):
             LOG.exception("model request failed")
             response = JSONResponse({"detail": "model unavailable"}, status_code=503)
         except Exception:

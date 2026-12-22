@@ -88,4 +88,4 @@ def test_provider_selection(monkeypatch: pytest.MonkeyPatch) -> None:
     assert isinstance(make_answer_model(), AnthropicAnswerModel)
     assert isinstance(make_order_router(), AnthropicOrderRouter)
     with pytest.raises(ValueError, match="SUPPORTOPS_LLM_PROVIDER"):
-        provider_name("openai")
+        provider_name("gemini")
