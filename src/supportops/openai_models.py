@@ -40,15 +40,23 @@ PRICES: dict[str, Price] = {
     "gpt-6.2-sol": Price(2.00, 0.10, 10.00),
     "gpt-6.3-astra": Price(8.00, 0.40, 40.00),
 }
+# 기본 30분 캐시에 쓴 입력은 입력 단가의 1.25배다. 입력 단가에 더하는 것이 아니라 대신 적용된다.
+CACHE_WRITE_MULTIPLIER = 1.25
 
 
-def cost_usd(model: str, input_tokens: int, output_tokens: int, cached_tokens: int = 0) -> float | None:
-    """토큰 수로 비용을 계산한다. 캐시에서 읽은 입력은 캐시 단가를 쓴다. 단가를 모르면 None."""
+def cost_usd(
+    model: str, input_tokens: int, output_tokens: int, cached_tokens: int = 0, cache_write_tokens: int = 0
+) -> float | None:
+    """토큰 수로 비용을 계산한다. 캐시에서 읽은 입력과 캐시에 쓴 입력은 각각의 단가를 쓴다. 단가를 모르면 None."""
     price = PRICES.get(model)
     if price is None:
         return None
-    uncached = input_tokens - cached_tokens
-    return (uncached * price.input + cached_tokens * price.cached_input + output_tokens * price.output) / 1_000_000
+    input_cost = (
+        (input_tokens - cached_tokens - cache_write_tokens) * price.input
+        + cached_tokens * price.cached_input
+        + cache_write_tokens * price.input * CACHE_WRITE_MULTIPLIER
+    )
+    return (input_cost + output_tokens * price.output) / 1_000_000
 
 
 def make_client() -> openai.OpenAI:
@@ -56,11 +64,18 @@ def make_client() -> openai.OpenAI:
     return openai.OpenAI(timeout=60, max_retries=2)
 
 
+def cache_tokens(response: Any) -> tuple[int, int]:
+    """입력 토큰 중 (캐시에서 읽은 토큰, 캐시에 쓴 토큰)."""
+    details = response.usage.input_tokens_details
+    return getattr(details, "cached_tokens", 0) or 0, getattr(details, "cache_write_tokens", 0) or 0
+
+
 def usage_of(response: Any, model: str) -> tuple[int, int, float | None]:
     """응답의 (입력 토큰, 출력 토큰, 비용)."""
     usage = response.usage
-    cached = getattr(usage.input_tokens_details, "cached_tokens", 0) or 0
-    return usage.input_tokens, usage.output_tokens, cost_usd(model, usage.input_tokens, usage.output_tokens, cached)
+    return usage.input_tokens, usage.output_tokens, cost_usd(
+        model, usage.input_tokens, usage.output_tokens, *cache_tokens(response)
+    )
 
 
 def _record(response: Any, model: str, step: Observation) -> None:
@@ -74,7 +89,11 @@ def _record(response: Any, model: str, step: Observation) -> None:
     ]
     step.record_generation(output, input_tokens, output_tokens, cost)
     reasoning = getattr(response.usage.output_tokens_details, "reasoning_tokens", None)
-    step.update(metadata={"status": response.status, "reasoning_tokens": reasoning})
+    cached, cache_write = cache_tokens(response)
+    step.update(metadata={
+        "status": response.status, "reasoning_tokens": reasoning,
+        "cached_tokens": cached, "cache_write_tokens": cache_write,
+    })
 
 
 class OpenAIAnswerModel:
