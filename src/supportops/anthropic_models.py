@@ -16,6 +16,7 @@ import anthropic
 from supportops.agent import GET_ORDER_TOOL, ROUTER_PROMPT, ToolRequest
 from supportops.lexical import PolicyChunk
 from supportops.rag import ANSWER_SCHEMA, SYSTEM_PROMPT, build_user_prompt
+from supportops.tracing import Observation, observe
 from supportops.usage import record_usage
 
 MODEL_ID = "claude-haiku-5-5"
@@ -53,10 +54,18 @@ def make_client() -> anthropic.Anthropic:
     return anthropic.Anthropic(timeout=60, max_retries=2)
 
 
-def _record(response: Any, model: str) -> None:
-    """응답 하나의 토큰 수와 비용을 요청 집계에 더한다."""
+def _record(response: Any, model: str, step: Observation) -> None:
+    """응답 하나의 토큰 수와 비용을 요청 집계와 트레이스에 남긴다."""
     usage = response.usage
-    record_usage(usage.input_tokens, usage.output_tokens, cost_usd(model, usage.input_tokens, usage.output_tokens))
+    cost = cost_usd(model, usage.input_tokens, usage.output_tokens)
+    record_usage(usage.input_tokens, usage.output_tokens, cost)
+    output = [
+        {"text": block.text} if block.type == "text" else {"tool": block.name, "input": block.input}
+        for block in response.content
+        if block.type in {"text", "tool_use"}
+    ]
+    step.record_generation(output, usage.input_tokens, usage.output_tokens, cost)
+    step.update(metadata={"stop_reason": response.stop_reason})
 
 
 class AnthropicAnswerModel:
@@ -73,17 +82,22 @@ class AnthropicAnswerModel:
         거절(refusal)이나 길이 초과로 끝난 응답은 스키마를 지킨다는 보장이 없다.
         그런 응답은 빈 dict로 돌려주고, PolicyRAG가 형식 오류로 보고 보류한다.
         """
-        response = self.client.messages.create(
-            model=self.model,
-            max_tokens=MAX_TOKENS,
-            system=SYSTEM_PROMPT,
-            messages=[{"role": "user", "content": build_user_prompt(question, evidence)}],
-            output_config={
-                "effort": self.effort,
-                "format": {"type": "json_schema", "schema": {**ANSWER_SCHEMA, "additionalProperties": False}},
-            },
-        )
-        _record(response, self.model)
+        prompt = build_user_prompt(question, evidence)
+        with observe(
+            "generate-policy-answer", "generation", input={"system": SYSTEM_PROMPT, "user": prompt},
+            model=self.model, model_parameters={"effort": self.effort, "max_tokens": MAX_TOKENS},
+        ) as step:
+            response = self.client.messages.create(
+                model=self.model,
+                max_tokens=MAX_TOKENS,
+                system=SYSTEM_PROMPT,
+                messages=[{"role": "user", "content": prompt}],
+                output_config={
+                    "effort": self.effort,
+                    "format": {"type": "json_schema", "schema": {**ANSWER_SCHEMA, "additionalProperties": False}},
+                },
+            )
+            _record(response, self.model, step)
         if response.stop_reason != "end_turn":
             return {}
         text = next((block.text for block in response.content if block.type == "text"), "")
@@ -104,20 +118,24 @@ class AnthropicOrderRouter:
     def choose(self, question: str) -> ToolRequest | None:
         """모델이 제안한 도구 호출이 정확히 하나일 때만 돌려준다. 값 검증은 SupportAgent.run이 한다."""
         function = GET_ORDER_TOOL["function"]
-        response = self.client.messages.create(
-            model=self.model,
-            max_tokens=MAX_TOKENS,
-            system=ROUTER_PROMPT,
-            messages=[{"role": "user", "content": question}],
-            tools=[{
-                "name": function["name"],
-                "description": function["description"],
-                "strict": True,
-                "input_schema": {**function["parameters"], "additionalProperties": False},
-            }],
-            output_config={"effort": self.effort},
-        )
-        _record(response, self.model)
+        with observe(
+            "route-order-question", "generation", input={"system": ROUTER_PROMPT, "user": question},
+            model=self.model, model_parameters={"effort": self.effort, "max_tokens": MAX_TOKENS},
+        ) as step:
+            response = self.client.messages.create(
+                model=self.model,
+                max_tokens=MAX_TOKENS,
+                system=ROUTER_PROMPT,
+                messages=[{"role": "user", "content": question}],
+                tools=[{
+                    "name": function["name"],
+                    "description": function["description"],
+                    "strict": True,
+                    "input_schema": {**function["parameters"], "additionalProperties": False},
+                }],
+                output_config={"effort": self.effort},
+            )
+            _record(response, self.model, step)
         calls = [block for block in response.content if block.type == "tool_use"]
         if response.stop_reason != "tool_use" or len(calls) != 1 or not isinstance(calls[0].input, dict):
             return None

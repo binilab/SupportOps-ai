@@ -17,6 +17,7 @@ from supportops.lexical import load_policy_chunks  # noqa: E402
 from supportops.providers import make_answer_model, make_order_router  # noqa: E402
 from supportops.rag import ORDER_ID_RE, PolicyRAG  # noqa: E402
 from supportops.structured import StructuredStore  # noqa: E402
+from supportops.tracing import flush  # noqa: E402
 
 
 def main() -> int:
@@ -51,4 +52,7 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    try:
+        raise SystemExit(main())
+    finally:
+        flush()

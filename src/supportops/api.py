@@ -38,6 +38,7 @@ from supportops.database import SQLAlchemyStructuredStore, make_engine
 from supportops.lexical import load_policy_chunks
 from supportops.providers import make_answer_model, make_order_router
 from supportops.rag import ORDER_ID_RE, PolicyRAG
+from supportops.tracing import flush, observe
 from supportops.usage import get_cost, get_usage, reset_usage
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -145,6 +146,7 @@ def create_app(
         try:
             yield
         finally:
+            flush()
             if engine is not None:
                 engine.dispose()
 
@@ -157,6 +159,7 @@ def create_app(
         DB나 모델 서버 장애는 503, 그 밖의 예외는 500으로 바꿔서 내부 오류 내용이 응답에 노출되지 않게 한다.
         """
         request_id = uuid4().hex
+        request.state.request_id = request_id
         started = perf_counter()
         try:
             response = await call_next(request)
@@ -225,7 +228,10 @@ def create_app(
         reset_usage()
         # 주문 질문에는 정책 RAG가 필요 없으므로 임베딩 모델을 불러오지 않는다.
         rag = (policy_rag or _production_rag()) if ORDER_ID_RE.search(payload.question) is None else None
-        result = SupportAgent(store, order_router, chunks, rag).run(payload.question, payload.as_of)
+        # 로그의 request_id로 트레이스를 찾을 수 있게 함께 남긴다.
+        with observe("handle-answer-request", metadata={"request_id": request.state.request_id}, input=payload.question) as step:
+            result = SupportAgent(store, order_router, chunks, rag).run(payload.question, payload.as_of)
+            step.update(output=result.answer)
         request.state.outcome = result.outcome
         request.state.abstained = result.abstained
         usage = get_usage()
