@@ -23,7 +23,7 @@ class FakeClient:
         self.request: dict = {}
         usage = SimpleNamespace(
             input_tokens=1000, output_tokens=200,
-            input_tokens_details=SimpleNamespace(cached_tokens=400),
+            input_tokens_details=SimpleNamespace(cached_tokens=400, cache_write_tokens=300),
             output_tokens_details=SimpleNamespace(reasoning_tokens=50),
         )
         self.response = SimpleNamespace(output=output, status=status, output_text=output_text, usage=usage)
@@ -43,7 +43,7 @@ def call(arguments: str) -> SimpleNamespace:
 
 
 def test_answer_uses_shared_prompt_and_records_cached_cost() -> None:
-    """같은 프롬프트와 strict 스키마를 보내고, 캐시 단가를 반영해 비용을 기록하는지 확인한다."""
+    """같은 프롬프트와 strict 스키마를 보내고, 캐시 읽기·쓰기 단가를 반영해 비용을 기록하는지 확인한다."""
     client = FakeClient([message()], output_text='{"answer": "3,000원", "abstain": false, "evidence_ids": []}')
     reset_usage()
     output = OpenAIAnswerModel("gpt-6-luna", client).generate("제주 배송비?", [CHUNK])
@@ -54,7 +54,7 @@ def test_answer_uses_shared_prompt_and_records_cached_cost() -> None:
     assert client.request["text"]["format"]["strict"] is True
     assert client.request["store"] is False
     assert get_usage() == (1000, 200)
-    assert get_cost() == pytest.approx((600 * 0.10 + 400 * 0.01 + 200 * 0.50) / 1_000_000)
+    assert get_cost() == pytest.approx((300 * 0.10 + 400 * 0.01 + 300 * 0.125 + 200 * 0.50) / 1_000_000)
 
 
 @pytest.mark.parametrize(("status", "text"), [("incomplete", '{"answer": "가'), ("completed", "JSON 아님")])
