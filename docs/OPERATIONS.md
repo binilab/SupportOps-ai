@@ -136,6 +136,24 @@ handle-answer-request            (API 요청, 로그의 request_id를 메타데�
 
 서비스 로그와 같은 원칙으로, 기본값에서는 질문·답변·주문 내용은 보내지 않고 단계, 순위, 점수, 토큰, 비용, 결과 코드만 보낸다. 합성 데이터로 실패를 분석할 때만 `SUPPORTOPS_TRACE_CONTENT=true`로 원문까지 보낸다. `scripts/show_trace.py <trace_id>`는 저장된 트레이스를 터미널에 트리로 출력한다.
 
+### MCP 서버
+
+에이전트가 쓰는 정책 검색, 주문 조회, 환불·취소 규칙 판단을 MCP 서버로도 열었습니다. MCP를 지원하는 다른 LLM 클라이언트가 붙어도 에이전트와 같은 규칙으로 판단하게 하려는 것입니다. 네 도구 모두 조회만 하는 읽기 전용(`readOnlyHint`)으로 표시했고, DB 대신 저장소의 CSV를 읽어서 Docker 없이 실행됩니다.
+
+| 도구 | 하는 일 |
+|---|---|
+| `search_policy` | 정책 섹션을 검색해 인용할 `chunk_id`와 원문을 돌려줍니다. 기본은 BM25이고 `SUPPORTOPS_MCP_RETRIEVER=hybrid`이면 서비스와 같은 하이브리드 검색을 씁니다. |
+| `get_order` | 주문과 상품 정보를 조회합니다. |
+| `check_refund` | 기준일을 받아 단순 변심 환불을 신청할 수 있는지 판단합니다. |
+| `check_cancel` | 전체 주문 취소를 요청할 수 있는지 판단합니다. |
+
+```bash
+python3 -m pip install -e .
+python3 -m supportops.mcp_server     # stdio로 실행
+```
+
+클라이언트 설정에는 `{"command": "python3", "args": ["-m", "supportops.mcp_server"]}`를 등록하면 됩니다. 주문 ID나 날짜 형식이 틀리면 추측하지 않고 오류로 돌려줍니다. `tests/test_mcp_server.py`는 주문 10건 모두에서 MCP 도구의 환불 판단이 에이전트가 쓰는 규칙과 같은지 확인합니다.
+
 ## 4. 테스트와 CI
 
 ```bash
