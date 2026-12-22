@@ -21,6 +21,7 @@ from supportops.eligibility import Assessment, check_cancel_eligibility, check_r
 from supportops.lexical import PolicyChunk
 from supportops.rag import Citation, ORDER_ID_RE, PolicyRAG, RagAnswer
 from supportops.structured import Order, OrderProductStore, Product
+from supportops.tracing import observe
 from supportops.usage import record_usage
 
 MODEL_ID = "qwen2.5:3b"
@@ -96,15 +97,21 @@ class OllamaOrderRouter:
         호출이 정확히 하나가 아니거나 인자 형식이 이상하면 None을 돌려준다.
         인자 값이 맞는지는 여기서 판단하지 않고 SupportAgent.run에서 검증한다.
         """
-        response = self.client.chat(
-            model=self.model,
-            messages=[{"role": "system", "content": ROUTER_PROMPT}, {"role": "user", "content": question}],
-            tools=[GET_ORDER_TOOL],
-            options={"temperature": 0, "num_predict": 120},
-            think=False,
-        )
+        messages = [{"role": "system", "content": ROUTER_PROMPT}, {"role": "user", "content": question}]
+        with observe("route-order-question", "generation", input=messages, model=self.model) as step:
+            response = self.client.chat(
+                model=self.model,
+                messages=messages,
+                tools=[GET_ORDER_TOOL],
+                options={"temperature": 0, "num_predict": 120},
+                think=False,
+            )
+            calls = response.message.tool_calls or []
+            step.record_generation(
+                [{"tool": call.function.name, "input": call.function.arguments} for call in calls] or response.message.content,
+                response.prompt_eval_count, response.eval_count, None,
+            )
         record_usage(response.prompt_eval_count, response.eval_count)
-        calls = response.message.tool_calls or []
         if len(calls) != 1:
             return None
         call = calls[0]
@@ -153,6 +160,20 @@ class SupportAgent:
         4. 환불·취소 규칙으로 판단하고, 판단 결과에 맞는 답변과 인용을 만든다.
         각 단계의 조회·판단 내역은 trace에 남긴다.
         """
+        with observe("answer-support-question", "agent", input=question) as step:
+            result = self._run(question, as_of)
+            step.update(
+                output=result.answer,
+                metadata={
+                    "outcome": result.outcome,
+                    "abstained": result.abstained,
+                    "cited_chunk_ids": [item.chunk_id for item in result.citations],
+                },
+            )
+            return result
+
+    def _run(self, question: str, as_of: date | None) -> AgentResult:
+        """run의 실제 처리."""
         match = ORDER_ID_RE.search(question)
         if match is None:
             if self.policy_rag is None:
@@ -171,7 +192,9 @@ class SupportAgent:
             return AgentResult("주문 조회 요청을 검증할 수 없습니다.", True, "invalid_tool_request", request, (), ())
 
         trace: list[ToolTrace] = []
-        order = self.store.get_order(requested_id)
+        with observe("get-order", "tool", input={"order_id": requested_id}) as step:
+            order = self.store.get_order(requested_id)
+            step.update(output=order, metadata={"found": order is not None})
         order_summary = (
             f"status={order.status};product_id={order.product_id};delivered_at={order.delivered_at};"
             f"used={order.used};seal_opened={order.seal_opened};"
@@ -197,7 +220,9 @@ class SupportAgent:
         # 상품 정보는 판단에 필요할 때만 조회한다 (환불, 준비 중 주문 취소, 주문제작 확인).
         product: Product | None = None
         if intent == "refund" or order.status == "PREPARING" or order.custom_production_started:
-            product = self.store.get_product(order.product_id)
+            with observe("get-product", "tool", input={"product_id": order.product_id}) as step:
+                product = self.store.get_product(order.product_id)
+                step.update(output=product, metadata={"found": product is not None})
             product_summary = (
                 f"is_custom={product.is_custom};is_hygiene={product.is_hygiene};is_digital={product.is_digital}"
                 if product else "not_found"
@@ -216,12 +241,14 @@ class SupportAgent:
             assert product is not None
             components, damage = customer_conditions(question)
             special_review = requires_special_review(question)
-            assessment = check_refund_eligibility(
-                order, product, effective_date,
-                components_confirmed=components,
-                resale_damage_reported=damage,
-                special_review_requested=special_review,
-            )
+            with observe("check-refund-eligibility", "tool", input={"as_of": effective_date.isoformat()}) as step:
+                assessment = check_refund_eligibility(
+                    order, product, effective_date,
+                    components_confirmed=components,
+                    resale_damage_reported=damage,
+                    special_review_requested=special_review,
+                )
+                step.update(metadata={"status": assessment.status, "reason": assessment.reason})
             trace.append(ToolTrace("check_refund_eligibility", {
                 "order_id": order.order_id,
                 "product_id": product.product_id,
@@ -233,7 +260,9 @@ class SupportAgent:
             return self._refund_result(order, product, assessment, request, trace, question)
 
         special_review = requires_special_review(question)
-        assessment = check_cancel_eligibility(order, product, special_review_requested=special_review)
+        with observe("check-cancel-eligibility", "tool", input={"order_id": order.order_id}) as step:
+            assessment = check_cancel_eligibility(order, product, special_review_requested=special_review)
+            step.update(metadata={"status": assessment.status, "reason": assessment.reason})
         trace.append(ToolTrace("check_cancel_eligibility", {"order_id": order.order_id, "special_review_requested": special_review}, assessment.reason))
         return self._cancel_result(order, product, assessment, request, trace)
 

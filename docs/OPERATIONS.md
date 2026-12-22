@@ -59,6 +59,8 @@ python3 scripts/ask_support.py 'ORD-1008 지금 취소 가능해?' --as-of 2026-
 | `SUPPORTOPS_RAG_MODEL` | 정책 답변 모델 | `gemma4:12b` / `claude-haiku-5-5` |
 | `SUPPORTOPS_ANTHROPIC_EFFORT` | Claude의 effort | `low` |
 | `ANTHROPIC_API_KEY` | 상용 API 키 (`anthropic`일 때만) | 없음 |
+| `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY`, `LANGFUSE_BASE_URL` | Langfuse 트레이싱 (키가 없으면 꺼짐) | 없음 |
+| `SUPPORTOPS_TRACE_CONTENT` | 트레이스에 질문·답변·주문 내용까지 담을지 | `false` |
 | `SUPPORTOPS_TEST_DATABASE_URL` | DB 통합 테스트용 주소 | 없음 (없으면 2개 건너뜀) |
 
 ### 상용 API로 실행
@@ -111,6 +113,25 @@ DB에 `SELECT 1`을 보내 성공하면 `{"status": "ok"}`. Ollama 모델 준비
 
 요청마다 JSON 한 줄을 남긴다: 요청 ID, 경로, 상태 코드, 결과 코드, 보류 여부, 지연 시간, LLM 입력·출력 토큰 수, API 비용(`model_cost`, USD). 모델을 호출하지 않았으면 토큰 값은 `null`이고, 로컬 모델이거나 단가를 모르는 모델이면 비용은 `null`이다. 질문 원문과 주문 상세는 남기지 않는다.
 
+### 트레이싱 (Langfuse)
+
+`LANGFUSE_PUBLIC_KEY`와 `LANGFUSE_SECRET_KEY`가 있으면 요청마다 아래 단계를 Langfuse에 남긴다. 키가 없으면 트레이싱 코드는 아무것도 하지 않는다.
+
+```text
+handle-answer-request            (API 요청, 로그의 request_id를 메타데이터로)
+└ answer-support-question        agent: 결과 코드, 보류 여부, 인용 청크
+  ├ route-order-question         generation: 모델, 토큰, 비용
+  ├ get-order / get-product      tool: 조회 여부
+  ├ check-*-eligibility          tool: 규칙 판정 사유
+  └ answer-policy-question       chain: 보류 사유, 인용, 코드가 덧붙인 조건
+    ├ retrieve-policies          retriever: RRF 순위
+    │ ├ search-bm25              retriever: BM25 순위, 질문 토큰이 문서 어휘에 있는지
+    │ └ search-embedding         retriever: 임베딩 순위
+    └ generate-policy-answer     generation: 모델, 토큰, 비용
+```
+
+서비스 로그와 같은 원칙으로, 기본값에서는 질문·답변·주문 내용은 보내지 않고 단계, 순위, 점수, 토큰, 비용, 결과 코드만 보낸다. 합성 데이터로 실패를 분석할 때만 `SUPPORTOPS_TRACE_CONTENT=true`로 원문까지 보낸다. `scripts/show_trace.py <trace_id>`는 저장된 트레이스를 터미널에 트리로 출력한다.
+
 ## 4. 테스트와 CI
 
 ```bash
@@ -130,7 +151,7 @@ SUPPORTOPS_TEST_DATABASE_URL="postgresql://supportops:$SUPPORTOPS_DB_PASSWORD@12
 docker stop supportops-test-db
 ```
 
-GitHub Actions(`.github/workflows/ci.yml`)는 push와 pull request마다 Python 3.11, CPU용 PyTorch, pgvector PostgreSQL을 준비해 평가셋 검증과 pytest 58개를 실행하고 `docker compose config`도 확인한다. CI는 가짜 모델로 규칙·검증·DB 경로를 확인하므로 Ollama나 API 키가 필요 없다. 실제 LLM 답변 품질은 [실험 기록](EXPERIMENTS.md)을 본다.
+GitHub Actions(`.github/workflows/ci.yml`)는 push와 pull request마다 Python 3.11, CPU용 PyTorch, pgvector PostgreSQL을 준비해 평가셋 검증과 pytest 61개를 실행하고 `docker compose config`도 확인한다. CI는 가짜 모델로 규칙·검증·DB 경로를 확인하므로 Ollama나 API 키나 Langfuse 키가 필요 없다. 테스트는 셸에 Langfuse 키가 있어도 트레이스를 보내지 않는다. 실제 LLM 답변 품질은 [실험 기록](EXPERIMENTS.md)을 본다.
 
 ## 5. 문제 해결
 

@@ -21,6 +21,7 @@ from supportops.lexical import BM25PolicyIndex, load_policy_chunks  # noqa: E402
 from supportops.providers import PROVIDERS, describe_model, make_answer_model  # noqa: E402
 from supportops.rag import PolicyRAG, RETRIEVAL_K, SYSTEM_PROMPT  # noqa: E402
 from supportops.usage import get_cost, get_usage, reset_usage  # noqa: E402
+from supportops.tracing import flush  # noqa: E402
 
 GOLD_PATH = ROOT / "data" / "eval" / "gold_dataset.jsonl"
 POLICY_DIR = ROOT / "data" / "raw" / "policies"
@@ -121,4 +122,7 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    try:
+        raise SystemExit(main())
+    finally:
+        flush()

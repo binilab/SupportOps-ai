@@ -32,6 +32,10 @@ services:
       OLLAMA_HOST: http://host.docker.internal:11434
       SUPPORTOPS_LLM_PROVIDER: ${SUPPORTOPS_LLM_PROVIDER:-ollama}
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      LANGFUSE_PUBLIC_KEY: ${LANGFUSE_PUBLIC_KEY:-}
+      LANGFUSE_SECRET_KEY: ${LANGFUSE_SECRET_KEY:-}
+      LANGFUSE_BASE_URL: ${LANGFUSE_BASE_URL:-https://cloud.langfuse.com}
+      SUPPORTOPS_TRACE_CONTENT: ${SUPPORTOPS_TRACE_CONTENT:-false}
     extra_hosts:
       - host.docker.internal:host-gateway
     ports:

@@ -16,6 +16,7 @@ from supportops.hybrid import HybridPolicyIndex  # noqa: E402
 from supportops.lexical import BM25PolicyIndex, load_policy_chunks  # noqa: E402
 from supportops.providers import make_answer_model  # noqa: E402
 from supportops.rag import PolicyRAG  # noqa: E402
+from supportops.tracing import flush  # noqa: E402
 
 
 def main() -> int:
@@ -36,4 +37,7 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    try:
+        raise SystemExit(main())
+    finally:
+        flush()

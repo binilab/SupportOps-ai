@@ -17,6 +17,7 @@ from ollama import Client
 
 from supportops.conditions import AddedCondition, add_missing_conditions
 from supportops.lexical import PolicyChunk, PolicyHit
+from supportops.tracing import observe
 from supportops.usage import record_usage
 
 ORDER_ID_RE = re.compile(r"\bORD-\d+\b", re.IGNORECASE)
@@ -110,16 +111,19 @@ class OllamaAnswerModel:
         재현성을 위해 temperature=0으로 고정한다. JSON 파싱에 실패하면 빈 dict를 돌려주고,
         호출한 쪽(PolicyRAG)에서 형식 오류로 보고 답변을 보류한다.
         """
-        response = self.client.chat(
-            model=self.model,
-            messages=[
-                {"role": "system", "content": SYSTEM_PROMPT},
-                {"role": "user", "content": build_user_prompt(question, evidence)},
-            ],
-            format=ANSWER_SCHEMA,
-            options={"temperature": 0, "num_predict": 180},
-            think=False,
-        )
+        messages = [
+            {"role": "system", "content": SYSTEM_PROMPT},
+            {"role": "user", "content": build_user_prompt(question, evidence)},
+        ]
+        with observe("generate-policy-answer", "generation", input=messages, model=self.model) as step:
+            response = self.client.chat(
+                model=self.model,
+                messages=messages,
+                format=ANSWER_SCHEMA,
+                options={"temperature": 0, "num_predict": 180},
+                think=False,
+            )
+            step.record_generation(response.message.content, response.prompt_eval_count, response.eval_count, None)
         record_usage(response.prompt_eval_count, response.eval_count)
         try:
             return json.loads(response.message.content)
@@ -148,6 +152,21 @@ class PolicyRAG:
         답할 때는 인용한 조항의 필수 조건(예: 동일 옵션 재고)이 답변에 있는지 코드로 확인하고,
         빠졌으면 조건 문장을 덧붙인다(conditions.py).
         """
+        with observe("answer-policy-question", "chain", input=question) as step:
+            result = self._answer(question)
+            step.update(
+                output=result.answer,
+                metadata={
+                    "abstained": result.abstained,
+                    "reason": result.reason,
+                    "cited_chunk_ids": [item.chunk_id for item in result.citations],
+                    "added_conditions": [item.name for item in result.added_conditions],
+                },
+            )
+            return result
+
+    def _answer(self, question: str) -> RagAnswer:
+        """answer의 실제 처리."""
         if not question.strip():
             return RagAnswer("질문을 입력해 주세요.", True, (), "empty_question")
         if ORDER_ID_RE.search(question):
