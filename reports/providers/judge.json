@@ -2721,14 +2721,11 @@
       "report_sha256": "80553c27f791b423baa448192836c44620b27c0b1104295217ddb9db29a4b5ce",
       "model": "gpt-6.2-sol",
       "case_count": 25,
-      "unjudged_ids": [
-        "eval_0038",
-        "eval_0039",
-        "eval_0040"
-      ],
-      "all_facts_count": 21,
+      "unjudged_ids": [],
+      "all_facts_count": 23,
       "missing_fact_ids": [
-        "eval_0026"
+        "eval_0026",
+        "eval_0040"
       ],
       "unsupported_claim_ids": [],
       "verdicts": {
@@ -3050,6 +3047,57 @@
           "unsupported_reason": "동일 옵션의 재고 조건을 포함한 모든 안내가 정책 원문 제3조에 근거합니다.",
           "unsupported_claim": false,
           "correct": true
+        },
+        "eval_0038": {
+          "facts": [
+            {
+              "number": 1,
+              "reason": "회사 귀책 오배송이 확인되어 환불이 가능하고 동일 옵션의 재고가 있을 때 교환할 수 있음을 명시했습니다.",
+              "covered": true
+            },
+            {
+              "number": 2,
+              "reason": "환불 시 반품 배송비와 교환 배송비 모두 MoaShop이 부담한다고 명시했습니다.",
+              "covered": true
+            }
+          ],
+          "unsupported_reason": "일반 상품의 신청 기간과 주문제작 상품의 오배송 교환에 대한 별도 확인 절차를 포함해 모든 안내가 정책 원문에 근거합니다.",
+          "unsupported_claim": false,
+          "correct": true
+        },
+        "eval_0039": {
+          "facts": [
+            {
+              "number": 1,
+              "reason": "쿠폰 발급 시 표시된 개별 사용 조건이 일반 쿠폰 정책보다 우선한다고 명시했습니다.",
+              "covered": true
+            },
+            {
+              "number": 2,
+              "reason": "별도 조건이 없으면 일반 쿠폰 정책을 따른다고 명시했습니다.",
+              "covered": true
+            }
+          ],
+          "unsupported_reason": "답변의 모든 주장이 정책 원문 제5항의 내용과 일치합니다.",
+          "unsupported_claim": false,
+          "correct": true
+        },
+        "eval_0040": {
+          "facts": [
+            {
+              "number": 1,
+              "reason": "상품별 개별 조건이 명시된 경우 일반 정책보다 우선한다는 사실을 전달하지 않았습니다.",
+              "covered": false
+            },
+            {
+              "number": 2,
+              "reason": "별도 교환 조건이 명시되어 있지 않으면 MoaShop의 일반 교환 정책을 따른다고 명확히 안내했습니다.",
+              "covered": true
+            }
+          ],
+          "unsupported_reason": "답변의 모든 주장은 정책 원문의 개별 조건 적용 규정에 부합합니다.",
+          "unsupported_claim": false,
+          "correct": false
         }
       }
     },
@@ -3058,32 +3106,72 @@
       "report_sha256": "2f1df7357dc35022d418ba3684144ee36e78321882cc9a92707de1350ac3c494",
       "model": "gpt-6.2-sol",
       "case_count": 25,
-      "unjudged_ids": [
-        "eval_0001",
-        "eval_0002",
-        "eval_0003",
-        "eval_0004",
-        "eval_0006",
-        "eval_0007",
-        "eval_0008",
-        "eval_0009",
-        "eval_0010",
-        "eval_0022",
-        "eval_0023",
+      "unjudged_ids": [],
+      "all_facts_count": 23,
+      "missing_fact_ids": [
         "eval_0026",
-        "eval_0027",
-        "eval_0029",
-        "eval_0030",
-        "eval_0036",
-        "eval_0037",
-        "eval_0038",
-        "eval_0039",
         "eval_0040"
       ],
-      "all_facts_count": 5,
-      "missing_fact_ids": [],
       "unsupported_claim_ids": [],
       "verdicts": {
+        "eval_0001": {
+          "facts": [
+            {
+              "number": 1,
+              "reason": "일반 상품은 배송 완료일 다음 날부터 7일 이내에 환불 신청이 가능하며 배송받은 지 5일이면 해당 기간에 포함된다고 정확히 안내했습니다.",
+              "covered": true
+            },
+            {
+              "number": 2,
+              "reason": "단순 변심 환불을 위해 상품이 재판매 가능한 상태이고 구성품과 사은품이 모두 있어야 한다는 조건을 명시했습니다.",
+              "covered": true
+            }
+          ],
+          "unsupported_reason": "개별 환불 조건의 우선 적용, 환불 불가 대상, 단순 포장 개봉 허용 및 왕복 배송비 고객 부담 등 추가 안내도 모두 정책 원문에 근거합니다.",
+          "unsupported_claim": false,
+          "correct": true
+        },
+        "eval_0002": {
+          "facts": [
+            {
+              "number": 1,
+              "reason": "제주 지역은 기본 배송비와 별도로 3,000원이 추가된다는 사실을 정확히 전달했습니다.",
+              "covered": true
+            }
+          ],
+          "unsupported_reason": "주문 금액에 따른 기본 배송비와 제주 지역 추가 배송비를 합산한 금액은 모두 정책 원문에 근거합니다.",
+          "unsupported_claim": false,
+          "correct": true
+        },
+        "eval_0003": {
+          "facts": [
+            {
+              "number": 1,
+              "reason": "주문 상품 합계가 50,000원 이상이면 기본 배송비가 무료라는 조건을 정확히 전달했습니다.",
+              "covered": true
+            }
+          ],
+          "unsupported_reason": "제주 지역 추가 배송비 3,000원과 일부 도서산간 지역 추가 배송비 5,000원의 부과 가능성 모두 정책 원문과 일치합니다.",
+          "unsupported_claim": false,
+          "correct": true
+        },
+        "eval_0004": {
+          "facts": [
+            {
+              "number": 1,
+              "reason": "한 주문에 할인 쿠폰 두 장을 함께 사용할 수 없다고 명시하여 할인 쿠폰은 1개만 사용 가능하다는 사실을 전달했습니다.",
+              "covered": true
+            },
+            {
+              "number": 2,
+              "reason": "할인 쿠폰 한 장과 무료배송 쿠폰 한 장을 함께 사용할 수 있다고 명시했습니다.",
+              "covered": true
+            }
+          ],
+          "unsupported_reason": "개별 조건 우선 적용과 일부 브랜드 및 한정 상품의 쿠폰 사용 제한을 포함한 모든 주장이 정책 원문에 근거합니다.",
+          "unsupported_claim": false,
+          "correct": true
+        },
         "eval_0005": {
           "facts": [
             {
@@ -3098,6 +3186,100 @@
             }
           ],
           "unsupported_reason": "답변의 모든 내용이 포인트 정책 제4조와 일치합니다.",
+          "unsupported_claim": false,
+          "correct": true
+        },
+        "eval_0006": {
+          "facts": [
+            {
+              "number": 1,
+              "reason": "배송 완료일 다음 날부터 7일 이내에 교환을 신청할 수 있다고 정확히 안내했습니다.",
+              "covered": true
+            }
+          ],
+          "unsupported_reason": "개별 교환 조건, 사이즈 재고, 재판매 가능 상태, 구성품 및 단순 변심 시 왕복 배송비 부담에 관한 안내가 모두 정책 원문에 부합합니다.",
+          "unsupported_claim": false,
+          "correct": true
+        },
+        "eval_0007": {
+          "facts": [
+            {
+              "number": 1,
+              "reason": "가격이 다른 상품으로는 바로 교환할 수 없다고 명시했다.",
+              "covered": true
+            },
+            {
+              "number": 2,
+              "reason": "기존 상품을 환불한 뒤 원하는 상품을 새로 주문하도록 안내했다.",
+              "covered": true
+            }
+          ],
+          "unsupported_reason": "환불 조건 충족에 대한 언급은 구체적인 별도 조건을 추가하지 않은 안내 문구이며, 개별 교환 조건의 우선 적용은 정책 제6항에 부합한다.",
+          "unsupported_claim": false,
+          "correct": true
+        },
+        "eval_0008": {
+          "facts": [
+            {
+              "number": 1,
+              "reason": "배송이 시작된 주문은 일반 취소가 불가능하며 반품·환불 절차를 이용해야 한다는 내용을 정확히 전달했습니다.",
+              "covered": true
+            }
+          ],
+          "unsupported_reason": "답변의 모든 내용이 정책 원문에 근거하며, 정책과 어긋나거나 근거가 없는 주장이 없습니다.",
+          "unsupported_claim": false,
+          "correct": true
+        },
+        "eval_0009": {
+          "facts": [
+            {
+              "number": 1,
+              "reason": "위생 상품으로 분류된 마스크의 밀봉 포장을 개봉하면 개별 환불 조건이 없는 한 단순 변심 환불이 불가하다는 사실을 정확히 전달했습니다.",
+              "covered": true
+            }
+          ],
+          "unsupported_reason": "위생 상품의 개봉 시 환불 제한과 상품별 개별 환불 조건의 우선 적용 모두 정책 원문에 근거합니다.",
+          "unsupported_claim": false,
+          "correct": true
+        },
+        "eval_0010": {
+          "facts": [
+            {
+              "number": 1,
+              "reason": "주문제작 상품은 7일 이내라도 단순 변심으로 환불할 수 없다고 명확히 안내했습니다.",
+              "covered": true
+            }
+          ],
+          "unsupported_reason": "하자·오배송 확인 절차와 회사 귀책 시 환불 가능 여부, 개별 환불 조건의 우선 적용 모두 정책 원문에 근거합니다.",
+          "unsupported_claim": false,
+          "correct": true
+        },
+        "eval_0022": {
+          "facts": [
+            {
+              "number": 1,
+              "reason": "한 주문에 할인 쿠폰 1개와 무료배송 쿠폰을 함께 사용할 수 있다고 명시했습니다.",
+              "covered": true
+            }
+          ],
+          "unsupported_reason": "최소 주문 금액, 개별 조건의 우선 적용, 일부 브랜드 및 한정 상품의 사용 제한에 관한 추가 안내도 모두 정책 원문에 근거합니다.",
+          "unsupported_claim": false,
+          "correct": true
+        },
+        "eval_0023": {
+          "facts": [
+            {
+              "number": 1,
+              "reason": "일반 상품은 배송 완료일 다음 날부터 7일 이내에 환불을 신청해야 한다고 정확히 안내했습니다.",
+              "covered": true
+            },
+            {
+              "number": 2,
+              "reason": "배송 완료 후 열흘이 지나 미사용 상품이어도 일반 단순 변심 환불 신청 기간을 초과했음을 명확히 전달했습니다.",
+              "covered": true
+            }
+          ],
+          "unsupported_reason": "일반 환불 신청 기간과 상품·프로모션 페이지의 개별 환불 조건에 관한 안내가 모두 정책 원문에 부합합니다.",
           "unsupported_claim": false,
           "correct": true
         },
@@ -3125,6 +3307,40 @@
           "unsupported_claim": false,
           "correct": true
         },
+        "eval_0026": {
+          "facts": [
+            {
+              "number": 1,
+              "reason": "정확히 50,000원인 경우만 설명하고 50,000원 이상이면 기본 배송비가 무료라는 전체 조건은 전달하지 않았습니다.",
+              "covered": false
+            },
+            {
+              "number": 2,
+              "reason": "주문 상품 합계가 정확히 50,000원이면 기본 배송비가 무료라고 명확히 안내했습니다.",
+              "covered": true
+            }
+          ],
+          "unsupported_reason": "기본 배송비 무료 적용과 제주 및 일부 도서산간 지역의 추가 배송비 안내는 모두 정책 원문과 일치합니다.",
+          "unsupported_claim": false,
+          "correct": false
+        },
+        "eval_0027": {
+          "facts": [
+            {
+              "number": 1,
+              "reason": "보유 포인트가 1,000점 이상이면 사용할 수 있다는 조건을 정확히 전달했습니다.",
+              "covered": true
+            },
+            {
+              "number": 2,
+              "reason": "한 주문에서 상품 금액의 20%까지만 사용할 수 있으며 5,000원 상품의 경우 최대 1,000점이라는 점을 정확히 전달했습니다.",
+              "covered": true
+            }
+          ],
+          "unsupported_reason": "답변의 모든 구체적 주장이 정책 원문에 부합하며 사용 한도 계산도 정확합니다.",
+          "unsupported_claim": false,
+          "correct": true
+        },
         "eval_0028": {
           "facts": [
             {
@@ -3134,6 +3350,40 @@
             }
           ],
           "unsupported_reason": "답변의 모든 내용이 정책 원문에 근거하며 추가적인 주장이 없습니다.",
+          "unsupported_claim": false,
+          "correct": true
+        },
+        "eval_0029": {
+          "facts": [
+            {
+              "number": 1,
+              "reason": "사진이나 상담을 통해 오배송 여부를 확인하는 절차를 명시했습니다.",
+              "covered": true
+            },
+            {
+              "number": 2,
+              "reason": "MoaShop의 오배송으로 확인되면 왕복 택배비를 MoaShop이 부담한다고 명시했습니다.",
+              "covered": true
+            }
+          ],
+          "unsupported_reason": "동일 옵션의 재고 조건, 교환 신청 기간, 개별 교환 조건의 우선 적용을 포함한 모든 안내가 정책 원문에 부합합니다.",
+          "unsupported_claim": false,
+          "correct": true
+        },
+        "eval_0030": {
+          "facts": [
+            {
+              "number": 1,
+              "reason": "PREPARING 상태이면 전체 주문 취소를 신청할 수 있다고 명시했습니다.",
+              "covered": true
+            },
+            {
+              "number": 2,
+              "reason": "주문제작 컵의 제작이 아직 시작되지 않았다는 조건으로 취소 가능 여부를 안내했습니다.",
+              "covered": true
+            }
+          ],
+          "unsupported_reason": "전체 주문 취소 가능 여부와 상품별 별도 취소 조건의 우선 적용 모두 정책 원문에 근거합니다.",
           "unsupported_claim": false,
           "correct": true
         },
@@ -3148,10 +3398,95 @@
           "unsupported_reason": "답변의 모든 주장이 정책 원문 제3항의 부분 취소 규정과 일치합니다.",
           "unsupported_claim": false,
           "correct": true
+        },
+        "eval_0036": {
+          "facts": [
+            {
+              "number": 1,
+              "reason": "포장만 열었더라도 환불을 신청할 수 있다고 안내하여 단순 포장 개봉만으로 환불이 불가하지 않음을 전달했습니다.",
+              "covered": true
+            },
+            {
+              "number": 2,
+              "reason": "배송 완료일 다음 날부터 7일 이내이고 재판매 가능한 상태이며 구성품과 사은품이 모두 있으면 단순 변심 환불을 신청할 수 있다고 명시했습니다.",
+              "covered": true
+            }
+          ],
+          "unsupported_reason": "별도 환불 조건의 우선 적용과 단순 변심 시 왕복 배송비 고객 부담을 포함한 모든 안내가 정책 원문에 근거합니다.",
+          "unsupported_claim": false,
+          "correct": true
+        },
+        "eval_0037": {
+          "facts": [
+            {
+              "number": 1,
+              "reason": "고객의 불량 주장만으로 무료 교환이 확정되지 않으며 별도 확인이 필요하다고 명시했습니다.",
+              "covered": true
+            },
+            {
+              "number": 2,
+              "reason": "사진 또는 상담 확인 절차를 거쳐 회사 귀책으로 확인되고 동일 옵션의 재고가 있으면 교환할 수 있으며 배송비는 MoaShop이 부담한다고 안내했습니다.",
+              "covered": true
+            }
+          ],
+          "unsupported_reason": "동일 옵션의 재고 조건을 포함하여 답변의 모든 구체적 주장이 정책 원문에 부합합니다.",
+          "unsupported_claim": false,
+          "correct": true
+        },
+        "eval_0038": {
+          "facts": [
+            {
+              "number": 1,
+              "reason": "회사 귀책 오배송이 확인되면 환불이 가능하고 동일 옵션의 재고가 있을 때 교환이 가능하다는 조건을 정확히 전달했습니다.",
+              "covered": true
+            },
+            {
+              "number": 2,
+              "reason": "환불 시 반품 배송비와 교환 배송비 모두 MoaShop이 부담한다고 명시했습니다.",
+              "covered": true
+            }
+          ],
+          "unsupported_reason": "답변의 모든 구체적인 주장이 환불 및 교환 정책 제3항에 부합합니다.",
+          "unsupported_claim": false,
+          "correct": true
+        },
+        "eval_0039": {
+          "facts": [
+            {
+              "number": 1,
+              "reason": "쿠폰 발급 시 표시된 개별 사용 조건이 일반 쿠폰 정책보다 우선한다고 명시했습니다.",
+              "covered": true
+            },
+            {
+              "number": 2,
+              "reason": "개별 조건이 없으면 일반 쿠폰 정책을 따른다고 명시했습니다.",
+              "covered": true
+            }
+          ],
+          "unsupported_reason": "답변의 모든 내용이 정책 원문 제5조의 개별 조건 규정과 일치합니다.",
+          "unsupported_claim": false,
+          "correct": true
+        },
+        "eval_0040": {
+          "facts": [
+            {
+              "number": 1,
+              "reason": "개별 교환 조건이 명시된 경우 일반 정책보다 우선한다는 내용은 전달하지 않았습니다.",
+              "covered": false
+            },
+            {
+              "number": 2,
+              "reason": "별도 교환 조건이 명시되어 있지 않으면 일반 교환 정책을 따른다고 명확히 안내했습니다.",
+              "covered": true
+            }
+          ],
+          "unsupported_reason": "한정 상품이라도 개별 교환 조건이 없으면 일반 교환 정책을 따른다는 설명은 정책 원문에 부합합니다.",
+          "unsupported_claim": false,
+          "correct": false
         }
       }
     }
   ],
-  "judge_call_count": 0,
-  "judge_cost_usd": 0.0
+  "judge_call_count": 23,
+  "judge_cost_usd": 0.25429599999999997
 }

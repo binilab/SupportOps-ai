@@ -133,13 +133,13 @@
       "runs": 3,
       "judge_all_facts_per_run": [
         23,
-        21,
-        5
+        23,
+        23
       ],
       "judge_scored_per_run": [
         25,
-        22,
-        5
+        25,
+        25
       ],
       "judge_unsupported_claim_per_run": [
         0,
@@ -152,9 +152,13 @@
           "eval_0040"
         ],
         [
-          "eval_0026"
+          "eval_0026",
+          "eval_0040"
         ],
-        []
+        [
+          "eval_0026",
+          "eval_0040"
+        ]
       ],
       "expected_answer_count": 25,
       "answered_per_run": [
