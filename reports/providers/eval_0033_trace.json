@@ -1,0 +1,97 @@
+{
+  "case_id": "eval_0033",
+  "question": "야, ORD-1008 취쏘 되냐?? 빨리 알려줘!",
+  "expected_policy_ids": [
+    "policy_cancel_v1"
+  ],
+  "router": {
+    "provider": "openai",
+    "model": "gpt-6-luna",
+    "reasoning_effort": "low",
+    "sdk_version": "3.74.1"
+  },
+  "runs": {
+    "service": {
+      "outcome": "cancel_request_allowed",
+      "answer": "ORD-1008: 주문 상태는 PAID이며 전체 취소 요청이 가능합니다. 실제 취소는 실행하지 않았습니다.",
+      "cited_chunk_ids": [
+        "policy_cancel_v1::01"
+      ],
+      "trace_id": "d4a6a8d7f8d854b29056d34133d1d11d"
+    },
+    "retrieval": {
+      "tokens_in_policy_vocabulary": {
+        "야": false,
+        "ord": false,
+        "1008": false,
+        "취쏘": false,
+        "되냐": false,
+        "빨리": false,
+        "알려줘": false
+      },
+      "bm25_ranking": [],
+      "embedding_ranking": [
+        "policy_shipping_v1",
+        "policy_refund_v1",
+        "policy_membership_v1",
+        "policy_coupon_v1",
+        "policy_points_v1",
+        "policy_cancel_v1",
+        "policy_exchange_v1",
+        "policy_product_restrictions_v1"
+      ],
+      "hybrid_top5": [
+        "policy_shipping_v1",
+        "policy_refund_v1",
+        "policy_membership_v1",
+        "policy_coupon_v1",
+        "policy_points_v1"
+      ],
+      "expected_rank": {
+        "bm25": null,
+        "embedding": 6,
+        "hybrid": null
+      },
+      "trace_id": "2381b92178b4e57df5d5089312e3335d"
+    },
+    "retrieval_rewritten": {
+      "tokens_in_policy_vocabulary": {
+        "야": false,
+        "ord": false,
+        "1008": false,
+        "취소": true,
+        "되냐": false,
+        "빨리": false,
+        "알려줘": false
+      },
+      "bm25_ranking": [
+        "policy_cancel_v1",
+        "policy_points_v1",
+        "policy_product_restrictions_v1"
+      ],
+      "embedding_ranking": [
+        "policy_shipping_v1",
+        "policy_refund_v1",
+        "policy_membership_v1",
+        "policy_cancel_v1",
+        "policy_points_v1",
+        "policy_coupon_v1",
+        "policy_exchange_v1",
+        "policy_product_restrictions_v1"
+      ],
+      "hybrid_top5": [
+        "policy_cancel_v1",
+        "policy_points_v1",
+        "policy_product_restrictions_v1",
+        "policy_shipping_v1",
+        "policy_refund_v1"
+      ],
+      "expected_rank": {
+        "bm25": 1,
+        "embedding": 4,
+        "hybrid": 1
+      },
+      "trace_id": "a12e17a36192b2db436c33ed873fed72"
+    }
+  }
+}
