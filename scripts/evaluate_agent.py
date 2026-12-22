@@ -22,6 +22,7 @@ from supportops.providers import PROVIDERS, describe_model, make_order_router  #
 from supportops.rag import ORDER_ID_RE  # noqa: E402
 from supportops.structured import StructuredStore  # noqa: E402
 from supportops.usage import get_cost, get_usage, reset_usage  # noqa: E402
+from supportops.tracing import flush  # noqa: E402
 
 GOLD_PATH = ROOT / "data" / "eval" / "gold_dataset.jsonl"
 EXPECTATIONS_PATH = ROOT / "data" / "eval" / "agent_expectations.json"
@@ -145,4 +146,7 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    try:
+        raise SystemExit(main())
+    finally:
+        flush()

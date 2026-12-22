@@ -9,7 +9,8 @@ from __future__ import annotations
 import numpy as np
 from sentence_transformers import SentenceTransformer
 
-from supportops.lexical import PolicyChunk, PolicyHit
+from supportops.lexical import PolicyChunk, PolicyHit, ranking
+from supportops.tracing import observe
 
 MODEL_ID = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
 # 모델이 업데이트돼도 평가 결과가 바뀌지 않도록 특정 커밋(revision)으로 고정한다.
@@ -61,6 +62,13 @@ class DensePolicyIndex:
             raise ValueError("k must be positive")
         if not query.strip():
             return []
+        with observe("search-embedding", "retriever", input=query) as step:
+            hits = self._rank(query)[:k]
+            step.update(metadata={"ranking": ranking(hits)})
+        return hits
+
+    def _rank(self, query: str) -> list[PolicyHit]:
+        """모든 정책을 유사도 순위대로 돌려준다."""
         # (청크 수, 384) @ (384,) → 청크별 코사인 유사도
         similarities = self.vectors @ self.encode_query(query)
         best: dict[str, PolicyHit] = {}
@@ -69,4 +77,4 @@ class DensePolicyIndex:
             previous = best.get(chunk.policy_id)
             if previous is None or candidate.score > previous.score:
                 best[chunk.policy_id] = candidate
-        return sorted(best.values(), key=lambda hit: (-hit.score, hit.policy_id))[:k]
+        return sorted(best.values(), key=lambda hit: (-hit.score, hit.policy_id))

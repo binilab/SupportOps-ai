@@ -8,7 +8,8 @@
 from __future__ import annotations
 
 from supportops.dense import DensePolicyIndex
-from supportops.lexical import BM25PolicyIndex, PolicyChunk, PolicyHit
+from supportops.lexical import BM25PolicyIndex, PolicyChunk, PolicyHit, ranking
+from supportops.tracing import observe
 
 # RRF 논문에서 쓰는 기본값. 클수록 상위권과 하위권의 점수 차이가 줄어든다.
 RRF_RANK_CONSTANT = 60
@@ -59,10 +60,13 @@ class HybridPolicyIndex:
             raise ValueError("k must be positive")
         if not query.strip():
             return []
-        return fuse_policy_hits(
-            [
-                self.lexical.search(query, self.candidate_count),
-                self.dense.search(query, self.candidate_count),
-            ],
-            k,
-        )
+        with observe("retrieve-policies", "retriever", input=query) as step:
+            hits = fuse_policy_hits(
+                [
+                    self.lexical.search(query, self.candidate_count),
+                    self.dense.search(query, self.candidate_count),
+                ],
+                k,
+            )
+            step.update(metadata={"k": k, "ranking": ranking(hits)})
+            return hits

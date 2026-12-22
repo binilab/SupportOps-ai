@@ -13,6 +13,8 @@ from pathlib import Path
 
 from rank_bm25 import BM25Okapi
 
+from supportops.tracing import observe
+
 POLICY_ID_RE = re.compile(r"^정책 ID: `([^`]+)`$", re.MULTILINE)
 # 한글·영문·숫자 연속 구간을 토큰으로 본다. 형태소 분석 없이 쓰는 단순 기준선이다.
 TOKEN_RE = re.compile(r"[가-힣A-Za-z0-9]+")
@@ -53,6 +55,14 @@ class PolicyHit:
     chunk_id: str
     source_path: str
     score: float
+
+
+def ranking(hits: list[PolicyHit]) -> list[dict[str, object]]:
+    """트레이스에서 검색 방식끼리 비교할 수 있게 순위와 점수만 추린다."""
+    return [
+        {"rank": rank, "policy_id": hit.policy_id, "chunk_id": hit.chunk_id, "score": round(hit.score, 4)}
+        for rank, hit in enumerate(hits, start=1)
+    ]
 
 
 def tokenize(text: str) -> list[str]:
@@ -147,6 +157,14 @@ class BM25PolicyIndex:
         tokens = tokenize(query)
         if not tokens:
             return []
+        with observe("search-bm25", "retriever", input=query) as step:
+            hits = self._rank(tokens)[:k]
+            # 질문의 어떤 단어가 정책 문서에 아예 없는지 보여 준다 (오타·활용형 확인용).
+            step.update(output={token: token in self.model.idf for token in tokens}, metadata={"ranking": ranking(hits)})
+        return hits
+
+    def _rank(self, tokens: list[str]) -> list[PolicyHit]:
+        """점수가 있는 정책을 모두 순위대로 돌려준다."""
         scores = self.model.get_scores(tokens)
         best_by_policy: dict[str, PolicyHit] = {}
         for chunk, score in zip(self.chunks, scores, strict=True):
@@ -163,4 +181,4 @@ class BM25PolicyIndex:
             if previous is None or candidate.score > previous.score:
                 best_by_policy[chunk.policy_id] = candidate
         # 점수가 같으면 정책 ID 순으로 정렬해 실행할 때마다 결과가 같게 한다.
-        return sorted(best_by_policy.values(), key=lambda hit: (-hit.score, hit.policy_id))[:k]
+        return sorted(best_by_policy.values(), key=lambda hit: (-hit.score, hit.policy_id))
