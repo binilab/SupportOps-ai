@@ -11,7 +11,8 @@
       "recall_at_3": 0.8378,
       "recall_at_5": 0.9459,
       "mrr": 0.7748,
-      "top1_evidence_kept": 37,
+      "top1_evidence_kept": 35,
+      "top1_evidence_total": 35,
       "failures_at_5": [
         "eval_0018",
         "eval_0033"
@@ -27,7 +28,8 @@
       "recall_at_3": 0.8378,
       "recall_at_5": 0.9459,
       "mrr": 0.7703,
-      "top1_evidence_kept": 36,
+      "top1_evidence_kept": 34,
+      "top1_evidence_total": 35,
       "failures_at_5": [
         "eval_0018",
         "eval_0033"
@@ -43,7 +45,8 @@
       "recall_at_3": 0.8649,
       "recall_at_5": 0.9459,
       "mrr": 0.8041,
-      "top1_evidence_kept": 16,
+      "top1_evidence_kept": 14,
+      "top1_evidence_total": 35,
       "failures_at_5": [
         "eval_0018",
         "eval_0033"
@@ -59,7 +62,8 @@
       "recall_at_3": 0.8378,
       "recall_at_5": 0.9459,
       "mrr": 0.7748,
-      "top1_evidence_kept": 37,
+      "top1_evidence_kept": 35,
+      "top1_evidence_total": 35,
       "failures_at_5": [
         "eval_0018",
         "eval_0033"
@@ -75,7 +79,8 @@
       "recall_at_3": 0.8649,
       "recall_at_5": 0.9459,
       "mrr": 0.8131,
-      "top1_evidence_kept": 16,
+      "top1_evidence_kept": 14,
+      "top1_evidence_total": 35,
       "failures_at_5": [
         "eval_0018",
         "eval_0033"
@@ -91,7 +96,8 @@
       "recall_at_3": 0.8378,
       "recall_at_5": 0.9459,
       "mrr": 0.7748,
-      "top1_evidence_kept": 37,
+      "top1_evidence_kept": 35,
+      "top1_evidence_total": 35,
       "failures_at_5": [
         "eval_0018",
         "eval_0033"
@@ -107,7 +113,8 @@
       "recall_at_3": 0.8649,
       "recall_at_5": 0.9459,
       "mrr": 0.8311,
-      "top1_evidence_kept": 17,
+      "top1_evidence_kept": 15,
+      "top1_evidence_total": 35,
       "failures_at_5": [
         "eval_0018",
         "eval_0033"
@@ -123,7 +130,8 @@
       "recall_at_3": 0.8378,
       "recall_at_5": 0.9459,
       "mrr": 0.7748,
-      "top1_evidence_kept": 37,
+      "top1_evidence_kept": 35,
+      "top1_evidence_total": 35,
       "failures_at_5": [
         "eval_0018",
         "eval_0033"
@@ -139,7 +147,8 @@
       "recall_at_3": 0.8784,
       "recall_at_5": 0.9459,
       "mrr": 0.795,
-      "top1_evidence_kept": 18,
+      "top1_evidence_kept": 16,
+      "top1_evidence_total": 35,
       "failures_at_5": [
         "eval_0018",
         "eval_0033"
