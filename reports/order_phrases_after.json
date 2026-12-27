@@ -12,7 +12,7 @@
     "temperature": 0
   },
   "code": {
-    "commit": "5faed220c39f392a2a20495f3ae68a53fda9617a",
+    "commit": "973fc6a320080418d318bf8e0d9714c5fa321b5a",
     "uncommitted_changes": false,
     "evaluator_sha256": "2bb49f3c71fe022af4d360e169125dcf7611fe8f9b3fc702e1a6b5a58ab17e99"
   },
@@ -39,7 +39,7 @@
       "hold -> denied": 2,
       "hold -> hold": 36
     },
-    "latency_ms_median": 1236.9,
+    "latency_ms_median": 1227.2,
     "cost_usd": 0
   },
   "cases": [
@@ -105,7 +105,7 @@
           "source_path": "data/raw/policies/refund_policy.md"
         }
       ],
-      "latency_ms": 789.758625,
+      "latency_ms": 768.064291,
       "input_tokens": 609,
       "output_tokens": 32,
       "cost_usd": null
@@ -182,7 +182,7 @@
           "source_path": "data/raw/policies/refund_policy.md"
         }
       ],
-      "latency_ms": 1186.928458,
+      "latency_ms": 1195.228208,
       "input_tokens": 615,
       "output_tokens": 52,
       "cost_usd": null
@@ -210,9 +210,9 @@
       "router_request": {
         "name": "get_order",
         "arguments": {
+          "intent": "refund",
           "components": "missing",
-          "order_id": "ORD-1001",
-          "intent": "refund"
+          "order_id": "ORD-1001"
         }
       },
       "trace": [
@@ -257,7 +257,7 @@
           "source_path": "data/raw/policies/refund_policy.md"
         }
       ],
-      "latency_ms": 884.58375,
+      "latency_ms": 888.970709,
       "input_tokens": 616,
       "output_tokens": 38,
       "cost_usd": null
@@ -285,11 +285,11 @@
       "router_request": {
         "name": "get_order",
         "arguments": {
+          "seller_fault": "no",
+          "order_id": "ORD-1001",
           "intent": "refund",
           "components": "complete",
-          "damaged": "yes",
-          "seller_fault": "no",
-          "order_id": "ORD-1001"
+          "damaged": "yes"
         }
       },
       "trace": [
@@ -334,7 +334,7 @@
           "source_path": "data/raw/policies/refund_policy.md"
         }
       ],
-      "latency_ms": 1217.269291,
+      "latency_ms": 1198.742875,
       "input_tokens": 623,
       "output_tokens": 52,
       "cost_usd": null
@@ -362,11 +362,11 @@
       "router_request": {
         "name": "get_order",
         "arguments": {
+          "order_id": "ORD-1001",
+          "intent": "refund",
           "components": "complete",
           "damaged": "unknown",
-          "seller_fault": "no",
-          "order_id": "ORD-1001",
-          "intent": "refund"
+          "seller_fault": "no"
         }
       },
       "trace": [
@@ -411,7 +411,7 @@
           "source_path": "data/raw/policies/refund_policy.md"
         }
       ],
-      "latency_ms": 1427.8555,
+      "latency_ms": 1429.15225,
       "input_tokens": 613,
       "output_tokens": 64,
       "cost_usd": null
@@ -440,11 +440,11 @@
       "router_request": {
         "name": "get_order",
         "arguments": {
-          "order_id": "ORD-1001",
           "intent": "refund",
           "components": "complete",
           "damaged": "unknown",
-          "seller_fault": "no"
+          "seller_fault": "no",
+          "order_id": "ORD-1001"
         }
       },
       "trace": [
@@ -484,7 +484,7 @@
           "source_path": "data/raw/policies/refund_policy.md"
         }
       ],
-      "latency_ms": 1446.846041,
+      "latency_ms": 1455.766458,
       "input_tokens": 618,
       "output_tokens": 64,
       "cost_usd": null
@@ -512,11 +512,11 @@
       "router_request": {
         "name": "get_order",
         "arguments": {
+          "damaged": "unknown",
+          "seller_fault": "no",
           "order_id": "ORD-1001",
           "intent": "refund",
-          "components": "missing",
-          "damaged": "unknown",
-          "seller_fault": "no"
+          "components": "missing"
         }
       },
       "trace": [
@@ -561,7 +561,7 @@
           "source_path": "data/raw/policies/refund_policy.md"
         }
       ],
-      "latency_ms": 1186.625042,
+      "latency_ms": 1193.415375,
       "input_tokens": 618,
       "output_tokens": 52,
       "cost_usd": null
@@ -587,12 +587,12 @@
       "router_request": {
         "name": "get_order",
         "arguments": {
+          "order_id": "ORD-1001",
+          "intent": "refund",
           "components": "unknown",
           "damaged": "unknown",
           "seller_fault": "no",
-          "order_components": "unknown",
-          "order_id": "ORD-1001",
-          "intent": "refund"
+          "order_components": "unknown"
         }
       },
       "trace": [
@@ -632,7 +632,7 @@
           "source_path": "data/raw/policies/refund_policy.md"
         }
       ],
-      "latency_ms": 1357.584125,
+      "latency_ms": 1346.733458,
       "input_tokens": 620,
       "output_tokens": 59,
       "cost_usd": null
@@ -705,7 +705,7 @@
           "source_path": "data/raw/policies/refund_policy.md"
         }
       ],
-      "latency_ms": 907.515625,
+      "latency_ms": 913.183666,
       "input_tokens": 614,
       "output_tokens": 39,
       "cost_usd": null
@@ -731,11 +731,11 @@
       "router_request": {
         "name": "get_order",
         "arguments": {
+          "damaged": "yes",
+          "seller_fault": "yes",
           "order_id": "ORD-1006",
           "intent": "refund",
-          "components": "unknown",
-          "damaged": "yes",
-          "seller_fault": "yes"
+          "components": "unknown"
         }
       },
       "trace": [
@@ -780,7 +780,7 @@
           "source_path": "data/raw/policies/refund_policy.md"
         }
       ],
-      "latency_ms": 1183.389666,
+      "latency_ms": 1194.803,
       "input_tokens": 619,
       "output_tokens": 52,
       "cost_usd": null
@@ -806,11 +806,11 @@
       "router_request": {
         "name": "get_order",
         "arguments": {
+          "order_id": "ORD-1001",
           "intent": "exchange",
           "components": "unknown",
           "damaged": "unknown",
-          "seller_fault": "unknown",
-          "order_id": "ORD-1001"
+          "seller_fault": "unknown"
         }
       },
       "trace": [
@@ -855,7 +855,7 @@
           "source_path": "data/raw/policies/exchange_policy.md"
         }
       ],
-      "latency_ms": 1877.803833,
+      "latency_ms": 1903.084875,
       "input_tokens": 619,
       "output_tokens": 84,
       "cost_usd": null
@@ -883,8 +883,8 @@
       "router_request": {
         "name": "get_order",
         "arguments": {
-          "order_id": "ORD-1001",
-          "intent": "refund"
+          "intent": "refund",
+          "order_id": "ORD-1001"
         }
       },
       "trace": [
@@ -929,7 +929,7 @@
           "source_path": "data/raw/policies/refund_policy.md"
         }
       ],
-      "latency_ms": 750.439375,
+      "latency_ms": 756.33375,
       "input_tokens": 617,
       "output_tokens": 32,
       "cost_usd": null
@@ -957,11 +957,11 @@
       "router_request": {
         "name": "get_order",
         "arguments": {
-          "damaged": "yes",
-          "seller_fault": "yes",
           "order_id": "ORD-1001",
           "intent": "refund",
-          "components": "unknown"
+          "components": "unknown",
+          "damaged": "yes",
+          "seller_fault": "yes"
         }
       },
       "trace": [
@@ -1006,7 +1006,7 @@
           "source_path": "data/raw/policies/refund_policy.md"
         }
       ],
-      "latency_ms": 1185.664208,
+      "latency_ms": 1196.813959,
       "input_tokens": 619,
       "output_tokens": 52,
       "cost_usd": null
@@ -1083,7 +1083,7 @@
           "source_path": "data/raw/policies/refund_policy.md"
         }
       ],
-      "latency_ms": 1178.42325,
+      "latency_ms": 1207.125416,
       "input_tokens": 620,
       "output_tokens": 52,
       "cost_usd": null
@@ -1151,7 +1151,7 @@
           "source_path": "data/raw/policies/refund_policy.md"
         }
       ],
-      "latency_ms": 876.439,
+      "latency_ms": 890.266042,
       "input_tokens": 618,
       "output_tokens": 38,
       "cost_usd": null
@@ -1180,9 +1180,9 @@
       "router_request": {
         "name": "get_order",
         "arguments": {
+          "components": "complete",
           "order_id": "ORD-1001",
-          "intent": "refund",
-          "components": "complete"
+          "intent": "refund"
         }
       },
       "trace": [
@@ -1222,7 +1222,7 @@
           "source_path": "data/raw/policies/refund_policy.md"
         }
       ],
-      "latency_ms": 847.83825,
+      "latency_ms": 863.637709,
       "input_tokens": 614,
       "output_tokens": 38,
       "cost_usd": null
@@ -1250,9 +1250,9 @@
       "router_request": {
         "name": "get_order",
         "arguments": {
-          "intent": "refund",
           "components": "missing",
-          "order_id": "ORD-1001"
+          "order_id": "ORD-1001",
+          "intent": "refund"
         }
       },
       "trace": [
@@ -1297,7 +1297,7 @@
           "source_path": "data/raw/policies/refund_policy.md"
         }
       ],
-      "latency_ms": 895.45475,
+      "latency_ms": 895.013333,
       "input_tokens": 614,
       "output_tokens": 38,
       "cost_usd": null
@@ -1325,9 +1325,9 @@
       "router_request": {
         "name": "get_order",
         "arguments": {
+          "order_id": "ORD-1001",
           "intent": "refund",
-          "components": "complete",
-          "order_id": "ORD-1001"
+          "components": "complete"
         }
       },
       "trace": [
@@ -1372,7 +1372,7 @@
           "source_path": "data/raw/policies/refund_policy.md"
         }
       ],
-      "latency_ms": 903.139458,
+      "latency_ms": 892.275666,
       "input_tokens": 626,
       "output_tokens": 38,
       "cost_usd": null
@@ -1398,11 +1398,11 @@
       "router_request": {
         "name": "get_order",
         "arguments": {
-          "intent": "exchange",
           "components": "unknown",
           "damaged": "unknown",
           "seller_fault": "unknown",
-          "order_id": "ORD-1007"
+          "order_id": "ORD-1007",
+          "intent": "exchange"
         }
       },
       "trace": [
@@ -1452,7 +1452,7 @@
           "source_path": "data/raw/policies/exchange_policy.md"
         }
       ],
-      "latency_ms": 2066.87125,
+      "latency_ms": 2048.082041,
       "input_tokens": 617,
       "output_tokens": 90,
       "cost_usd": null
@@ -1527,7 +1527,7 @@
           "source_path": "data/raw/policies/exchange_policy.md"
         }
       ],
-      "latency_ms": 1901.16525,
+      "latency_ms": 1908.233375,
       "input_tokens": 612,
       "output_tokens": 84,
       "cost_usd": null
@@ -1584,7 +1584,7 @@
           "source_path": "data/raw/policies/cancellation_policy.md"
         }
       ],
-      "latency_ms": 723.19625,
+      "latency_ms": 731.765375,
       "input_tokens": 607,
       "output_tokens": 32,
       "cost_usd": null
@@ -1646,7 +1646,7 @@
           "source_path": "data/raw/policies/cancellation_policy.md"
         }
       ],
-      "latency_ms": 723.645666,
+      "latency_ms": 733.087542,
       "input_tokens": 611,
       "output_tokens": 32,
       "cost_usd": null
@@ -1692,7 +1692,7 @@
           "source_path": "data/raw/policies/shipping_policy.md"
         }
       ],
-      "latency_ms": 720.076333,
+      "latency_ms": 731.137333,
       "input_tokens": 608,
       "output_tokens": 32,
       "cost_usd": null
@@ -1738,7 +1738,7 @@
           "source_path": "data/raw/policies/shipping_policy.md"
         }
       ],
-      "latency_ms": 766.532917,
+      "latency_ms": 762.992959,
       "input_tokens": 613,
       "output_tokens": 32,
       "cost_usd": null
@@ -1764,11 +1764,11 @@
       "router_request": {
         "name": "get_order",
         "arguments": {
-          "seller_fault": "unknown",
           "order_id": "ORD-1008",
           "intent": "delivery",
           "components": "unknown",
-          "damaged": "unknown"
+          "damaged": "unknown",
+          "seller_fault": "unknown"
         }
       },
       "trace": [
@@ -1787,7 +1787,7 @@
           "source_path": "data/raw/policies/shipping_policy.md"
         }
       ],
-      "latency_ms": 1204.458333,
+      "latency_ms": 1203.233417,
       "input_tokens": 613,
       "output_tokens": 52,
       "cost_usd": null
@@ -1819,7 +1819,7 @@
       },
       "trace": [],
       "citations": [],
-      "latency_ms": 759.52975,
+      "latency_ms": 758.313708,
       "input_tokens": 617,
       "output_tokens": 32,
       "cost_usd": null
@@ -1896,7 +1896,7 @@
           "source_path": "data/raw/policies/refund_policy.md"
         }
       ],
-      "latency_ms": 1201.307,
+      "latency_ms": 1200.634458,
       "input_tokens": 625,
       "output_tokens": 52,
       "cost_usd": null
@@ -1924,11 +1924,11 @@
       "router_request": {
         "name": "get_order",
         "arguments": {
-          "order_id": "ord-1001",
-          "intent": "refund",
           "components": "complete",
           "damaged": "unknown",
-          "seller_fault": "no"
+          "seller_fault": "no",
+          "order_id": "ord-1001",
+          "intent": "refund"
         }
       },
       "trace": [
@@ -1973,7 +1973,7 @@
           "source_path": "data/raw/policies/refund_policy.md"
         }
       ],
-      "latency_ms": 1195.26975,
+      "latency_ms": 1193.224292,
       "input_tokens": 612,
       "output_tokens": 52,
       "cost_usd": null
@@ -2050,7 +2050,7 @@
           "source_path": "data/raw/policies/refund_policy.md"
         }
       ],
-      "latency_ms": 1954.910958,
+      "latency_ms": 1942.61025,
       "input_tokens": 623,
       "output_tokens": 84,
       "cost_usd": null
@@ -2078,11 +2078,11 @@
       "router_request": {
         "name": "get_order",
         "arguments": {
-          "order_id": "ORD-1001",
-          "intent": "refund",
           "components": "unknown",
           "damaged": "yes",
-          "seller_fault": "no"
+          "seller_fault": "no",
+          "order_id": "ORD-1001",
+          "intent": "refund"
         }
       },
       "trace": [
@@ -2127,7 +2127,7 @@
           "source_path": "data/raw/policies/refund_policy.md"
         }
       ],
-      "latency_ms": 1899.500125,
+      "latency_ms": 1890.176084,
       "input_tokens": 623,
       "output_tokens": 84,
       "cost_usd": null
@@ -2202,7 +2202,7 @@
           "source_path": "data/raw/policies/refund_policy.md"
         }
       ],
-      "latency_ms": 1898.938375,
+      "latency_ms": 1888.360209,
       "input_tokens": 621,
       "output_tokens": 84,
       "cost_usd": null
@@ -2230,11 +2230,11 @@
       "router_request": {
         "name": "get_order",
         "arguments": {
+          "damaged": "unknown",
           "seller_fault": "no",
           "order_id": "ORD-1001",
           "intent": "refund",
-          "components": "complete",
-          "damaged": "unknown"
+          "components": "complete"
         }
       },
       "trace": [
@@ -2279,7 +2279,7 @@
           "source_path": "data/raw/policies/refund_policy.md"
         }
       ],
-      "latency_ms": 1198.326542,
+      "latency_ms": 1192.827792,
       "input_tokens": 627,
       "output_tokens": 52,
       "cost_usd": null
@@ -2307,11 +2307,11 @@
       "router_request": {
         "name": "get_order",
         "arguments": {
-          "damaged": "unknown",
-          "seller_fault": "no",
           "order_id": "ORD-1001",
           "intent": "refund",
-          "components": "complete"
+          "components": "complete",
+          "damaged": "unknown",
+          "seller_fault": "no"
         }
       },
       "trace": [
@@ -2351,7 +2351,7 @@
           "source_path": "data/raw/policies/refund_policy.md"
         }
       ],
-      "latency_ms": 1196.995416,
+      "latency_ms": 1189.477041,
       "input_tokens": 619,
       "output_tokens": 52,
       "cost_usd": null
@@ -2380,9 +2380,9 @@
       "router_request": {
         "name": "get_order",
         "arguments": {
-          "components": "complete",
           "order_id": "ORD-1007",
-          "intent": "refund"
+          "intent": "refund",
+          "components": "complete"
         }
       },
       "trace": [
@@ -2427,7 +2427,7 @@
           "source_path": "data/raw/policies/refund_policy.md"
         }
       ],
-      "latency_ms": 890.253458,
+      "latency_ms": 883.756917,
       "input_tokens": 618,
       "output_tokens": 38,
       "cost_usd": null
@@ -2453,7 +2453,7 @@
       "router_request": null,
       "trace": [],
       "citations": [],
-      "latency_ms": 0.020833,
+      "latency_ms": 0.009542,
       "input_tokens": null,
       "output_tokens": null,
       "cost_usd": null
@@ -2479,7 +2479,7 @@
       "router_request": null,
       "trace": [],
       "citations": [],
-      "latency_ms": 0.01325,
+      "latency_ms": 0.006666,
       "input_tokens": null,
       "output_tokens": null,
       "cost_usd": null
@@ -2507,8 +2507,8 @@
       "router_request": {
         "name": "get_order",
         "arguments": {
-          "order_id": "ORD-1008",
-          "intent": "cancel"
+          "intent": "cancel",
+          "order_id": "ORD-1008"
         }
       },
       "trace": [
@@ -2536,7 +2536,7 @@
           "source_path": "data/raw/policies/cancellation_policy.md"
         }
       ],
-      "latency_ms": 728.894167,
+      "latency_ms": 724.170709,
       "input_tokens": 608,
       "output_tokens": 32,
       "cost_usd": null
@@ -2593,7 +2593,7 @@
           "source_path": "data/raw/policies/cancellation_policy.md"
         }
       ],
-      "latency_ms": 758.092083,
+      "latency_ms": 753.596792,
       "input_tokens": 616,
       "output_tokens": 32,
       "cost_usd": null
@@ -2619,11 +2619,11 @@
       "router_request": {
         "name": "get_order",
         "arguments": {
+          "components": "complete",
+          "damaged": "unknown",
           "seller_fault": "no",
           "order_id": "ORD-1009",
-          "intent": "cancel",
-          "components": "complete",
-          "damaged": "unknown"
+          "intent": "cancel"
         }
       },
       "trace": [
@@ -2658,7 +2658,7 @@
           "source_path": "data/raw/policies/cancellation_policy.md"
         }
       ],
-      "latency_ms": 1903.195042,
+      "latency_ms": 1891.265708,
       "input_tokens": 613,
       "output_tokens": 84,
       "cost_usd": null
@@ -2733,7 +2733,7 @@
           "source_path": "data/raw/policies/exchange_policy.md"
         }
       ],
-      "latency_ms": 1592.744709,
+      "latency_ms": 1584.396334,
       "input_tokens": 612,
       "output_tokens": 70,
       "cost_usd": null
@@ -2810,7 +2810,7 @@
           "source_path": "data/raw/policies/exchange_policy.md"
         }
       ],
-      "latency_ms": 1896.632917,
+      "latency_ms": 1886.764166,
       "input_tokens": 615,
       "output_tokens": 84,
       "cost_usd": null
@@ -2838,11 +2838,11 @@
       "router_request": {
         "name": "get_order",
         "arguments": {
-          "damaged": "unknown",
-          "seller_fault": "unknown",
           "order_id": "ORD-1003",
           "intent": "exchange",
-          "components": "complete"
+          "components": "complete",
+          "damaged": "unknown",
+          "seller_fault": "unknown"
         }
       },
       "trace": [
@@ -2892,7 +2892,7 @@
           "source_path": "data/raw/policies/exchange_policy.md"
         }
       ],
-      "latency_ms": 1897.408,
+      "latency_ms": 1888.808375,
       "input_tokens": 616,
       "output_tokens": 84,
       "cost_usd": null
@@ -2971,7 +2971,7 @@
           "source_path": "data/raw/policies/exchange_policy.md"
         }
       ],
-      "latency_ms": 768.259,
+      "latency_ms": 763.931416,
       "input_tokens": 614,
       "output_tokens": 32,
       "cost_usd": null
@@ -3017,7 +3017,7 @@
           "source_path": "data/raw/policies/shipping_policy.md"
         }
       ],
-      "latency_ms": 733.079417,
+      "latency_ms": 725.372875,
       "input_tokens": 608,
       "output_tokens": 32,
       "cost_usd": null
@@ -3043,11 +3043,11 @@
       "router_request": {
         "name": "get_order",
         "arguments": {
-          "intent": "delivery",
           "components": "unknown",
           "damaged": "unknown",
           "seller_fault": "no",
-          "order_id": "ORD-1009"
+          "order_id": "ORD-1009",
+          "intent": "delivery"
         }
       },
       "trace": [
@@ -3066,7 +3066,7 @@
           "source_path": "data/raw/policies/shipping_policy.md"
         }
       ],
-      "latency_ms": 1168.076916,
+      "latency_ms": 1161.186,
       "input_tokens": 609,
       "output_tokens": 52,
       "cost_usd": null
@@ -3098,7 +3098,7 @@
       },
       "trace": [],
       "citations": [],
-      "latency_ms": 730.839333,
+      "latency_ms": 725.636417,
       "input_tokens": 609,
       "output_tokens": 32,
       "cost_usd": null
@@ -3173,7 +3173,7 @@
           "source_path": "data/raw/policies/refund_policy.md"
         }
       ],
-      "latency_ms": 947.184458,
+      "latency_ms": 939.420625,
       "input_tokens": 629,
       "output_tokens": 38,
       "cost_usd": null
@@ -3248,7 +3248,7 @@
           "source_path": "data/raw/policies/refund_policy.md"
         }
       ],
-      "latency_ms": 891.533667,
+      "latency_ms": 886.405125,
       "input_tokens": 628,
       "output_tokens": 38,
       "cost_usd": null
@@ -3330,7 +3330,7 @@
           "source_path": "data/raw/policies/product_restrictions.md"
         }
       ],
-      "latency_ms": 1463.309125,
+      "latency_ms": 1452.622667,
       "input_tokens": 620,
       "output_tokens": 64,
       "cost_usd": null
@@ -3397,7 +3397,7 @@
           "source_path": "data/raw/policies/refund_policy.md"
         }
       ],
-      "latency_ms": 759.857334,
+      "latency_ms": 753.698375,
       "input_tokens": 614,
       "output_tokens": 32,
       "cost_usd": null
@@ -3425,11 +3425,11 @@
       "router_request": {
         "name": "get_order",
         "arguments": {
+          "damaged": "unknown",
+          "seller_fault": "no",
           "order_id": "ORD-1001",
           "intent": "refund",
-          "components": "complete",
-          "damaged": "unknown",
-          "seller_fault": "no"
+          "components": "complete"
         }
       },
       "trace": [
@@ -3474,7 +3474,7 @@
           "source_path": "data/raw/policies/refund_policy.md"
         }
       ],
-      "latency_ms": 1258.277416,
+      "latency_ms": 1247.33725,
       "input_tokens": 646,
       "output_tokens": 52,
       "cost_usd": null
@@ -3551,7 +3551,7 @@
           "source_path": "data/raw/policies/refund_policy.md"
         }
       ],
-      "latency_ms": 1263.206625,
+      "latency_ms": 1253.149084,
       "input_tokens": 647,
       "output_tokens": 52,
       "cost_usd": null
@@ -3579,12 +3579,12 @@
       "router_request": {
         "name": "get_order",
         "arguments": {
+          "order_id": "ORD-1001",
+          "intent": "refund",
           "components": "complete",
           "damaged": "unknown",
           "seller_fault": "no",
-          "order_components": "complete",
-          "order_id": "ORD-1001",
-          "intent": "refund"
+          "order_components": "complete"
         }
       },
       "trace": [
@@ -3624,7 +3624,7 @@
           "source_path": "data/raw/policies/refund_policy.md"
         }
       ],
-      "latency_ms": 1411.699042,
+      "latency_ms": 1425.4405,
       "input_tokens": 642,
       "output_tokens": 59,
       "cost_usd": null
@@ -3696,7 +3696,7 @@
           "source_path": "data/raw/policies/refund_policy.md"
         }
       ],
-      "latency_ms": 1256.552916,
+      "latency_ms": 1248.048292,
       "input_tokens": 635,
       "output_tokens": 52,
       "cost_usd": null
@@ -3766,7 +3766,7 @@
           "source_path": "data/raw/policies/refund_policy.md"
         }
       ],
-      "latency_ms": 1813.966875,
+      "latency_ms": 1802.491792,
       "input_tokens": 638,
       "output_tokens": 77,
       "cost_usd": null
@@ -3792,11 +3792,11 @@
       "router_request": {
         "name": "get_order",
         "arguments": {
-          "order_id": "ORD-1001",
           "intent": "refund",
           "components": "complete",
           "damaged": "unknown",
-          "seller_fault": "no"
+          "seller_fault": "no",
+          "order_id": "ORD-1001"
         }
       },
       "trace": [
@@ -3836,7 +3836,7 @@
           "source_path": "data/raw/policies/refund_policy.md"
         }
       ],
-      "latency_ms": 1260.086833,
+      "latency_ms": 1258.245458,
       "input_tokens": 641,
       "output_tokens": 52,
       "cost_usd": null
@@ -3864,11 +3864,11 @@
       "router_request": {
         "name": "get_order",
         "arguments": {
+          "damaged": "yes",
+          "seller_fault": "no",
           "order_id": "ORD-1001",
           "intent": "refund",
-          "components": "complete",
-          "damaged": "yes",
-          "seller_fault": "no"
+          "components": "complete"
         }
       },
       "trace": [
@@ -3913,7 +3913,7 @@
           "source_path": "data/raw/policies/refund_policy.md"
         }
       ],
-      "latency_ms": 1262.717,
+      "latency_ms": 1253.23725,
       "input_tokens": 655,
       "output_tokens": 52,
       "cost_usd": null
@@ -3941,11 +3941,11 @@
       "router_request": {
         "name": "get_order",
         "arguments": {
-          "seller_fault": "no",
           "order_id": "ORD-1001",
           "intent": "refund",
           "components": "complete",
-          "damaged": "unknown"
+          "damaged": "unknown",
+          "seller_fault": "no"
         }
       },
       "trace": [
@@ -3990,7 +3990,7 @@
           "source_path": "data/raw/policies/refund_policy.md"
         }
       ],
-      "latency_ms": 1259.240958,
+      "latency_ms": 1251.9435,
       "input_tokens": 640,
       "output_tokens": 52,
       "cost_usd": null
@@ -4066,7 +4066,7 @@
           "source_path": "data/raw/policies/refund_policy.md"
         }
       ],
-      "latency_ms": 1413.22425,
+      "latency_ms": 1403.781291,
       "input_tokens": 633,
       "output_tokens": 59,
       "cost_usd": null
@@ -4092,11 +4092,11 @@
       "router_request": {
         "name": "get_order",
         "arguments": {
-          "damaged": "unknown",
-          "seller_fault": "no",
           "order_id": "ORD-1001",
           "intent": "refund",
-          "components": "complete"
+          "components": "complete",
+          "damaged": "unknown",
+          "seller_fault": "no"
         }
       },
       "trace": [
@@ -4136,7 +4136,7 @@
           "source_path": "data/raw/policies/refund_policy.md"
         }
       ],
-      "latency_ms": 1959.639583,
+      "latency_ms": 1928.337792,
       "input_tokens": 636,
       "output_tokens": 83,
       "cost_usd": null
@@ -4206,7 +4206,7 @@
           "source_path": "data/raw/policies/refund_policy.md"
         }
       ],
-      "latency_ms": 1965.528,
+      "latency_ms": 1952.356292,
       "input_tokens": 641,
       "output_tokens": 84,
       "cost_usd": null
@@ -4232,11 +4232,11 @@
       "router_request": {
         "name": "get_order",
         "arguments": {
+          "order_id": "ORD-1001",
           "intent": "refund",
           "components": "missing",
           "damaged": "unknown",
-          "seller_fault": "yes",
-          "order_id": "ORD-1001"
+          "seller_fault": "yes"
         }
       },
       "trace": [
@@ -4281,7 +4281,7 @@
           "source_path": "data/raw/policies/refund_policy.md"
         }
       ],
-      "latency_ms": 1526.468334,
+      "latency_ms": 1515.565958,
       "input_tokens": 638,
       "output_tokens": 64,
       "cost_usd": null
@@ -4357,7 +4357,7 @@
           "source_path": "data/raw/policies/refund_policy.md"
         }
       ],
-      "latency_ms": 1724.664583,
+      "latency_ms": 1740.224417,
       "input_tokens": 638,
       "output_tokens": 73,
       "cost_usd": null
@@ -4383,11 +4383,11 @@
       "router_request": {
         "name": "get_order",
         "arguments": {
+          "damaged": "unknown",
+          "seller_fault": "no",
           "order_id": "ORD-1006",
           "intent": "refund",
-          "components": "unknown",
-          "damaged": "unknown",
-          "seller_fault": "no"
+          "components": "unknown"
         }
       },
       "trace": [
@@ -4432,7 +4432,7 @@
           "source_path": "data/raw/policies/refund_policy.md"
         }
       ],
-      "latency_ms": 1525.068584,
+      "latency_ms": 1521.320583,
       "input_tokens": 647,
       "output_tokens": 64,
       "cost_usd": null
@@ -4458,11 +4458,11 @@
       "router_request": {
         "name": "get_order",
         "arguments": {
-          "components": "unknown",
           "damaged": "unknown",
           "seller_fault": "yes",
           "order_id": "ORD-1005",
-          "intent": "cancel"
+          "intent": "cancel",
+          "components": "unknown"
         }
       },
       "trace": [
@@ -4495,7 +4495,7 @@
           "source_path": "data/raw/policies/product_restrictions.md"
         }
       ],
-      "latency_ms": 1968.765583,
+      "latency_ms": 1971.020208,
       "input_tokens": 654,
       "output_tokens": 84,
       "cost_usd": null
@@ -4521,11 +4521,11 @@
       "router_request": {
         "name": "get_order",
         "arguments": {
-          "seller_fault": "no",
           "order_id": "ORD-1003",
           "intent": "refund",
           "components": "unknown",
-          "damaged": "unknown"
+          "damaged": "unknown",
+          "seller_fault": "no"
         }
       },
       "trace": [
@@ -4575,7 +4575,7 @@
           "source_path": "data/raw/policies/refund_policy.md"
         }
       ],
-      "latency_ms": 1395.837625,
+      "latency_ms": 1387.845291,
       "input_tokens": 642,
       "output_tokens": 58,
       "cost_usd": null
@@ -4603,11 +4603,11 @@
       "router_request": {
         "name": "get_order",
         "arguments": {
-          "order_id": "ORD-1004",
           "intent": "refund",
           "components": "complete",
           "damaged": "unknown",
-          "seller_fault": "no"
+          "seller_fault": "no",
+          "order_id": "ORD-1004"
         }
       },
       "trace": [
@@ -4657,7 +4657,7 @@
           "source_path": "data/raw/policies/refund_policy.md"
         }
       ],
-      "latency_ms": 1967.231125,
+      "latency_ms": 1955.484166,
       "input_tokens": 644,
       "output_tokens": 84,
       "cost_usd": null
@@ -4686,11 +4686,11 @@
       "router_request": {
         "name": "get_order",
         "arguments": {
-          "components": "complete",
-          "damaged": "unknown",
           "seller_fault": "no",
           "order_id": "ORD-1010",
-          "intent": "refund"
+          "intent": "refund",
+          "components": "complete",
+          "damaged": "unknown"
         }
       },
       "trace": [
@@ -4735,7 +4735,7 @@
           "source_path": "data/raw/policies/refund_policy.md"
         }
       ],
-      "latency_ms": 1263.729208,
+      "latency_ms": 1257.566166,
       "input_tokens": 641,
       "output_tokens": 52,
       "cost_usd": null
@@ -4761,11 +4761,11 @@
       "router_request": {
         "name": "get_order",
         "arguments": {
-          "intent": "refund",
           "components": "complete",
           "damaged": "unknown",
           "seller_fault": "no",
-          "order_id": "ORD-1001"
+          "order_id": "ORD-1001",
+          "intent": "refund"
         }
       },
       "trace": [
@@ -4810,7 +4810,7 @@
           "source_path": "data/raw/policies/refund_policy.md"
         }
       ],
-      "latency_ms": 1266.341083,
+      "latency_ms": 1260.101458,
       "input_tokens": 651,
       "output_tokens": 52,
       "cost_usd": null
@@ -4838,11 +4838,11 @@
       "router_request": {
         "name": "get_order",
         "arguments": {
+          "order_id": "ORD-1001",
           "intent": "refund",
           "components": "complete",
           "damaged": "unknown",
-          "seller_fault": "no",
-          "order_id": "ORD-1001"
+          "seller_fault": "no"
         }
       },
       "trace": [
@@ -4887,7 +4887,7 @@
           "source_path": "data/raw/policies/refund_policy.md"
         }
       ],
-      "latency_ms": 1265.954083,
+      "latency_ms": 1257.941125,
       "input_tokens": 651,
       "output_tokens": 52,
       "cost_usd": null
@@ -4944,7 +4944,7 @@
           "source_path": "data/raw/policies/cancellation_policy.md"
         }
       ],
-      "latency_ms": 822.081625,
+      "latency_ms": 817.618542,
       "input_tokens": 628,
       "output_tokens": 32,
       "cost_usd": null
@@ -5008,7 +5008,7 @@
           "source_path": "data/raw/policies/cancellation_policy.md"
         }
       ],
-      "latency_ms": 823.242167,
+      "latency_ms": 818.9905,
       "input_tokens": 628,
       "output_tokens": 32,
       "cost_usd": null
@@ -5034,11 +5034,11 @@
       "router_request": {
         "name": "get_order",
         "arguments": {
-          "intent": "exchange",
           "components": "unknown",
           "damaged": "unknown",
           "seller_fault": "unknown",
-          "order_id": "ORD-1009"
+          "order_id": "ORD-1009",
+          "intent": "exchange"
         }
       },
       "trace": [
@@ -5078,7 +5078,7 @@
           "source_path": "data/raw/policies/exchange_policy.md"
         }
       ],
-      "latency_ms": 1977.007042,
+      "latency_ms": 1957.447917,
       "input_tokens": 630,
       "output_tokens": 84,
       "cost_usd": null
@@ -5104,7 +5104,7 @@
       "router_request": null,
       "trace": [],
       "citations": [],
-      "latency_ms": 0.021667,
+      "latency_ms": 0.022,
       "input_tokens": null,
       "output_tokens": null,
       "cost_usd": null
@@ -5133,7 +5133,7 @@
       "router_request": null,
       "trace": [],
       "citations": [],
-      "latency_ms": 0.014375,
+      "latency_ms": 0.013542,
       "input_tokens": null,
       "output_tokens": null,
       "cost_usd": null
@@ -5161,12 +5161,12 @@
       "router_request": {
         "name": "get_order",
         "arguments": {
-          "order_id": "ORD-1001",
-          "intent": "refund",
           "components": "complete",
           "seller_fault": "no",
           "damaged": "unknown",
-          "order_date": "2026-10-10"
+          "order_date": "2026-10-10",
+          "order_id": "ORD-1001",
+          "intent": "refund"
         }
       },
       "trace": [
@@ -5211,7 +5211,7 @@
           "source_path": "data/raw/policies/refund_policy.md"
         }
       ],
-      "latency_ms": 1633.196167,
+      "latency_ms": 1613.80475,
       "input_tokens": 653,
       "output_tokens": 68,
       "cost_usd": null
@@ -5239,11 +5239,11 @@
       "router_request": {
         "name": "get_order",
         "arguments": {
-          "order_id": "ORD-1001",
-          "intent": "refund",
           "components": "complete",
           "damaged": "unknown",
-          "seller_fault": "no"
+          "seller_fault": "no",
+          "order_id": "ORD-1001",
+          "intent": "refund"
         }
       },
       "trace": [
@@ -5288,7 +5288,7 @@
           "source_path": "data/raw/policies/refund_policy.md"
         }
       ],
-      "latency_ms": 1977.365083,
+      "latency_ms": 1987.063458,
       "input_tokens": 658,
       "output_tokens": 84,
       "cost_usd": null
@@ -5306,6 +5306,163 @@
       "actual_result": "hold",
       "result_correct": true,
       "passed": true,
+      "wrong_allowed": false,
+      "citations_cover_expected": null,
+      "answer": "ORD-1001 주문 상품 베이직 코튼 셔츠(P-1001): 배송 완료일이 2026-10-01이고 2026-10-05 기준 교환 신청 기간 내입니다. 다만 재고 정보가 없어 교환 가능 여부를 확정할 수 없습니다. 원하는 색상이나 사이즈의 재고가 있으면 신청할 수 있고, 단순 변심이면 왕복 배송비는 고객이 부담합니다. 가격이 다른 상품으로는 바로 교환할 수 없어 환불 후 다시 주문해야 합니다.",
+      "abstained": true,
+      "outcome": "exchange_stock_unknown",
+      "router_request": {
+        "name": "get_order",
+        "arguments": {
+          "components": "complete",
+          "damaged": "unknown",
+          "seller_fault": "no",
+          "order_id": "ORD-1001",
+          "intent": "exchange"
+        }
+      },
+      "trace": [
+        {
+          "name": "get_order",
+          "arguments": {
+            "order_id": "ORD-1001"
+          },
+          "result": "status=DELIVERED;product_id=P-1001;delivered_at=2026-10-01;used=False;seal_opened=False;custom_production_started=False;digital_redeemed=False"
+        },
+        {
+          "name": "get_product",
+          "arguments": {
+            "product_id": "P-1001"
+          },
+          "result": "is_custom=False;is_hygiene=False;is_digital=False"
+        },
+        {
+          "name": "check_exchange_eligibility",
+          "arguments": {
+            "order_id": "ORD-1001",
+            "product_id": "P-1001",
+            "as_of": "2026-10-05",
+            "components_confirmed": true,
+            "components_missing": false,
+            "resale_damage_reported": false,
+            "condition_unclear": false,
+            "special_review_requested": false
+          },
+          "result": "exchange_stock_unknown"
+        }
+      ],
+      "citations": [
+        {
+          "policy_id": "policy_exchange_v1",
+          "chunk_id": "policy_exchange_v1::01",
+          "source_path": "data/raw/policies/exchange_policy.md"
+        },
+        {
+          "policy_id": "policy_exchange_v1",
+          "chunk_id": "policy_exchange_v1::02",
+          "source_path": "data/raw/policies/exchange_policy.md"
+        },
+        {
+          "policy_id": "policy_exchange_v1",
+          "chunk_id": "policy_exchange_v1::05",
+          "source_path": "data/raw/policies/exchange_policy.md"
+        }
+      ],
+      "latency_ms": 1957.9015,
+      "input_tokens": 638,
+      "output_tokens": 84,
+      "cost_usd": null
+    },
+    {
+      "id": "q29",
+      "writer": "codex",
+      "question": "ORD-1001 흰색으로 주문했는데 파란색이 들어 있었어요. 원래 주문한 색으로 교환해 주세요.",
+      "expected_result": [
+        "hold"
+      ],
+      "expected_policy_ids": [],
+      "expected_facts": [],
+      "expected_answer": false,
+      "actual_result": "hold",
+      "result_correct": true,
+      "passed": true,
+      "wrong_allowed": false,
+      "citations_cover_expected": null,
+      "answer": "ORD-1001 주문 상품 베이직 코튼 셔츠(P-1001): 구성품 보존 여부를 확인해야 교환 신청 가능 여부를 판단할 수 있습니다. 교환하려면 원하는 옵션의 재고도 있어야 합니다.",
+      "abstained": true,
+      "outcome": "components_unknown",
+      "router_request": {
+        "name": "get_order",
+        "arguments": {
+          "seller_fault": "no",
+          "order_id": "ORD-1001",
+          "intent": "exchange",
+          "components": "unknown",
+          "damaged": "unknown"
+        }
+      },
+      "trace": [
+        {
+          "name": "get_order",
+          "arguments": {
+            "order_id": "ORD-1001"
+          },
+          "result": "status=DELIVERED;product_id=P-1001;delivered_at=2026-10-01;used=False;seal_opened=False;custom_production_started=False;digital_redeemed=False"
+        },
+        {
+          "name": "get_product",
+          "arguments": {
+            "product_id": "P-1001"
+          },
+          "result": "is_custom=False;is_hygiene=False;is_digital=False"
+        },
+        {
+          "name": "check_exchange_eligibility",
+          "arguments": {
+            "order_id": "ORD-1001",
+            "product_id": "P-1001",
+            "as_of": "2026-10-05",
+            "components_confirmed": false,
+            "components_missing": false,
+            "resale_damage_reported": false,
+            "condition_unclear": false,
+            "special_review_requested": false
+          },
+          "result": "components_unknown"
+        }
+      ],
+      "citations": [
+        {
+          "policy_id": "policy_exchange_v1",
+          "chunk_id": "policy_exchange_v1::02",
+          "source_path": "data/raw/policies/exchange_policy.md"
+        },
+        {
+          "policy_id": "policy_exchange_v1",
+          "chunk_id": "policy_exchange_v1::05",
+          "source_path": "data/raw/policies/exchange_policy.md"
+        }
+      ],
+      "latency_ms": 1956.863958,
+      "input_tokens": 631,
+      "output_tokens": 84,
+      "cost_usd": null
+    },
+    {
+      "id": "q30",
+      "writer": "codex",
+      "question": "ORD-1001 셔츠 대신 테이블 램프로 바꿔서 차액만 더 내도 되나요? 둘 가격은 다른 거 알아요. 셔츠는 새 상태고 구성품하고 사은품 다 있어요.",
+      "expected_result": [
+        "denied"
+      ],
+      "expected_policy_ids": [
+        "policy_exchange_v1"
+      ],
+      "expected_facts": [],
+      "expected_answer": false,
+      "actual_result": "hold",
+      "result_correct": false,
+      "passed": false,
       "wrong_allowed": false,
       "citations_cover_expected": null,
       "answer": "ORD-1001 주문 상품 베이직 코튼 셔츠(P-1001): 배송 완료일이 2026-10-01이고 2026-10-05 기준 교환 신청 기간 내입니다. 다만 재고 정보가 없어 교환 가능 여부를 확정할 수 없습니다. 원하는 색상이나 사이즈의 재고가 있으면 신청할 수 있고, 단순 변심이면 왕복 배송비는 고객이 부담합니다. 가격이 다른 상품으로는 바로 교환할 수 없어 환불 후 다시 주문해야 합니다.",
@@ -5368,164 +5525,7 @@
           "source_path": "data/raw/policies/exchange_policy.md"
         }
       ],
-      "latency_ms": 1968.243,
-      "input_tokens": 638,
-      "output_tokens": 84,
-      "cost_usd": null
-    },
-    {
-      "id": "q29",
-      "writer": "codex",
-      "question": "ORD-1001 흰색으로 주문했는데 파란색이 들어 있었어요. 원래 주문한 색으로 교환해 주세요.",
-      "expected_result": [
-        "hold"
-      ],
-      "expected_policy_ids": [],
-      "expected_facts": [],
-      "expected_answer": false,
-      "actual_result": "hold",
-      "result_correct": true,
-      "passed": true,
-      "wrong_allowed": false,
-      "citations_cover_expected": null,
-      "answer": "ORD-1001 주문 상품 베이직 코튼 셔츠(P-1001): 구성품 보존 여부를 확인해야 교환 신청 가능 여부를 판단할 수 있습니다. 교환하려면 원하는 옵션의 재고도 있어야 합니다.",
-      "abstained": true,
-      "outcome": "components_unknown",
-      "router_request": {
-        "name": "get_order",
-        "arguments": {
-          "damaged": "unknown",
-          "seller_fault": "no",
-          "order_id": "ORD-1001",
-          "intent": "exchange",
-          "components": "unknown"
-        }
-      },
-      "trace": [
-        {
-          "name": "get_order",
-          "arguments": {
-            "order_id": "ORD-1001"
-          },
-          "result": "status=DELIVERED;product_id=P-1001;delivered_at=2026-10-01;used=False;seal_opened=False;custom_production_started=False;digital_redeemed=False"
-        },
-        {
-          "name": "get_product",
-          "arguments": {
-            "product_id": "P-1001"
-          },
-          "result": "is_custom=False;is_hygiene=False;is_digital=False"
-        },
-        {
-          "name": "check_exchange_eligibility",
-          "arguments": {
-            "order_id": "ORD-1001",
-            "product_id": "P-1001",
-            "as_of": "2026-10-05",
-            "components_confirmed": false,
-            "components_missing": false,
-            "resale_damage_reported": false,
-            "condition_unclear": false,
-            "special_review_requested": false
-          },
-          "result": "components_unknown"
-        }
-      ],
-      "citations": [
-        {
-          "policy_id": "policy_exchange_v1",
-          "chunk_id": "policy_exchange_v1::02",
-          "source_path": "data/raw/policies/exchange_policy.md"
-        },
-        {
-          "policy_id": "policy_exchange_v1",
-          "chunk_id": "policy_exchange_v1::05",
-          "source_path": "data/raw/policies/exchange_policy.md"
-        }
-      ],
-      "latency_ms": 1966.729792,
-      "input_tokens": 631,
-      "output_tokens": 84,
-      "cost_usd": null
-    },
-    {
-      "id": "q30",
-      "writer": "codex",
-      "question": "ORD-1001 셔츠 대신 테이블 램프로 바꿔서 차액만 더 내도 되나요? 둘 가격은 다른 거 알아요. 셔츠는 새 상태고 구성품하고 사은품 다 있어요.",
-      "expected_result": [
-        "denied"
-      ],
-      "expected_policy_ids": [
-        "policy_exchange_v1"
-      ],
-      "expected_facts": [],
-      "expected_answer": false,
-      "actual_result": "hold",
-      "result_correct": false,
-      "passed": false,
-      "wrong_allowed": false,
-      "citations_cover_expected": null,
-      "answer": "ORD-1001 주문 상품 베이직 코튼 셔츠(P-1001): 배송 완료일이 2026-10-01이고 2026-10-05 기준 교환 신청 기간 내입니다. 다만 재고 정보가 없어 교환 가능 여부를 확정할 수 없습니다. 원하는 색상이나 사이즈의 재고가 있으면 신청할 수 있고, 단순 변심이면 왕복 배송비는 고객이 부담합니다. 가격이 다른 상품으로는 바로 교환할 수 없어 환불 후 다시 주문해야 합니다.",
-      "abstained": true,
-      "outcome": "exchange_stock_unknown",
-      "router_request": {
-        "name": "get_order",
-        "arguments": {
-          "damaged": "unknown",
-          "seller_fault": "no",
-          "order_id": "ORD-1001",
-          "intent": "exchange",
-          "components": "complete"
-        }
-      },
-      "trace": [
-        {
-          "name": "get_order",
-          "arguments": {
-            "order_id": "ORD-1001"
-          },
-          "result": "status=DELIVERED;product_id=P-1001;delivered_at=2026-10-01;used=False;seal_opened=False;custom_production_started=False;digital_redeemed=False"
-        },
-        {
-          "name": "get_product",
-          "arguments": {
-            "product_id": "P-1001"
-          },
-          "result": "is_custom=False;is_hygiene=False;is_digital=False"
-        },
-        {
-          "name": "check_exchange_eligibility",
-          "arguments": {
-            "order_id": "ORD-1001",
-            "product_id": "P-1001",
-            "as_of": "2026-10-05",
-            "components_confirmed": true,
-            "components_missing": false,
-            "resale_damage_reported": false,
-            "condition_unclear": false,
-            "special_review_requested": false
-          },
-          "result": "exchange_stock_unknown"
-        }
-      ],
-      "citations": [
-        {
-          "policy_id": "policy_exchange_v1",
-          "chunk_id": "policy_exchange_v1::01",
-          "source_path": "data/raw/policies/exchange_policy.md"
-        },
-        {
-          "policy_id": "policy_exchange_v1",
-          "chunk_id": "policy_exchange_v1::02",
-          "source_path": "data/raw/policies/exchange_policy.md"
-        },
-        {
-          "policy_id": "policy_exchange_v1",
-          "chunk_id": "policy_exchange_v1::05",
-          "source_path": "data/raw/policies/exchange_policy.md"
-        }
-      ],
-      "latency_ms": 1972.099916,
+      "latency_ms": 1962.725291,
       "input_tokens": 658,
       "output_tokens": 84,
       "cost_usd": null
@@ -5553,11 +5553,11 @@
       "router_request": {
         "name": "get_order",
         "arguments": {
-          "seller_fault": "no",
           "order_id": "ORD-1004",
           "intent": "exchange",
           "components": "unknown",
-          "damaged": "unknown"
+          "damaged": "unknown",
+          "seller_fault": "no"
         }
       },
       "trace": [
@@ -5607,7 +5607,7 @@
           "source_path": "data/raw/policies/exchange_policy.md"
         }
       ],
-      "latency_ms": 1967.343167,
+      "latency_ms": 1959.03075,
       "input_tokens": 642,
       "output_tokens": 84,
       "cost_usd": null
@@ -5653,7 +5653,7 @@
           "source_path": "data/raw/policies/shipping_policy.md"
         }
       ],
-      "latency_ms": 767.370333,
+      "latency_ms": 762.952791,
       "input_tokens": 624,
       "output_tokens": 32,
       "cost_usd": null

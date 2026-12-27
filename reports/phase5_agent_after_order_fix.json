@@ -21,8 +21,8 @@
   "input_tokens": 6823,
   "output_tokens": 516,
   "cost_usd": null,
-  "latency_ms_median": 1201.741458,
-  "latency_ms_p95": 1907.770375,
+  "latency_ms_median": 1198.5395,
+  "latency_ms_p95": 1889.737875,
   "cases": [
     {
       "id": "eval_0011",
@@ -42,11 +42,11 @@
       "router_request": {
         "name": "get_order",
         "arguments": {
+          "damaged": "unknown",
+          "seller_fault": "no",
           "order_id": "ORD-1001",
           "intent": "refund",
-          "components": "complete",
-          "damaged": "unknown",
-          "seller_fault": "no"
+          "components": "complete"
         }
       },
       "trace": [
@@ -100,7 +100,7 @@
       "outcome_correct": true,
       "abstention_correct": true,
       "citations_correct": true,
-      "latency_ms": 1273.730583,
+      "latency_ms": 1269.117709,
       "input_tokens": 641,
       "output_tokens": 52,
       "cost_usd": null,
@@ -124,11 +124,11 @@
       "router_request": {
         "name": "get_order",
         "arguments": {
-          "seller_fault": "no",
           "order_id": "ORD-1007",
           "intent": "refund",
           "components": "complete",
-          "damaged": "yes"
+          "damaged": "yes",
+          "seller_fault": "no"
         }
       },
       "trace": [
@@ -182,7 +182,7 @@
       "outcome_correct": true,
       "abstention_correct": true,
       "citations_correct": true,
-      "latency_ms": 1263.07675,
+      "latency_ms": 1246.011375,
       "input_tokens": 633,
       "output_tokens": 52,
       "cost_usd": null,
@@ -259,7 +259,7 @@
       "outcome_correct": true,
       "abstention_correct": true,
       "citations_correct": true,
-      "latency_ms": 1907.770375,
+      "latency_ms": 1889.737875,
       "input_tokens": 619,
       "output_tokens": 84,
       "cost_usd": null,
@@ -282,8 +282,8 @@
       "router_request": {
         "name": "get_order",
         "arguments": {
-          "intent": "cancel",
-          "order_id": "ORD-1008"
+          "order_id": "ORD-1008",
+          "intent": "cancel"
         }
       },
       "trace": [
@@ -320,7 +320,7 @@
       "outcome_correct": true,
       "abstention_correct": true,
       "citations_correct": true,
-      "latency_ms": 732.181375,
+      "latency_ms": 726.549167,
       "input_tokens": 607,
       "output_tokens": 32,
       "cost_usd": null,
@@ -342,8 +342,8 @@
       "router_request": {
         "name": "get_order",
         "arguments": {
-          "order_id": "ORD-1002",
-          "intent": "delivery"
+          "intent": "delivery",
+          "order_id": "ORD-1002"
         }
       },
       "trace": [
@@ -371,7 +371,7 @@
       "outcome_correct": true,
       "abstention_correct": true,
       "citations_correct": true,
-      "latency_ms": 738.139125,
+      "latency_ms": 728.487334,
       "input_tokens": 609,
       "output_tokens": 32,
       "cost_usd": null,
@@ -458,7 +458,7 @@
       "outcome_correct": true,
       "abstention_correct": true,
       "citations_correct": true,
-      "latency_ms": 1463.763041,
+      "latency_ms": 1454.073667,
       "input_tokens": 619,
       "output_tokens": 64,
       "cost_usd": null,
@@ -545,7 +545,7 @@
       "outcome_correct": true,
       "abstention_correct": true,
       "citations_correct": true,
-      "latency_ms": 1201.741458,
+      "latency_ms": 1198.5395,
       "input_tokens": 620,
       "output_tokens": 52,
       "cost_usd": null,
@@ -589,7 +589,7 @@
       "outcome_correct": true,
       "abstention_correct": true,
       "citations_correct": true,
-      "latency_ms": 733.204125,
+      "latency_ms": 727.006083,
       "input_tokens": 606,
       "output_tokens": 32,
       "cost_usd": null,
@@ -658,7 +658,7 @@
       "outcome_correct": true,
       "abstention_correct": true,
       "citations_correct": true,
-      "latency_ms": 762.845458,
+      "latency_ms": 754.593042,
       "input_tokens": 612,
       "output_tokens": 32,
       "cost_usd": null,
@@ -719,7 +719,7 @@
       "outcome_correct": true,
       "abstention_correct": true,
       "citations_correct": true,
-      "latency_ms": 763.126708,
+      "latency_ms": 754.57025,
       "input_tokens": 615,
       "output_tokens": 32,
       "cost_usd": null,
@@ -743,11 +743,11 @@
       "router_request": {
         "name": "get_order",
         "arguments": {
+          "order_id": "ORD-1010",
+          "intent": "refund",
           "components": "complete",
           "damaged": "unknown",
-          "seller_fault": "no",
-          "order_id": "ORD-1010",
-          "intent": "refund"
+          "seller_fault": "no"
         }
       },
       "trace": [
@@ -806,7 +806,7 @@
       "outcome_correct": true,
       "abstention_correct": true,
       "citations_correct": true,
-      "latency_ms": 1263.551709,
+      "latency_ms": 1253.951917,
       "input_tokens": 642,
       "output_tokens": 52,
       "cost_usd": null,
