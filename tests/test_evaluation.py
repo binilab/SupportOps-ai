@@ -96,17 +96,18 @@ def test_holdout_rejects_shifted_columns(line: str) -> None:
     assert "비밀" not in str(error.value)
 
 
-def test_analysis_questions_follow_the_format() -> None:
-    """저장소에 있는 분석용 질문이 형식에 맞고 기존 평가셋과 겹치지 않는지 확인한다."""
+@pytest.mark.parametrize("name", ["holdout/analysis.csv", "order_phrases.csv"])
+def test_analysis_questions_follow_the_format(name: str) -> None:
+    """저장소에 있는 질문 파일이 형식에 맞고 기존 평가셋과 겹치지 않는지 확인한다."""
     policy_ids = {chunk.policy_id for chunk in load_policy_chunks(ROOT / "data/raw/policies", ROOT)}
     gold = [json.loads(line)["question"] for line in holdout.GOLD_PATH.read_text(encoding="utf-8").splitlines()]
-    rows = holdout.read_questions((ROOT / "data/eval/holdout/analysis.csv").read_bytes())
+    rows = holdout.read_questions((ROOT / "data/eval" / name).read_bytes())
     assert holdout.find_errors(rows, policy_ids, gold) == []
 
 
 class RefundRouter:
     def choose(self, question: str) -> ToolRequest:
-        return ToolRequest("get_order", {"order_id": question.split()[0], "intent": "refund"})
+        return ToolRequest("get_order", {"order_id": question.split()[0], "intent": "refund", "components": "complete"})
 
 
 class ShippingRAG:
