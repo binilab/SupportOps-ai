@@ -7,7 +7,7 @@ Langfuse 키가 있어도 트레이스를 보내지 않는다. 상용 API를 고
 실행 (질문 파일의 형식은 data/eval/holdout/README.md):
   python3 scripts/evaluate_holdout.py data/eval/holdout/analysis.csv --check   # 형식만 확인, 모델 호출 없음
   python3 scripts/evaluate_holdout.py data/eval/holdout/analysis.csv --out report.json
-봉인한 파일은 --sealed를 붙여, 커밋해 둔 해시와 같은 파일인지 확인하고 실행한다.
+봉인한 파일은 --sealed에 해시를 등록한 커밋을 주어, 그때와 같은 파일인지 확인하고 실행한다.
 """
 
 from __future__ import annotations
@@ -35,7 +35,7 @@ from supportops.structured import StructuredStore  # noqa: E402
 from supportops.usage import get_cost, get_usage, reset_usage  # noqa: E402
 
 GOLD_PATH = ROOT / "data" / "eval" / "gold_dataset.jsonl"
-SEALED_SHA256_PATH = ROOT / "data" / "eval" / "holdout" / "sealed.sha256"
+SEALED_SHA256_PATH = "data/eval/holdout/sealed.sha256"
 POLICY_DIR = ROOT / "data" / "raw" / "policies"
 EVAL_DATE = date(2026, 10, 5)
 COLUMNS = ["id", "writer", "question", "expected_result", "expected_policy_ids", "expected_facts"]
@@ -56,10 +56,10 @@ def read_questions(data: bytes) -> list[dict]:
     if reader.fieldnames != COLUMNS:
         raise ValueError(f"Columns must be {COLUMNS}")
     rows = []
-    for row in reader:
+    for number, row in enumerate(reader, start=2):
         # 질문 안의 쉼표를 따옴표로 감싸지 않으면 열이 밀려 정답이 잘린다.
         if None in row or None in row.values():
-            raise ValueError(f"line {reader.line_num}: expected {len(COLUMNS)} columns")
+            raise ValueError(f"row {number}: expected {len(COLUMNS)} columns")
         rows.append({
             "id": row["id"].strip(),
             "writer": row["writer"].strip(),
@@ -72,12 +72,12 @@ def read_questions(data: bytes) -> list[dict]:
 
 
 def find_errors(rows: list[dict], policy_ids: set[str], known_questions: list[str]) -> list[str]:
-    """형식 오류를 줄 번호와 ID로만 알린다. 봉인한 질문이 드러나지 않게 질문 내용은 적지 않는다."""
+    """형식 오류를 표의 행 번호로만 알린다. 질문을 다른 칸에 잘못 붙여 넣었을 수 있어 칸의 내용은 적지 않는다."""
     errors = [] if rows else ["no questions"]
     known = {" ".join(tokenize(question)) for question in known_questions}
     seen: set[str] = set()
     for number, row in enumerate(rows, start=2):
-        where = f"line {number} ({row['id'] or 'no id'})"
+        where = f"row {number}"
         if not row["id"] or not row["writer"] or not row["question"]:
             errors.append(f"{where}: id, writer and question are required")
         if row["id"] in seen:
@@ -85,8 +85,8 @@ def find_errors(rows: list[dict], policy_ids: set[str], known_questions: list[st
         seen.add(row["id"])
         if not row["expected_result"] or set(row["expected_result"]) - set(RESULTS):
             errors.append(f"{where}: expected_result must be one of {RESULTS}")
-        if unknown := set(row["expected_policy_ids"]) - policy_ids:
-            errors.append(f"{where}: unknown policy ids {sorted(unknown)}")
+        if set(row["expected_policy_ids"]) - policy_ids:
+            errors.append(f"{where}: unknown policy id")
         if "answer" in row["expected_result"] and not (row["expected_policy_ids"] and row["expected_facts"]):
             errors.append(f"{where}: answer needs expected_policy_ids and expected_facts")
         text = " ".join(tokenize(row["question"]))
@@ -110,14 +110,14 @@ def result_of(result: AgentResult) -> str:
 def run_cases(rows: list[dict], agent: SupportAgent, max_cost_usd: float) -> list[dict]:
     """질문을 하나씩 실행한다. 필드 이름은 judge_rag.py가 그대로 읽을 수 있게 맞춘다."""
     cases = []
-    for row in rows:
+    for number, row in enumerate(rows, start=2):
         reset_usage()
         started = perf_counter_ns()
         try:
             result = agent.run(row["question"], EVAL_DATE)
         except Exception as error:
             # 원래 오류에는 질문이 들어 있을 수 있어 종류만 알린다.
-            raise RuntimeError(f"{row['id']}: {type(error).__name__}") from None
+            raise RuntimeError(f"row {number}: {type(error).__name__}") from None
         latency_ms = (perf_counter_ns() - started) / 1_000_000
         actual = result_of(result)
         cited = {item.policy_id for item in result.citations}
@@ -175,19 +175,27 @@ def summarize(cases: list[dict]) -> dict:
     }
 
 
-def code_version() -> dict[str, object]:
-    """고치기 전과 후의 결과를 구분할 수 있게 실행한 코드의 커밋을 남긴다."""
-    def git(*args: str) -> str:
-        return subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True, check=True).stdout.strip()
+def git(*args: str) -> str:
+    return subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True, check=True).stdout.strip()
 
-    return {"commit": git("rev-parse", "HEAD"), "uncommitted_changes": bool(git("status", "--porcelain", "--", "src", "scripts", "data/raw"))}
+
+def code_version() -> dict[str, object]:
+    """고치기 전과 후의 결과를 구분할 수 있게 서비스 코드의 커밋을 남긴다.
+
+    예전 커밋에는 이 스크립트를 복사해 넣고 실행하므로, 채점 방법이 같은지는 스크립트의 해시로 따로 확인한다.
+    """
+    return {
+        "commit": git("rev-parse", "HEAD"),
+        "uncommitted_changes": bool(git("status", "--porcelain", "--", "src", "data/raw")),
+        "evaluator_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+    }
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="개발에 쓰지 않은 질문으로 서비스 전체 경로를 평가합니다.")
     parser.add_argument("dataset", type=Path, help="질문과 정답이 담긴 CSV")
     parser.add_argument("--check", action="store_true", help="형식만 확인하고 끝낸다")
-    parser.add_argument("--sealed", action="store_true", help="커밋해 둔 sealed.sha256과 같은 파일일 때만 실행")
+    parser.add_argument("--sealed", metavar="COMMIT", help="이 커밋에 등록한 sealed.sha256과 같은 파일일 때만 실행")
     parser.add_argument("--out", type=Path, help="문항별 결과를 저장할 JSON 파일")
     parser.add_argument("--provider", help="생략하면 SUPPORTOPS_LLM_PROVIDER")
     parser.add_argument("--model", help="정책 답변 모델. 생략하면 provider 기본 모델")
@@ -195,14 +203,18 @@ def main() -> int:
     args = parser.parse_args()
     if not args.check and args.out is None:
         parser.error("평가할 때는 --out이 필요합니다.")
+    # 앞서 잰 결과를 덮어쓰지 않고, 평가가 끝난 뒤에야 저장에 실패하는 일도 막는다.
+    if args.out is not None and (args.out.exists() or not args.out.parent.is_dir()):
+        parser.error("--out은 이미 있는 폴더 안의 새 파일이어야 합니다.")
     for name in ("LANGFUSE_PUBLIC_KEY", "LANGFUSE_SECRET_KEY"):
         os.environ.pop(name, None)
 
     # 해시를 확인한 내용과 채점하는 내용이 같도록 파일은 한 번만 읽는다.
     data = args.dataset.read_bytes()
     dataset_sha256 = hashlib.sha256(data).hexdigest()
-    if args.sealed and dataset_sha256 != SEALED_SHA256_PATH.read_text(encoding="utf-8").strip():
-        parser.error("sealed.sha256에 적힌 파일과 다릅니다.")
+    # 작업 폴더의 해시 파일은 질문과 함께 바뀔 수 있어 커밋에 있는 값과 비교한다.
+    if args.sealed and dataset_sha256 != git("show", f"{args.sealed}:{SEALED_SHA256_PATH}"):
+        parser.error("등록한 해시와 다른 파일입니다.")
     chunks = load_policy_chunks(POLICY_DIR, ROOT)
     rows = read_questions(data)
     gold = [json.loads(line)["question"] for line in GOLD_PATH.read_text(encoding="utf-8").splitlines() if line.strip()]
@@ -212,7 +224,7 @@ def main() -> int:
     if args.check:
         print(json.dumps({
             "case_count": len(rows),
-            "writers": Counter(row["writer"] for row in rows),
+            "writer_count": len({row["writer"] for row in rows}),
             "expected_results": Counter("/".join(row["expected_result"]) for row in rows),
             "dataset_sha256": dataset_sha256,
         }, ensure_ascii=False, indent=2))
@@ -237,10 +249,11 @@ def main() -> int:
         "code": version,
         "evaluation_date": EVAL_DATE.isoformat(),
         "dataset_sha256": dataset_sha256,
+        "sealed_commit": git("rev-parse", args.sealed) if args.sealed else None,
         "summary": summary,
         "cases": cases,
     }
-    args.out.touch(mode=0o600)
+    args.out.touch(mode=0o600, exist_ok=False)
     args.out.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(summary, ensure_ascii=False, indent=2))
     return 0

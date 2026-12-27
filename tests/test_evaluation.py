@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import subprocess
 import sys
 from pathlib import Path
 
@@ -77,7 +78,7 @@ def test_holdout_errors_do_not_reveal_questions() -> None:
     """형식 오류를 모두 찾되, 봉인한 질문 내용은 메시지에 넣지 않는다."""
     rows = holdout.read_questions(csv_bytes(
         "s01,A,비밀 질문 하나,allowed,policy_refund_v1,",
-        "s01,A,비밀 질문 둘,maybe,policy_none,",
+        "s01,A,비밀 질문 둘,maybe,비밀 정책,",
         "s03,,비밀 질문 셋,answer,,",
         "s04,B,이미  있는 질문!,hold,,",
     ))
@@ -90,7 +91,7 @@ def test_holdout_errors_do_not_reveal_questions() -> None:
 @pytest.mark.parametrize("line", ["s01,A,비밀 질문, 쉼표,hold,,", "s01,A,비밀 질문,hold"])
 def test_holdout_rejects_shifted_columns(line: str) -> None:
     """질문의 쉼표 때문에 열이 밀리면 정답이 잘린 채 채점하지 않고 멈춘다."""
-    with pytest.raises(ValueError, match="line 2: expected 6 columns") as error:
+    with pytest.raises(ValueError, match="row 2: expected 6 columns") as error:
         holdout.read_questions(csv_bytes(line))
     assert "비밀" not in str(error.value)
 
@@ -169,18 +170,43 @@ def test_holdout_error_hides_question() -> None:
     rows = holdout.read_questions(csv_bytes("s01,A,비밀 질문,hold,,"))
     with pytest.raises(RuntimeError) as error:
         holdout.run_cases(rows, make_agent(RefundRouter(), RaisingRAG()), max_cost_usd=0)
-    assert str(error.value) == "s01: ValueError"
+    assert str(error.value) == "row 2: ValueError"
     assert error.value.__suppress_context__
 
 
-def test_sealed_file_must_match_registered_hash(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """해시를 등록한 뒤 질문이나 정답을 바꾸면 실행하지 않는다."""
-    dataset, registered = tmp_path / "sealed.csv", tmp_path / "sealed.sha256"
-    dataset.write_bytes(csv_bytes("s01,A,비밀 질문,hold,,"))
-    registered.write_text(hashlib.sha256(dataset.read_bytes()).hexdigest() + "\n", encoding="utf-8")
-    monkeypatch.setattr(holdout, "SEALED_SHA256_PATH", registered)
-    monkeypatch.setattr(sys, "argv", ["evaluate_holdout.py", str(dataset), "--sealed", "--check"])
+def test_sealed_file_must_match_committed_hash(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str],
+) -> None:
+    """질문과 작업 폴더의 해시 파일을 함께 바꿔도 등록한 커밋의 값과 다르면 실행하지 않는다."""
+    def git(*args: str) -> str:
+        command = ["git", "-c", "user.name=test", "-c", "user.email=test@example.com", *args]
+        return subprocess.run(command, cwd=tmp_path, capture_output=True, text=True, check=True).stdout.strip()
+
+    def register(content: bytes) -> None:
+        dataset.write_bytes(content)
+        registered.write_text(hashlib.sha256(content).hexdigest() + "\n", encoding="utf-8")
+
+    dataset, registered = tmp_path / "sealed.csv", tmp_path / holdout.SEALED_SHA256_PATH
+    registered.parent.mkdir(parents=True)
+    register(csv_bytes("s01,비밀 작성자,비밀 질문,hold,,"))
+    git("init", "-q")
+    git("add", holdout.SEALED_SHA256_PATH)
+    git("commit", "-q", "--no-gpg-sign", "-m", "등록")
+    monkeypatch.setattr(holdout, "git", git)
+    monkeypatch.setattr(sys, "argv", ["evaluate_holdout.py", str(dataset), "--sealed", git("rev-parse", "HEAD"), "--check"])
     assert holdout.main() == 0
-    dataset.write_bytes(csv_bytes("s01,A,비밀 질문,denied,,"))
+    register(csv_bytes("s01,비밀 작성자,비밀 질문,denied,,"))
     with pytest.raises(SystemExit):
         holdout.main()
+    assert "비밀" not in "".join(capsys.readouterr())
+
+
+def test_holdout_does_not_overwrite_report(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """고치기 전에 잰 결과를 나중 결과로 덮어쓰지 않는다."""
+    report = tmp_path / "before.json"
+    report.write_text("{}", encoding="utf-8")
+    dataset = ROOT / "data/eval/holdout/analysis.csv"
+    monkeypatch.setattr(sys, "argv", ["evaluate_holdout.py", str(dataset), "--out", str(report)])
+    with pytest.raises(SystemExit):
+        holdout.main()
+    assert report.read_text(encoding="utf-8") == "{}"
