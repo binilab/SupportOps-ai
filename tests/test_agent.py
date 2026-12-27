@@ -256,6 +256,10 @@ def test_exchange_never_confirms_without_stock(order_id: str, state: dict[str, s
     assert "환불 신청" not in result.answer
     if reason in ("exchange_stock_unknown", "components_unknown"):
         assert "재고" in result.answer
+        # 재고 조건은 교환 정책 5항(옵션 변경)에 있다.
+        assert "policy_exchange_v1::05" in {item.chunk_id for item in result.citations}
+    if reason == "exchange_stock_unknown":
+        assert "교환 가능 여부를 확정할 수 없습니다" in result.answer
 
 
 @pytest.mark.parametrize("intent", ["refund", "exchange"])
