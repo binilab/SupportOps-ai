@@ -39,7 +39,6 @@ MODEL_ID = "qwen2.5:3b"
 # "2026-10-01에 받은"처럼 수령일을 말한 날짜와 섞이지 않게 "기준"이 붙은 날짜만 기준일로 쓴다.
 AS_OF_RE = re.compile(r"(?<!\d)(?:(\d{4}-\d{2}-\d{2})\s*(?:일\s*)?기준|기준일?[은이을:]?\s*(\d{4}-\d{2}-\d{2}))")
 INTENTS = ("refund", "cancel", "exchange", "delivery", "other")
-REQUEST_WORDS = {"refund": "환불|반품", "cancel": "취소", "exchange": "교환"}
 # 라우터 LLM에 제공하는 유일한 도구. 모델은 이 도구를 호출할지와 인자만 정하고, 실제 조회는 코드가 한다.
 GET_ORDER_TOOL = {
     "type": "function",
@@ -230,10 +229,6 @@ class SupportAgent:
             return AgentResult("주문 조회 요청을 검증할 수 없습니다.", True, "invalid_tool_request", request, (), ())
 
         intent = request.arguments["intent"]
-        if intent == "other":
-            # 작은 모델은 분명한 환불 질문도 other로 분류할 때가 있다. 요청이 하나만 적혀 있으면 그 말을 따른다.
-            named = [name for name, words in REQUEST_WORDS.items() if re.search(words, question)]
-            intent = named[0] if len(named) == 1 else "other"
         if intent == "other":
             return AgentResult("주문 질문은 환불, 취소, 교환 가능 여부와 주문 상태만 확인할 수 있습니다.", True, "unsupported_request", request, (), ())
 

@@ -218,11 +218,10 @@ def test_exchange_does_not_require_gifts() -> None:
     assert result.outcome == "components_unknown"
 
 
-def test_clear_request_is_not_dropped_as_other() -> None:
-    """라우터가 other로 분류해도 질문에 요청이 하나만 적혀 있으면 처리하고, 여럿이면 추측하지 않는다."""
-    support = agent("ORD-1001", "other", components="complete")
-    assert support.run("ORD-1001 구성품은 모두 있어요. 환불 신청할 수 있어?", AS_OF).outcome == "refund_request_allowed"
-    assert support.run("ORD-1001 환불이나 교환 접수증을 받고 싶어요", AS_OF).outcome == "unsupported_request"
+def test_mentioned_word_does_not_override_other() -> None:
+    """취소라는 말이 나와도 취소 요청이 아니면 취소 가능으로 답하지 않는다."""
+    result = agent("ORD-1008", "other").run("ORD-1008 취소하려는 게 아니라 현금영수증만 받고 싶어요", AS_OF)
+    assert result.abstained and result.outcome == "unsupported_request"
 
 
 def test_negated_expressions_are_not_damage_or_defects() -> None:
