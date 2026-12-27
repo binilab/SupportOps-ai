@@ -16,13 +16,23 @@
 1. [작성 안내](question_guide.md)를 그대로 보내 질문을 받는다. 어떤 질문에서 틀리는지 미리 말하지 않는다.
 2. `template.csv`와 같은 열로 정리하고 정답을 적는다. **정답은 서비스에 물어보기 전에, 정책 문서와 주문 데이터만 보고 정한다.**
 3. 파일은 저장소 밖에 둔다. 코드를 고치는 사람이나 코딩 에이전트에게 내용을 보여 주지 않는다.
-4. 형식을 확인하고 파일의 SHA-256을 `sealed.sha256`에 적어 커밋한다. 이후에 질문이나 정답을 바꾸면 해시가 달라져 드러난다.
-5. 고치기 전 코드로 한 번, 다 고친 뒤 한 번 실행한다. 화면에는 집계만 나온다.
+4. `--check`로 형식을 확인하고, 함께 나오는 SHA-256을 `sealed.sha256`에 적어 커밋한다. 이후에 질문이나 정답을 바꾸면 실행되지 않는다.
+5. 고치기 전 코드로 한 번, 다 고친 뒤 한 번 실행한다. 두 번 모두 같은 모델과 같은 평가 스크립트를 쓴다. 화면에는 집계만 나온다.
 6. 마지막 측정이 끝나면 질문과 결과를 저장소에 공개한다.
+
+상용 API로 실행하거나 judge로 채점하면 질문이 그 회사로 전송된다. 문항별 결과 파일에도 질문이 들어 있으므로 저장소 밖에 둔다.
 
 ```bash
 python3 scripts/evaluate_holdout.py ~/supportops-sealed/sealed.csv --check
-python3 scripts/evaluate_holdout.py ~/supportops-sealed/sealed.csv --out ~/supportops-sealed/before.json
+python3 scripts/evaluate_holdout.py ~/supportops-sealed/sealed.csv --sealed --out ~/supportops-sealed/before.json
+```
+
+질문이 늦게 모이면 고치기 전 코드를 따로 꺼내서 잰다. 고치기 전 코드는 이 평가 스크립트가 처음 `main`에 들어간 커밋이다.
+
+```bash
+git worktree add ../supportops-before <커밋>
+cp data/eval/holdout/sealed.sha256 ../supportops-before/data/eval/holdout/
+cd ../supportops-before   # 여기서 위와 같은 명령을 실행한다
 ```
 
 ## 열
@@ -43,4 +53,10 @@ python3 scripts/evaluate_holdout.py ~/supportops-sealed/sealed.csv --out ~/suppo
 | `hold` | 지금 가진 정보로는 확정할 수 없거나, 지원하지 않는 요청이다 |
 | `answer` | 정책 내용을 알려 주면 되는 질문이다 |
 
-`hold`가 정답인 대표적인 경우는 필요한 조건을 고객이 말하지 않았을 때(구성품이 있는지 등), 하자·오배송처럼 확인이 필요할 때, 주문이나 정책에 없는 정보를 물을 때다.
+`hold`가 정답인 대표적인 경우는 필요한 조건을 고객이 말하지 않았을 때(구성품이 있는지 등), 하자·오배송처럼 확인이 필요할 때, 고객의 말이 주문 기록과 다를 때, 주문이나 정책에 없는 정보를 물을 때다.
+
+## 채점
+
+결과(`expected_result`)와 근거 정책이 모두 맞아야 통과(`passed`)다. 모델 출력이나 도구 호출이 잘못돼 답하지 못한 경우는 보류로 치지 않고 `failed`로 따로 세며 항상 오답이다. 정책 답변에 필수 사실이 들어 있는지는 이 스크립트가 확인하지 않는다. 사람이나 `scripts/judge_rag.py`로 따로 채점한다.
+
+질문을 쓴 사람은 달라도 주문 10건과 정책은 기존과 같다. 그래서 이 평가는 새로운 표현과 여러 요청이 섞인 문의를 얼마나 잘 처리하는지를 보는 것이고, 새로운 주문 상태나 정책까지 검증하지는 않는다.

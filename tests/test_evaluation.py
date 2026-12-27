@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import sys
 from pathlib import Path
@@ -68,15 +69,13 @@ def test_question_without_reference_is_not_counted_as_kept() -> None:
     assert (result["top1_evidence_kept"], result["top1_evidence_total"]) == (1, 1)
 
 
-def write_questions(path: Path, *lines: str) -> Path:
-    path.write_text("\n".join([",".join(holdout.COLUMNS), *lines]) + "\n", encoding="utf-8-sig")
-    return path
+def csv_bytes(*lines: str) -> bytes:
+    return ("\n".join([",".join(holdout.COLUMNS), *lines]) + "\n").encode("utf-8-sig")
 
 
-def test_holdout_errors_do_not_reveal_questions(tmp_path: Path) -> None:
+def test_holdout_errors_do_not_reveal_questions() -> None:
     """형식 오류를 모두 찾되, 봉인한 질문 내용은 메시지에 넣지 않는다."""
-    rows = holdout.read_questions(write_questions(
-        tmp_path / "q.csv",
+    rows = holdout.read_questions(csv_bytes(
         "s01,A,비밀 질문 하나,allowed,policy_refund_v1,",
         "s01,A,비밀 질문 둘,maybe,policy_none,",
         "s03,,비밀 질문 셋,answer,,",
@@ -88,11 +87,19 @@ def test_holdout_errors_do_not_reveal_questions(tmp_path: Path) -> None:
     assert holdout.find_errors(rows[:1], POLICY_IDS, []) == []
 
 
+@pytest.mark.parametrize("line", ["s01,A,비밀 질문, 쉼표,hold,,", "s01,A,비밀 질문,hold"])
+def test_holdout_rejects_shifted_columns(line: str) -> None:
+    """질문의 쉼표 때문에 열이 밀리면 정답이 잘린 채 채점하지 않고 멈춘다."""
+    with pytest.raises(ValueError, match="line 2: expected 6 columns") as error:
+        holdout.read_questions(csv_bytes(line))
+    assert "비밀" not in str(error.value)
+
+
 def test_analysis_questions_follow_the_format() -> None:
     """저장소에 있는 분석용 질문이 형식에 맞고 기존 평가셋과 겹치지 않는지 확인한다."""
     policy_ids = {chunk.policy_id for chunk in load_policy_chunks(ROOT / "data/raw/policies", ROOT)}
     gold = [json.loads(line)["question"] for line in holdout.GOLD_PATH.read_text(encoding="utf-8").splitlines()]
-    rows = holdout.read_questions(ROOT / "data/eval/holdout/analysis.csv")
+    rows = holdout.read_questions((ROOT / "data/eval/holdout/analysis.csv").read_bytes())
     assert holdout.find_errors(rows, policy_ids, gold) == []
 
 
@@ -106,22 +113,74 @@ class ShippingRAG:
         return RagAnswer("제주는 3,000원이 추가됩니다.", False, (Citation("policy_shipping_v1", "policy_shipping_v1::02", "x.md"),))
 
 
-def test_holdout_counts_wrongly_allowed_orders(tmp_path: Path) -> None:
+def make_agent(router: object, rag: object) -> SupportAgent:
+    store = StructuredStore(ROOT / "data/raw/structured/orders.csv", ROOT / "data/raw/structured/products.csv")
+    return SupportAgent(store, router, load_policy_chunks(ROOT / "data/raw/policies", ROOT), rag)
+
+
+def test_holdout_counts_wrongly_allowed_orders() -> None:
     """불가나 확인 필요가 정답인 주문을 가능하다고 답하면 따로 센다. 여러 정답을 허용한 문항도 처리한다."""
-    rows = holdout.read_questions(write_questions(
-        tmp_path / "q.csv",
+    rows = holdout.read_questions(csv_bytes(
         "s01,A,ORD-1001 구성품은 모두 있어요,allowed,policy_refund_v1,",
         "s02,A,ORD-1001 구성품은 모두 있다고 가정한 확인용 질문,denied/hold,policy_refund_v1,",
         "s03,B,ORD-1005 환불되나요,denied/hold,policy_refund_v1;policy_cancel_v1,",
         "s04,B,ORD-9999 환불되나요,hold,,",
         "s05,B,제주 배송비,answer,policy_shipping_v1,제주는 3000원 추가",
     ))
-    store = StructuredStore(ROOT / "data/raw/structured/orders.csv", ROOT / "data/raw/structured/products.csv")
-    agent = SupportAgent(store, RefundRouter(), load_policy_chunks(ROOT / "data/raw/policies", ROOT), ShippingRAG())
-    cases = holdout.run_cases(rows, agent, max_cost_usd=0)
+    cases = holdout.run_cases(rows, make_agent(RefundRouter(), ShippingRAG()), max_cost_usd=0)
     assert [case["actual_result"] for case in cases] == ["allowed", "allowed", "denied", "hold", "answer"]
     assert [case["wrong_allowed"] for case in cases] == [False, True, False, False, False]
     summary = holdout.summarize(cases)
     assert (summary["result_correct"], summary["wrong_allowed"]) == (4, 1)
     # s03은 취소 정책을 인용하지 않았고, 보류한 s04는 인용을 확인하지 않는다.
     assert (summary["citations_cover_expected"], summary["citations_checked"]) == (3, 4)
+    # s03은 결론이 맞아도 근거 정책이 빠져 통과가 아니다.
+    assert [case["passed"] for case in cases] == [True, False, False, True, True]
+
+
+class BrokenRouter:
+    def choose(self, question: str) -> None:
+        return None
+
+
+class BrokenRAG:
+    def answer(self, question: str) -> RagAnswer:
+        return RagAnswer("답변 형식을 확인할 수 없습니다.", True, (), "invalid_model_output")
+
+
+def test_holdout_does_not_count_model_failure_as_hold() -> None:
+    """모델이 전부 실패했을 때 보류가 정답인 문항을 맞힌 것으로 세지 않는다."""
+    rows = holdout.read_questions(csv_bytes(
+        "s01,A,ORD-1001 환불되나요,hold,policy_refund_v1,",
+        "s02,A,해외 배송 되나요,hold,,",
+        "s03,A,제주 배송비,hold/answer,policy_shipping_v1,제주는 3000원 추가",
+    ))
+    summary = holdout.summarize(holdout.run_cases(rows, make_agent(BrokenRouter(), BrokenRAG()), max_cost_usd=0))
+    assert (summary["failed"], summary["result_correct"], summary["passed"]) == (3, 0, 0)
+    assert (summary["policy_answer_accepted"], summary["policy_answer_to_review"]) == (1, 0)
+
+
+def test_holdout_error_hides_question() -> None:
+    """실행 중 오류가 나도 질문 내용은 메시지와 연결된 예외에 남기지 않는다."""
+    class RaisingRAG:
+        def answer(self, question: str) -> RagAnswer:
+            raise ValueError(question)
+
+    rows = holdout.read_questions(csv_bytes("s01,A,비밀 질문,hold,,"))
+    with pytest.raises(RuntimeError) as error:
+        holdout.run_cases(rows, make_agent(RefundRouter(), RaisingRAG()), max_cost_usd=0)
+    assert str(error.value) == "s01: ValueError"
+    assert error.value.__suppress_context__
+
+
+def test_sealed_file_must_match_registered_hash(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """해시를 등록한 뒤 질문이나 정답을 바꾸면 실행하지 않는다."""
+    dataset, registered = tmp_path / "sealed.csv", tmp_path / "sealed.sha256"
+    dataset.write_bytes(csv_bytes("s01,A,비밀 질문,hold,,"))
+    registered.write_text(hashlib.sha256(dataset.read_bytes()).hexdigest() + "\n", encoding="utf-8")
+    monkeypatch.setattr(holdout, "SEALED_SHA256_PATH", registered)
+    monkeypatch.setattr(sys, "argv", ["evaluate_holdout.py", str(dataset), "--sealed", "--check"])
+    assert holdout.main() == 0
+    dataset.write_bytes(csv_bytes("s01,A,비밀 질문,denied,,"))
+    with pytest.raises(SystemExit):
+        holdout.main()
