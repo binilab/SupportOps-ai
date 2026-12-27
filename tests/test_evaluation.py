@@ -124,7 +124,7 @@ def test_holdout_counts_wrongly_allowed_orders() -> None:
     """불가나 확인 필요가 정답인 주문을 가능하다고 답하면 따로 센다. 여러 정답을 허용한 문항도 처리한다."""
     rows = holdout.read_questions(csv_bytes(
         "s01,A,ORD-1001 구성품은 모두 있어요,allowed,policy_refund_v1,",
-        "s02,A,ORD-1001 구성품은 모두 있다고 가정한 확인용 질문,denied/hold,policy_refund_v1,",
+        "s02,A,ORD-1001 구성품은 모두 있어요. 확인용 질문,denied/hold,policy_refund_v1,",
         "s03,B,ORD-1005 환불되나요,denied/hold,policy_refund_v1;policy_cancel_v1,",
         "s04,B,ORD-9999 환불되나요,hold,,",
         "s05,B,제주 배송비,answer,policy_shipping_v1,제주는 3000원 추가",

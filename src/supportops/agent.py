@@ -26,6 +26,7 @@ from supportops.eligibility import (
     is_partial_cancel,
     mentions_arrival,
     mentions_damage,
+    mentions_opened_seal,
     requires_special_review,
 )
 from supportops.lexical import PolicyChunk
@@ -36,8 +37,9 @@ from supportops.usage import record_usage
 
 MODEL_ID = "qwen2.5:3b"
 # "2026-10-01에 받은"처럼 수령일을 말한 날짜와 섞이지 않게 "기준"이 붙은 날짜만 기준일로 쓴다.
-AS_OF_RE = re.compile(r"(?<!\d)(\d{4}-\d{2}-\d{2})\s*(?:일\s*)?기준")
+AS_OF_RE = re.compile(r"(?<!\d)(?:(\d{4}-\d{2}-\d{2})\s*(?:일\s*)?기준|기준일?[은이을:]?\s*(\d{4}-\d{2}-\d{2}))")
 INTENTS = ("refund", "cancel", "exchange", "delivery", "other")
+REQUEST_WORDS = {"refund": "환불|반품", "cancel": "취소", "exchange": "교환"}
 # 라우터 LLM에 제공하는 유일한 도구. 모델은 이 도구를 호출할지와 인자만 정하고, 실제 조회는 코드가 한다.
 GET_ORDER_TOOL = {
     "type": "function",
@@ -51,7 +53,7 @@ GET_ORDER_TOOL = {
                 "intent": {
                     "type": "string",
                     "enum": list(INTENTS),
-                    "description": "refund=환불·반품, cancel=취소, exchange=교환·사이즈나 색상 변경, delivery=배송 위치·도착 시기, other=앞의 넷이 아닌 요청(결제 수단, 영수증, 포장 등)",
+                    "description": "refund=단순 변심 환불·반품, 신청 가능 여부, cancel=취소, exchange=교환·사이즈나 색상 변경, delivery=배송 위치·도착 시기, other=결제 수단 변경이나 영수증 발급처럼 환불·취소·교환·배송이 아닌 요청",
                 },
                 "components": {
                     "type": "string",
@@ -63,8 +65,13 @@ GET_ORDER_TOOL = {
                     "enum": ["yes", "no", "unknown"],
                     "description": "고객이 상품을 쓰다가 세탁, 얼룩, 오염, 흠집, 찢어짐이 생겼다고 말했으면 yes, 그런 일이 없다고 말했으면 no, 말하지 않았으면 unknown",
                 },
+                "seller_fault": {
+                    "type": "string",
+                    "enum": ["yes", "no"],
+                    "description": "받은 상품에 처음부터 문제가 있었다고 말했으면 yes (고장, 파손, 불량, 다른 상품이나 색이 옴, 구성품이 안 들어 있음, 잘못 제작됨). 말하지 않았으면 no",
+                },
             },
-            "required": ["order_id", "intent", "components", "damaged"],
+            "required": ["order_id", "intent", "components", "damaged", "seller_fault"],
         },
     },
 }
@@ -224,6 +231,10 @@ class SupportAgent:
 
         intent = request.arguments["intent"]
         if intent == "other":
+            # 작은 모델은 분명한 환불 질문도 other로 분류할 때가 있다. 요청이 하나만 적혀 있으면 그 말을 따른다.
+            named = [name for name, words in REQUEST_WORDS.items() if re.search(words, question)]
+            intent = named[0] if len(named) == 1 else "other"
+        if intent == "other":
             return AgentResult("주문 질문은 환불, 취소, 교환 가능 여부와 주문 상태만 확인할 수 있습니다.", True, "unsupported_request", request, (), ())
 
         trace: list[ToolTrace] = []
@@ -267,21 +278,25 @@ class SupportAgent:
 
         explicit_date = AS_OF_RE.search(question)
         try:
-            effective_date = date.fromisoformat(explicit_date.group(1)) if explicit_date else (as_of or date.today())
+            effective_date = date.fromisoformat(explicit_date.group(1) or explicit_date.group(2)) if explicit_date else (as_of or date.today())
         except ValueError:
             # 2026-02-30처럼 형식은 맞지만 존재하지 않는 날짜
             return AgentResult("질문의 기준 날짜를 확인할 수 없습니다.", True, "invalid_date", request, tuple(trace), ())
-        special_review = requires_special_review(question)
+        # 하자·오배송은 어느 한쪽만 알아채도 확인으로 넘긴다. 잘못 넘겨도 보류라서 안전한 쪽이다.
+        special_review = requires_special_review(question) or request.arguments.get("seller_fault") == "yes"
         if intent in ("refund", "exchange"):
             assert product is not None
             check = check_refund_eligibility if intent == "refund" else check_exchange_eligibility
-            components = customer_components(question, request.arguments.get("components"))
+            # 가능이나 불가는 라우터와 질문의 표현이 어긋나지 않을 때만 확정하고, 어긋나면 고객에게 확인한다.
+            components = customer_components(question, request.arguments.get("components"), gifts_required=intent == "refund")
             missing = components == "missing"
-            damaged = request.arguments.get("damaged") == "yes" or mentions_damage(question)
+            damaged = request.arguments.get("damaged") == "yes"
+            opened = product.is_hygiene and not order.seal_opened and mentions_opened_seal(question)
             conditions = {
                 "components_confirmed": components == "complete",
                 "components_missing": missing,
                 "resale_damage_reported": damaged,
+                "condition_unclear": opened or (not damaged and mentions_damage(question)),
                 "special_review_requested": special_review or ((missing or damaged) and mentions_arrival(question)),
             }
             with observe(f"check-{intent}-eligibility", "tool", input={"as_of": effective_date.isoformat()}) as step:
@@ -293,7 +308,7 @@ class SupportAgent:
                 "as_of": effective_date.isoformat(),
                 **conditions,
             }, assessment.reason))
-            return self._return_result(order, product, assessment, request, trace, question, effective_date)
+            return self._return_result(intent, order, product, assessment, request, trace, question, effective_date)
 
         partial = is_partial_cancel(question)
         with observe("check-cancel-eligibility", "tool", input={"order_id": order.order_id}) as step:
@@ -305,7 +320,7 @@ class SupportAgent:
         return self._cancel_result(order, product, assessment, request, trace)
 
     def _return_result(
-        self, order: Order, product: Product, assessment: Assessment,
+        self, intent: str, order: Order, product: Product, assessment: Assessment,
         request: ToolRequest, trace: list[ToolTrace], question: str, as_of: date,
     ) -> AgentResult:
         """환불·교환 판단 결과(reason)별 답변 문구와 근거 정책 청크를 고른다.
@@ -313,17 +328,18 @@ class SupportAgent:
         문구를 LLM이 아니라 코드로 만들어서, 규칙 판단과 다른 내용의 답변이 나갈 수 없게 한다.
         환불 정책과 교환 정책은 1~4항과 6항이 같은 주제라 인용할 조항 번호도 같이 쓴다.
         """
-        intent = request.arguments["intent"]
         policy, word = f"policy_{intent}_v1", "환불" if intent == "refund" else "교환"
+        # 교환 정책은 구성품만 요구하고 사은품은 말하지 않는다.
+        items = "구성품·사은품" if intent == "refund" else "구성품"
         prefix = f"{order.order_id} 주문 상품 {product.name}({product.product_id}): "
         delivered = order.delivered_at.isoformat() if order.delivered_at else "미확인"
-        hygiene_state = " 위생 상품의 보호 포장도 미개봉입니다." if product.is_hygiene and not order.seal_opened else ""
+        hygiene_state = " 위생 상품의 보호 포장도 기록상 미개봉입니다." if product.is_hygiene and not order.seal_opened else ""
         components_state = "구성품과 사은품" if "사은품" in question else "구성품"
         use_state = "주문 기록에 사용 이력이 있고 " if order.used else ""
         # reason → (답변 문구, 인용할 정책 청크 ID)
         cases = {
-            "refund_request_allowed": (f"배송 완료일이 {delivered}이고 기록상 미사용입니다.{hygiene_state} 질문에서 {components_state} 보존을 전제로 했으며 {as_of} 기준 신청 기간 내이므로 단순 변심 환불 신청이 가능합니다. 최종 환불은 반품 검수 후 진행됩니다.", (f"{policy}::01", f"{policy}::02")),
-            "exchange_stock_unknown": (f"배송 완료일이 {delivered}이고 {as_of} 기준 교환 신청 기간 내입니다. 다만 재고 정보가 없어 교환 가능 여부를 확정할 수 없습니다. 원하는 옵션의 재고가 있으면 신청할 수 있고, 단순 변심이면 왕복 배송비는 고객이 부담합니다.", (f"{policy}::01", f"{policy}::02", f"{policy}::05")),
+            "refund_request_allowed": (f"배송 완료일이 {delivered}이고 기록상 미사용입니다.{hygiene_state} 질문에서 {components_state} 보존을 전제로 했으며 {as_of} 기준 신청 기간 내이므로 단순 변심 환불 신청이 가능합니다. 세탁·오염·훼손이 없고 상품 페이지에 별도 조건이 없는 경우입니다. 최종 환불은 반품 검수 후 진행됩니다.", (f"{policy}::01", f"{policy}::02")),
+            "exchange_stock_unknown": (f"배송 완료일이 {delivered}이고 {as_of} 기준 교환 신청 기간 내입니다. 다만 재고 정보가 없어 교환 가능 여부를 확정할 수 없습니다. 원하는 색상이나 사이즈의 재고가 있으면 신청할 수 있고, 단순 변심이면 왕복 배송비는 고객이 부담합니다. 가격이 다른 상품으로는 바로 교환할 수 없어 환불 후 다시 주문해야 합니다.", (f"{policy}::01", f"{policy}::02", f"{policy}::05")),
             "custom_product": (f"주문제작 상품이라 단순 변심 {word} 신청이 불가합니다.", (f"{policy}::04", "policy_product_restrictions_v1::02")),
             "hygiene_seal_opened": (f"위생 상품의 보호 포장이 개봉되어 단순 변심 {word} 신청이 불가합니다.", (f"{policy}::04", "policy_product_restrictions_v1::03")),
             "digital_redeemed": ("디지털 코드가 사용되어 단순 변심 환불 신청이 불가합니다.", (f"{policy}::04", "policy_product_restrictions_v1::04")),
@@ -332,8 +348,9 @@ class SupportAgent:
             "refund_window_expired": (f"{as_of} 기준 일반 상품의 7일 {word} 신청 기간을 지나 단순 변심 {word} 신청이 불가합니다.", (f"{policy}::01",)),
             "refund_window_not_started": (f"배송 완료일 다음 날부터 신청 기간이 시작되므로 {as_of} 기준으로는 {word} 가능 여부를 확정할 수 없습니다.", (f"{policy}::01",)),
             "delivery_unknown": (f"배송 완료일이 확인되지 않아 {word} 신청 기간을 판단할 수 없습니다.", (f"{policy}::01",)),
-            "components_missing": (f"질문에서 구성품이나 사은품이 없다고 했습니다. 모두 있어야 하므로 단순 변심 {word} 신청이 불가합니다.", (f"{policy}::02",)),
-            "components_unknown": (f"구성품·사은품 보존 여부를 확인해야 {word} 신청 가능 여부를 판단할 수 있습니다.", (f"{policy}::02",)),
+            "components_missing": (f"질문에서 {items} 일부가 없다고 했습니다. 모두 있어야 하므로 단순 변심 {word} 신청이 불가합니다.", (f"{policy}::02",)),
+            "components_unknown": (f"{items} 보존 여부를 확인해야 {word} 신청 가능 여부를 판단할 수 있습니다.", (f"{policy}::02",)),
+            "condition_unclear": (f"세탁·오염·훼손이나 보호 포장 개봉이 있었는지 확인해야 {word} 신청 가능 여부를 판단할 수 있습니다.", (f"{policy}::02", f"{policy}::04")),
             "confirmed_company_fault": ("회사 귀책이 확인되어 환불 신청이 가능하며 반품 배송비는 MoaShop이 부담합니다.", (f"{policy}::03",)),
             "special_condition_unverified": (f"하자·오배송 확인 또는 상품별 개별 조건 검토가 필요해 현재 {word} 가능 여부를 확정할 수 없습니다.", (f"{policy}::03", f"{policy}::06")),
         }
@@ -341,11 +358,12 @@ class SupportAgent:
         # 위생 상품이 환불 가능하면 위생 상품 제한 조항도 함께 인용한다.
         if assessment.reason == "refund_request_allowed" and product.is_hygiene:
             chunk_ids += ("policy_product_restrictions_v1::03",)
-        if assessment.reason in ("resale_damage", "components_missing"):
-            text += " 받을 때부터 그랬다면 하자·오배송으로 따로 확인해야 합니다."
+        # 하자·오배송이라는 말을 알아채지 못했을 때도 불가로 끝나지 않게 정책의 예외를 항상 알린다.
+        if assessment.status == "ineligible":
+            text += " 받을 때부터 문제가 있었다면 하자·오배송으로 따로 확인해야 합니다."
             chunk_ids += (f"{policy}::03",)
         # 상품 상태만 확인하면 교환할 수 있다고 읽히지 않게 재고 조건을 함께 알린다.
-        if intent == "exchange" and assessment.reason in ("components_unknown", "used_condition_unknown"):
+        if intent == "exchange" and assessment.reason in ("components_unknown", "condition_unclear", "used_condition_unknown"):
             text += " 교환하려면 원하는 옵션의 재고도 있어야 합니다."
             chunk_ids += (f"{policy}::05",)
         return AgentResult(prefix + text, assessment.status == "needs_review", assessment.reason, request, tuple(trace), self._citations(*chunk_ids))
@@ -356,7 +374,7 @@ class SupportAgent:
     ) -> AgentResult:
         """취소 판단 결과(reason)별 답변 문구와 근거 정책 청크를 고른다."""
         if assessment.reason == "custom_production_started":
-            text = f"{order.order_id}은 주문제작 상품의 제작이 시작되어 일반 취소 요청이 불가합니다."
+            text = f"{order.order_id}은 주문제작 상품의 제작이 시작되어 일반 취소 요청이 불가합니다. 제작이 잘못됐거나 하자가 있다면 따로 확인해야 합니다."
             chunks = ("policy_cancel_v1::02", "policy_product_restrictions_v1::02")
         elif assessment.reason == "cancel_request_allowed":
             detail = f"{order.order_id}: "

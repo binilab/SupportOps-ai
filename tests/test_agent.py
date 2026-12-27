@@ -162,8 +162,9 @@ def test_only_a_stated_reference_date_changes_the_period() -> None:
     refund = agent("ORD-1001", "refund", components="complete")
     received = refund.run("2026-10-01에 받은 ORD-1001을 환불할게요. 구성품은 모두 있어요", AS_OF)
     assert received.outcome == "refund_request_allowed" and "2026-10-05 기준" in received.answer
-    late = refund.run("2026-10-09 기준으로 ORD-1001은 환불되나요? 구성품은 모두 있어요", AS_OF)
-    assert late.outcome == "refund_window_expired" and "2026-10-09 기준" in late.answer
+    for question in ("2026-10-09 기준으로 ORD-1001은 환불되나요?", "ORD-1001 기준일은 2026-10-09로 잡아 주세요. 환불되나요?"):
+        late = refund.run(question + " 구성품은 모두 있어요", AS_OF)
+        assert late.outcome == "refund_window_expired" and "2026-10-09 기준" in late.answer
 
 
 @pytest.mark.parametrize(("question", "routed", "expected"), [
@@ -177,6 +178,12 @@ def test_only_a_stated_reference_date_changes_the_period() -> None:
     ("색이 마음에 안 들어요", "complete", "unknown"),
     ("색이 마음에 안 들어요", "missing", "unknown"),
     ("구성품이 모두 있어요", ["complete"], "unknown"),
+    ("구성품은 아마 다 있을 거예요", "complete", "unknown"),
+    ("구성품도 같이 보내야 하나요?", "complete", "unknown"),
+    ("구성품이 어디 있는지 아직 확인 못 했어요", "missing", "unknown"),
+    ("구성품 모두 누락 없이 보관했어요", "complete", "complete"),
+    ("구성품은 다 있고 흠집은 하나도 없어요", "complete", "complete"),
+    ("사은품은 동생 줬어요", "missing", "missing"),
 ])
 def test_routed_components_need_support_in_the_question(question: str, routed: object, expected: str) -> None:
     """라우터가 뽑은 구성품 상태는 질문에 근거가 있을 때만 받아들인다."""
@@ -187,7 +194,14 @@ def test_routed_components_need_support_in_the_question(question: str, routed: o
     ("ORD-1001 구성품 하나를 버렸는데 환불돼요?", {"components": "missing"}, "components_missing"),
     ("ORD-1001 구성품은 다 있는데 커피를 쏟았어요. 환불돼요?", {"components": "complete", "damaged": "yes"}, "resale_damage"),
     # 라우터가 훼손을 빼먹어도 질문에 표현이 있으면 가능으로 답하지 않는다.
-    ("ORD-1001 구성품은 다 있고 한 번 빨았어요. 환불돼요?", {"components": "complete"}, "resale_damage"),
+    ("ORD-1001 구성품은 다 있고 한 번 빨았어요. 환불돼요?", {"components": "complete"}, "condition_unclear"),
+    ("ORD-1001 구성품은 다 있고 얼룩이 생긴 적은 없어요. 환불돼요?", {"components": "complete", "damaged": "no"}, "condition_unclear"),
+    # 주문 기록은 미개봉이지만 고객은 뜯었다고 말한다.
+    ("ORD-1010 구성품은 다 있고 보호 필름만 벗겨 봤어요. 환불돼요?", {"components": "complete"}, "condition_unclear"),
+    ("ORD-1010 뜯지 않았고 구성품도 다 있어요. 환불돼요?", {"components": "complete"}, "refund_request_allowed"),
+    ("ORD-1001 구성품은 다 있어요. 특가 상품은 반품이 안 된다던데 환불돼요?", {"components": "complete"}, "special_condition_unverified"),
+    # 하자라는 말을 라우터만 알아채도 기간 만료로 거절하지 않는다.
+    ("ORD-1006 처음 꺼냈는데 밑단 박음질이 안 돼 있어요. 환불돼요?", {"seller_fault": "yes"}, "special_condition_unverified"),
     # 받을 때부터 그랬다는 말이 있으면 고객 책임으로 단정하지 않는다.
     ("ORD-1001 받아 보니 소매가 뜯어져 있어요. 환불돼요?", {"damaged": "yes"}, "special_condition_unverified"),
     ("ORD-1001 사은품이 빠진 채로 왔어요. 환불돼요?", {"components": "missing"}, "special_condition_unverified"),
@@ -195,7 +209,20 @@ def test_routed_components_need_support_in_the_question(question: str, routed: o
 ])
 def test_refund_uses_the_stated_condition(question: str, state: dict[str, str], outcome: str) -> None:
     """고객이 말한 구성품과 상품 상태에 맞게 판단한다."""
-    assert agent("ORD-1001", "refund", **state).run(question, AS_OF).outcome == outcome
+    assert agent(question.split()[0], "refund", **state).run(question, AS_OF).outcome == outcome
+
+
+def test_exchange_does_not_require_gifts() -> None:
+    """교환 정책은 구성품만 요구하므로 사은품을 썼다고 교환 불가로 답하지 않는다."""
+    result = agent("ORD-1001", "exchange", components="missing").run("ORD-1001 사은품 과자는 먹었어요. 다른 색으로 교환돼요?", AS_OF)
+    assert result.outcome == "components_unknown"
+
+
+def test_clear_request_is_not_dropped_as_other() -> None:
+    """라우터가 other로 분류해도 질문에 요청이 하나만 적혀 있으면 처리하고, 여럿이면 추측하지 않는다."""
+    support = agent("ORD-1001", "other", components="complete")
+    assert support.run("ORD-1001 구성품은 모두 있어요. 환불 신청할 수 있어?", AS_OF).outcome == "refund_request_allowed"
+    assert support.run("ORD-1001 환불이나 교환 접수증을 받고 싶어요", AS_OF).outcome == "unsupported_request"
 
 
 def test_negated_expressions_are_not_damage_or_defects() -> None:
@@ -208,7 +235,9 @@ def test_partial_cancel_is_held() -> None:
     """주문 전체 취소만 판단하므로 일부 취소를 전체 취소 가능으로 답하지 않는다."""
     result = agent("ORD-1009", "cancel").run("ORD-1009에서 접시 하나만 취소해 주세요", AS_OF)
     assert result.abstained and result.outcome == "partial_cancel_unsupported"
+    assert is_partial_cancel("접시 중에서 파란 것만 빼 주세요")
     assert not is_partial_cancel("ORD-1008만 취소해 주세요")
+    assert not is_partial_cancel("문의 하나만 드릴게요. 주문 전체 취소 가능할까요?")
 
 
 @pytest.mark.parametrize(("order_id", "state", "status", "reason"), [
@@ -224,7 +253,7 @@ def test_exchange_never_confirms_without_stock(order_id: str, state: dict[str, s
     result = agent(order_id, "exchange", **state).run(f"{order_id} 구성품은 있어요. 다른 색으로 교환할게요", AS_OF)
     assert (result.abstained, result.outcome) == (status == "needs_review", reason)
     assert "policy_exchange_v1" in {item.policy_id for item in result.citations}
-    assert "환불" not in result.answer
+    assert "환불 신청" not in result.answer
     if reason in ("exchange_stock_unknown", "components_unknown"):
         assert "재고" in result.answer
 
@@ -237,16 +266,18 @@ def test_answer_wording_matches_the_assessment(intent: str) -> None:
     seen: dict[str, Assessment] = {}
     for order in data.orders.values():
         for day in (order.delivered_at or AS_OF, AS_OF, date(2026, 12, 1)):
-            for confirmed, missing, damaged, special in ((0, 0, 0, 0), (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (0, 0, 0, 1)):
+            for confirmed, missing, damaged, unclear, special in ((0, 0, 0, 0, 0), (1, 0, 0, 0, 0), (0, 1, 0, 0, 0), (0, 0, 1, 0, 0), (0, 0, 0, 1, 0), (0, 0, 0, 0, 1)):
                 product = data.get_product(order.product_id)
                 assessment = check(
                     order, product, day, components_confirmed=bool(confirmed), components_missing=bool(missing),
-                    resale_damage_reported=bool(damaged), special_review_requested=bool(special),
+                    resale_damage_reported=bool(damaged), condition_unclear=bool(unclear), special_review_requested=bool(special),
                 )
                 seen[assessment.reason] = assessment
-                result = support._return_result(order, product, assessment, support.router.request, [], "", day)
+                result = support._return_result(intent, order, product, assessment, support.router.request, [], "", day)
                 assert result.citations
                 assert result.abstained == (assessment.status == "needs_review")
                 assert ("신청이 가능합니다" in result.answer) == (assessment.status == "eligible")
                 assert ("신청이 불가합니다" in result.answer) == (assessment.status == "ineligible")
-    assert len(seen) == (12 if intent == "refund" else 11)
+                # 불가로 답할 때는 하자·오배송이면 따로 확인한다는 예외를 항상 알린다.
+                assert assessment.status != "ineligible" or "하자·오배송으로 따로 확인" in result.answer
+    assert len(seen) == (13 if intent == "refund" else 12)
