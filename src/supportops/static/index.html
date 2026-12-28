@@ -41,10 +41,17 @@
   ol.trace code { word-break:break-all; font-size:12.5px; background:#f1f3f6; border-radius:4px; padding:1px 5px; }
   .none { font-size:13.5px; color:var(--muted); }
   .error { color:#b4421c; }
-  @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+  section { min-width:0; overflow-wrap:anywhere; }
+  button:disabled { cursor:wait; opacity:.65; }
+  .demo-intro { margin:0 0 14px; color:var(--muted); font-size:14px; line-height:1.6; }
+  @media (max-width: 900px) {
+    main { grid-template-columns: minmax(0,1fr); padding:12px; }
+    header { padding:14px 18px; flex-wrap:wrap; gap:6px; }
+    textarea { min-height:64px; }
+  }
 </style>
 </head>
-<body>
+<body data-demo="0">
 <header>
   <h1>SupportOps AI</h1>
   <p>MoaShop 상담원 보조 · 근거를 인용하고, 근거가 없으면 답하지 않습니다</p>
@@ -52,7 +59,8 @@
 <main>
   <section>
     <h2>고객 문의</h2>
-    <textarea id="question" placeholder="예: ORD-1008 지금 취소 가능해?"></textarea>
+    <p class="demo-intro" hidden>예시를 누르거나 같은 문장을 입력해 보세요. 실제 주문번호나 개인정보는 입력하지 마세요.</p>
+    <textarea aria-label="고객 문의" id="question" placeholder="예: ORD-1008 지금 취소 가능해?"></textarea>
     <label for="asOf">기준일 (환불·취소 기간 계산용)</label>
     <input type="date" id="asOf" value="2026-10-05">
     <button class="ask" id="ask">질문하기</button>
@@ -65,7 +73,7 @@
     </div>
     <p class="note">주문·상품·정책은 모두 직접 만든 합성 데이터입니다. 실제 환불·취소는 실행하지 않습니다. 정책 답변은 로컬 모델로 만들기 때문에 20~30초가 걸릴 수 있습니다.</p>
   </section>
-  <section id="result">
+  <section id="result" aria-live="polite">
     <p class="empty">왼쪽에 고객 문의를 입력하면 답변, 근거로 쓴 정책 조항, 주문 조회와 규칙 판정 과정을 이곳에 보여 줍니다.</p>
   </section>
 </main>
@@ -74,20 +82,35 @@
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const toolNames = { get_order: "주문 조회", get_product: "상품 조회", check_refund_eligibility: "환불 규칙 판정", check_cancel_eligibility: "취소 규칙 판정", check_required_conditions: "필수 조건 확인" };
 
-  document.querySelectorAll("#examples button").forEach((b) => b.addEventListener("click", () => { $("question").value = b.textContent; ask(); }));
+  const demo = document.body.dataset.demo === "1";
+  const examples = [...document.querySelectorAll("#examples button")];
+  if (demo) {
+    document.querySelector(".demo-intro").hidden = false;
+    document.querySelector("header p").textContent = "MoaShop · 합성 데이터로 체험하는 상담 데모";
+    document.querySelector(".note").textContent = "예시 5개만 지원합니다. 정책 답변과 주문 의도는 로컬 모델로 미리 생성했습니다. 주문 조회와 취소 규칙 판정은 실시간으로 처리하며 실제 주문은 변경하지 않습니다.";
+    $("asOf").hidden = document.querySelector('label[for="asOf"]').hidden = true;
+    $("result").querySelector(".empty").textContent = "예시를 선택하면 답변과 근거 조항을 확인할 수 있습니다. 주문 문의에는 조회와 판정 과정도 표시됩니다.";
+  }
+  examples.forEach((b) => b.addEventListener("click", () => { $("question").value = b.textContent; ask(); }));
   $("ask").addEventListener("click", ask);
   $("question").addEventListener("keydown", (e) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) ask(); });
 
   async function ask() {
     const question = $("question").value.trim();
-    if (!question) return;
+    if (!question || $("ask").disabled) return;
+    if (demo && !examples.some((b) => b.textContent === question)) {
+      $("result").innerHTML = '<p class="error">공개 데모에서는 예시 문장만 사용할 수 있습니다. 예시 버튼을 눌러 보세요.</p>';
+      return;
+    }
     const body = { question };
     if ($("asOf").value) body.as_of = $("asOf").value;
     $("ask").disabled = true;
+    examples.forEach((b) => b.disabled = true);
+    if (matchMedia("(max-width: 900px)").matches) $("result").scrollIntoView();
     $("result").innerHTML = `<p class="question">${esc(question)}</p><p class="empty">정책 문서를 찾고 답변을 만드는 중입니다…</p>`;
     const started = performance.now();
     try {
-      const res = await fetch("/v1/answer", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+      const res = await fetch("/v1/answer", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal: AbortSignal.timeout(demo ? 12000 : 240000) });
       const seconds = ((performance.now() - started) / 1000).toFixed(1);
       if (!res.ok) {
         const detail = (await res.json().catch(() => ({}))).detail;
@@ -96,9 +119,11 @@
       }
       render(question, await res.json(), seconds, res.headers.get("X-Request-ID"));
     } catch (err) {
-      $("result").innerHTML = `<p class="question">${esc(question)}</p><p class="error">서버에 연결할 수 없습니다.</p>`;
+      const message = err.name === "TimeoutError" ? "응답 시간이 초과됐습니다. 잠시 후 다시 시도해 주세요." : "서버에 연결할 수 없습니다.";
+      $("result").innerHTML = `<p class="question">${esc(question)}</p><p class="error">${message}</p>`;
     } finally {
       $("ask").disabled = false;
+      examples.forEach((b) => b.disabled = false);
     }
   }
 
@@ -123,7 +148,7 @@
       if (i === 0) d.open = true;
       const body = d.querySelector(".body");
       try {
-        const res = await fetch(`/v1/chunks/${encodeURIComponent(d.dataset.chunk)}`);
+        const res = await fetch(`/v1/chunks/${encodeURIComponent(d.dataset.chunk)}`, {signal: AbortSignal.timeout(10000)});
         const c = await res.json();
         body.textContent = res.ok ? `${c.title} › ${c.heading}\n\n${c.text}` : "원문을 찾을 수 없습니다.";
       } catch { body.textContent = "원문을 불러오지 못했습니다."; }

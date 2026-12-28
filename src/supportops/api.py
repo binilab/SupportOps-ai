@@ -14,7 +14,7 @@ from __future__ import annotations
 import json
 import logging
 import os
-from contextlib import asynccontextmanager
+from contextlib import asynccontextmanager, nullcontext
 from datetime import date
 from functools import lru_cache
 from pathlib import Path
@@ -36,6 +36,7 @@ from sqlalchemy.orm import Session
 
 from supportops.agent import OrderRouter, SupportAgent
 from supportops.database import SQLAlchemyStructuredStore, make_engine
+from supportops.demo import Demo
 from supportops.lexical import load_policy_chunks
 from supportops.providers import make_answer_model, make_order_router
 from supportops.rag import ORDER_ID_RE, PolicyRAG
@@ -137,7 +138,10 @@ def create_app(
     """
     configured_url = database_url or os.environ.get("SUPPORTOPS_DATABASE_URL")
     engine: Engine | None = make_engine(configured_url) if configured_url else None
-    order_router = router or make_order_router()
+    demo = Demo() if os.getenv("SUPPORTOPS_DEMO") == "1" else None
+    if demo and (os.getenv("LANGFUSE_SECRET_KEY") or os.getenv("LANGFUSE_PUBLIC_KEY")):
+        raise RuntimeError("공개 데모에서는 Langfuse를 꺼 주세요.")
+    order_router = demo or router or make_order_router()
     chunks = load_policy_chunks(ROOT / "data/raw/policies", ROOT)
     chunk_by_id = {chunk.chunk_id: chunk for chunk in chunks}
 
@@ -206,7 +210,8 @@ def create_app(
     @service.get("/", response_class=HTMLResponse, include_in_schema=False)
     def index() -> HTMLResponse:
         """상담원용 웹 화면. 화면은 /v1/answer와 /v1/chunks만 호출한다."""
-        return HTMLResponse((STATIC_DIR / "index.html").read_text(encoding="utf-8"))
+        html = (STATIC_DIR / "index.html").read_text(encoding="utf-8")
+        return HTMLResponse(html.replace('data-demo="0"', 'data-demo="1"') if demo else html)
 
     @service.get("/v1/chunks/{chunk_id}", response_model=ChunkResponse)
     def chunk_detail(chunk_id: str) -> ChunkResponse:
@@ -215,6 +220,11 @@ def create_app(
         if chunk is None:
             raise HTTPException(status_code=404, detail="chunk not found")
         return ChunkResponse(**vars(chunk))
+
+    @service.get("/live", include_in_schema=False)
+    def live() -> dict[str, str]:
+        # 주기적인 호스팅 상태 확인으로 유휴 DB를 깨우지 않는다.
+        return {"status": "ok"}
 
     @service.get("/health")
     def health() -> dict[str, str]:
@@ -230,11 +240,12 @@ def create_app(
         """질문 하나에 답한다. 실제 환불·취소는 실행하지 않는다."""
         reset_usage()
         # 주문 질문에는 정책 RAG가 필요 없으므로 임베딩 모델을 불러오지 않는다.
-        rag = (policy_rag or _production_rag()) if ORDER_ID_RE.search(payload.question) is None else None
-        # 로그의 request_id로 트레이스를 찾을 수 있게 함께 남긴다.
-        with observe("handle-answer-request", metadata={"request_id": request.state.request_id}, input=payload.question) as step:
-            result = SupportAgent(store, order_router, chunks, rag).run(payload.question, payload.as_of)
-            step.update(output=result.answer)
+        rag = (demo or policy_rag or _production_rag()) if ORDER_ID_RE.search(payload.question) is None else None
+        with demo.admit(payload.question, store.session) if demo else nullcontext():
+            # 로그의 request_id로 트레이스를 찾을 수 있게 함께 남긴다.
+            with observe("handle-answer-request", metadata={"request_id": request.state.request_id}, input=payload.question) as step:
+                result = SupportAgent(store, order_router, chunks, rag).run(payload.question, payload.as_of)
+                step.update(output=result.answer)
         request.state.outcome = result.outcome
         request.state.abstained = result.abstained
         usage = get_usage()

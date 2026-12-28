@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: supportops-ai-demo
+    runtime: docker
+    plan: free
+    region: singapore
+    branch: 기능/공개-데모
+    dockerfilePath: ./Dockerfile.demo
+    healthCheckPath: /live
+    autoDeployTrigger: "off"
+    envVars:
+      - key: SUPPORTOPS_DATABASE_URL
+        sync: false

@@ -1,0 +1,14 @@
+FROM python:3.11-slim-bookworm
+WORKDIR /app
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PYTHONPATH=/app/src OPENBLAS_NUM_THREADS=1
+COPY pyproject.toml .
+# 기존 버전 고정을 공유하고 임베딩·문서 변환·평가 패키지는 설치하지 않는다.
+RUN python -c 'import tomllib; deps=tomllib.load(open("pyproject.toml","rb"))["project"]["dependencies"]; print(*[d for d in deps if d.split("==")[0] in {"rank-bm25","psycopg[binary]","ollama","anthropic","openai","langfuse","fastapi","sqlalchemy","uvicorn","httpx"}],sep="\n")' > /tmp/demo.txt \
+    && python -m pip install --no-cache-dir -r /tmp/demo.txt
+COPY src ./src
+COPY data/raw/policies ./data/raw/policies
+COPY data/raw/structured ./data/raw/structured
+COPY scripts/init_database.py ./scripts/init_database.py
+USER 10001
+EXPOSE 8000
+CMD ["sh", "-c", "export SUPPORTOPS_DEMO=1; python scripts/init_database.py && exec python -m uvicorn supportops.api:app --host 0.0.0.0 --port ${PORT:-8000} --no-access-log"]
