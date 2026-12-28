@@ -3,6 +3,7 @@ PostgreSQL이 필요한 테스트는 SUPPORTOPS_TEST_DATABASE_URL이 없으면 �
 
 from __future__ import annotations
 
+import json
 import os
 from datetime import date
 from pathlib import Path
@@ -14,7 +15,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from supportops.agent import ToolRequest
-from supportops.api import create_app
+from supportops.api import LOG, create_app
 from supportops.database import OrderRow, ProductRow, SQLAlchemyStructuredStore, make_engine, seed_demo_data
 from supportops.rag import Citation, RagAnswer
 from supportops.usage import get_usage, record_usage, reset_usage
@@ -58,6 +59,27 @@ def test_request_validation_and_missing_configuration(monkeypatch: pytest.Monkey
         unavailable = client.get("/health")
         assert unavailable.status_code == 503
         assert unavailable.json() == {"detail": "database unavailable"}
+
+
+def test_ollama_connection_error_is_redacted(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Ollama SDK는 연결 실패를 내장 ConnectionError로 바꾼다. DB 조회 전의 오류다."""
+    def offline(self, question: str) -> ToolRequest:
+        raise ConnectionError(question)
+
+    monkeypatch.setattr(FailedRouter, "choose", offline)
+    logs = []
+    monkeypatch.setattr(LOG, "handle", logs.append)
+    url = "postgresql://postgres:unused@127.0.0.1:1/supportops"
+    with TestClient(create_app(url, router=FailedRouter())) as client:
+        response = client.post("/v1/answer", json={"question": "ORD-1008 취소 가능해?"})
+    assert response.status_code == 503
+    assert response.json() == {"detail": "model unavailable"}
+    assert len(logs) == 1 and logs[0].exc_info is None
+    message = logs[0].getMessage()
+    assert "ORD-1008" not in message
+    event = json.loads(message)
+    assert event["request_id"] == response.headers["X-Request-ID"]
+    assert event["error_type"] == "ConnectionError"
 
 
 @pytest.mark.skipif(not os.environ.get("SUPPORTOPS_TEST_DATABASE_URL"), reason="PostgreSQL not configured")

@@ -32,7 +32,7 @@ REQUIRED_CONDITIONS: tuple[RequiredCondition, ...] = (
         in_chunk=re.compile(r"동일 옵션의 재고가 있을 때 교환"),
         answer_topic=re.compile(r"교환"),
         stated=re.compile(r"재고"),
-        note="다만 교환은 동일 옵션의 재고가 있을 때만 가능합니다.",
+        note="교환은 동일 옵션의 재고가 있을 때만 가능합니다.",
     ),
 )
 

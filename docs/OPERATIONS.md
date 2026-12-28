@@ -13,7 +13,7 @@ docker compose up -d --build
 docker compose ps --all
 ```
 
-Compose는 pgvector가 포함된 PostgreSQL이 준비되면 합성 주문 10건·상품 10건을 적재하고, 적재가 끝난 뒤 API를 띄운다.
+같은 태그로 이미지를 두 번 빌드하면 저장할 때 충돌할 수 있어 `api`에서만 빌드하고 `init`도 그 이미지를 쓴다. Compose는 pgvector가 포함된 PostgreSQL이 준비되면 합성 주문 10건·상품 10건을 적재하고, 적재가 끝난 뒤 API를 띄운다.
 
 - API는 `127.0.0.1:8000`에만 열리고, DB는 외부 포트를 열지 않는다.
 - API 컨테이너는 `host.docker.internal:11434`로 호스트의 Ollama에 연결한다.
@@ -31,6 +31,24 @@ curl -sS http://127.0.0.1:8000/v1/answer -H 'Content-Type: application/json' \
 ```
 
 첫 정책 질문은 임베딩 모델을 내려받고 초기화하느라 느리다 (이 환경에서 약 92초).
+
+### 배포 전 점검
+
+현재 구성은 합성 데이터로 내부 시연할 때 쓴다. 인증과 주문별 접근 제어가 없어 주문번호만 알면 다른 사람의 주문도 조회할 수 있다. 실제 고객 데이터는 연결하지 않고 API 포트는 로컬에만 연다.
+
+```bash
+docker compose config --quiet
+docker compose up -d --build --wait
+docker compose exec -T api python - < scripts/check_deployment.py
+```
+
+`/health`는 DB 연결만 확인한다. 점검 스크립트는 API 컨테이너 안에서 주문 취소 가능 여부, 없는 주문의 보류, 제주 추가 배송비와 인용 원문까지 확인한다. 로컬 Ollama 설정과 비어 있는 Langfuse 비밀 키가 필요하다. 세 요청의 처리 결과와 요청 ID를 출력하고 하나라도 실패하면 오류로 종료한다. 금액이 맞더라도 설명에 오류가 있을 수 있으니 출력된 답변도 읽어 본다.
+
+점검이 실패하면 트래픽을 연결하지 않는다. `docker compose ps --all`로 초기화 결과를 보고 `docker compose logs api`에서 요청 ID를 찾는다. 이전 버전으로 돌아갈 때는 직전 검증을 통과한 소스와 설정으로 다시 빌드하고 같은 점검을 반복한다. 기존 DB와 CSV가 다르면 볼륨을 삭제하지 말고 먼저 데이터 버전을 확인한다.
+
+외부에 공개하기 전에는 인증과 주문별 권한 검사, HTTPS, 요청량 제한을 적용하고 동시 요청에서의 응답 시간과 장애 복구를 별도로 검증해야 한다.
+
+2026-12-28에는 별도 Compose 프로젝트에서 새 이미지 태그와 빈 DB, 기존 임베딩 캐시로 기동했다. 주문과 상품이 각각 10건 적재됐고 위 세 요청과 인용 원문 조회가 통과했다. API 컨테이너 안에서 Ollama 주소를 닫힌 포트로 지정한 별도 프로세스로 503과 요청 ID도 확인했다. 캐시가 없는 첫 다운로드와 외부 배포는 이번 점검에 포함하지 않았다.
 
 ## 2. Docker 없이 실행
 
@@ -115,7 +133,7 @@ DB에 `SELECT 1`을 보내 성공하면 `{"status": "ok"}`. Ollama 모델 준비
 
 ### 로그
 
-요청마다 JSON 한 줄을 남긴다: 요청 ID, 경로, 상태 코드, 결과 코드, 보류 여부, 지연 시간, LLM 입력·출력 토큰 수, API 비용(`model_cost`, USD). 모델을 호출하지 않았으면 토큰 값은 `null`이고, 로컬 모델이거나 단가를 모르는 모델이면 비용은 `null`이다. 질문 원문과 주문 상세는 남기지 않는다.
+요청마다 JSON 한 줄을 남긴다: 요청 ID, 경로, 상태 코드, 결과 코드, 보류 여부, 지연 시간, LLM 입력·출력 토큰 수, API 비용(`model_cost`, USD). 모델을 호출하지 않았으면 토큰 값은 `null`이고, 로컬 모델이거나 단가를 모르는 모델이면 비용은 `null`이다. 애플리케이션 로그의 경로는 라우트 형식으로 기록한다. 처리 중 예외가 나면 원문 대신 예외 종류(`error_type`)만 남긴다. Uvicorn과 프록시의 접근 로그에는 실제 URL이 남을 수 있으므로 질문이나 주문번호를 URL에 넣지 않는다.
 
 ### 트레이싱 (Langfuse)
 
@@ -173,7 +191,7 @@ SUPPORTOPS_TEST_DATABASE_URL="postgresql://supportops:$SUPPORTOPS_DB_PASSWORD@12
 docker stop supportops-test-db
 ```
 
-GitHub Actions(`.github/workflows/ci.yml`)는 push와 pull request마다 Python 3.11, CPU용 PyTorch, pgvector PostgreSQL을 준비해 평가셋 검증과 pytest 131개를 실행하고 `docker compose config`도 확인한다. CI는 가짜 모델로 규칙·검증·DB 경로를 확인하므로 Ollama나 API 키나 Langfuse 키가 필요 없다. 테스트는 셸에 Langfuse 키가 있어도 트레이스를 보내지 않는다. 실제 LLM 답변 품질은 [실험 기록](EXPERIMENTS.md)을 본다.
+GitHub Actions(`.github/workflows/ci.yml`)는 push와 pull request마다 Python 3.11, CPU용 PyTorch, pgvector PostgreSQL을 준비해 평가셋 검증과 pytest 전체를 실행하고 `docker compose config`도 확인한다. CI는 가짜 모델로 규칙·검증·DB 경로를 확인하므로 Ollama나 API 키나 Langfuse 키가 필요 없다. 테스트는 셸에 Langfuse 키가 있어도 트레이스를 보내지 않는다. 실제 LLM 답변 품질은 [실험 기록](EXPERIMENTS.md)을 본다.
 
 ## 5. 문제 해결
 
