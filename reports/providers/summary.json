@@ -12,6 +12,11 @@
         25,
         25
       ],
+      "judge_passed_per_run": [
+        22,
+        22,
+        22
+      ],
       "judge_unsupported_claim_per_run": [
         1,
         1,
@@ -74,6 +79,11 @@
         25,
         25,
         25
+      ],
+      "judge_passed_per_run": [
+        23,
+        21,
+        21
       ],
       "judge_unsupported_claim_per_run": [
         1,
@@ -140,6 +150,11 @@
         25,
         25,
         25
+      ],
+      "judge_passed_per_run": [
+        23,
+        23,
+        23
       ],
       "judge_unsupported_claim_per_run": [
         0,

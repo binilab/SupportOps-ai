@@ -1,7 +1,8 @@
 """evaluate_rag.py 보고서의 정책 답변을 LLM judge로 채점한다. 사람의 검토가 아니다.
 
 문항마다 Gold의 필수 사실이 답변에 있는지 하나씩 판정하고, 인용한 정책에 없는 내용을 말했는지 본다.
-judge에게는 어떤 모델의 답변인지 알려 주지 않는다. judge 모델은 비교 대상(gpt-6-luna, gpt-6.2-sol)과 다른 모델이다. 여러 보고서에 같은 답변이 있으면 한 번만 채점한다.
+judge에게는 어떤 모델의 답변인지 알려 주지 않는다. judge 모델은 비교 대상(gpt-6-luna, gpt-6.2-sol)과 다른 모델이다.
+여러 보고서에 같은 답변이 있으면 한 번만 채점한다. 질문, 필수 사실, 정책 원문, 채점 설정 중 하나라도 바뀌면 다시 채점한다.
 --calibrate를 주면 기존 수동 검토(reports/phase4_review.json)와 judge 판정이 얼마나 같은지도 잰다.
 
 실행:
@@ -58,47 +59,55 @@ CALIBRATION_REPORT = ROOT / "reports" / "phase4_rag_local.json"
 CALIBRATION_REVIEW = ROOT / "reports" / "phase4_review.json"
 
 
+def input_sha256(content: str) -> str:
+    """판정을 다시 써도 되는지 가리는 키. 채점 결과에 영향을 주는 입력과 설정을 모두 넣는다."""
+    parts = [JUDGE_MODEL, JUDGE_EFFORT, JUDGE_PROMPT, JUDGE_SCHEMA, content]
+    return hashlib.sha256(json.dumps(parts, ensure_ascii=False, sort_keys=True).encode("utf-8")).hexdigest()
+
+
 class Judge:
-    """답변을 채점하고 쓴 비용을 더한다. 같은 문항의 같은 답변은 다시 채점하지 않는다."""
+    """답변을 채점하고 쓴 비용을 더한다. 채점 입력이 똑같은 답변은 다시 채점하지 않는다."""
 
     def __init__(self, max_cost_usd: float, cache_path: Path | None = None, cache_only: bool = False) -> None:
         self.client = None if cache_only else make_client()
         self.max_cost_usd = max_cost_usd
         self.cost = 0.0
         self.calls = 0
-        self.cache: dict[tuple[str, str], dict] = {}
+        self.cache: dict[str, dict] = {}
         # 판정을 하나씩 파일에 남겨, 중간에 멈춰도 다시 실행할 때 이미 채점한 답변은 건너뛴다.
         self.cache_path = cache_path
         if cache_path is not None and cache_path.exists():
             for line in cache_path.read_text(encoding="utf-8").splitlines():
                 item = json.loads(line)
-                if item["judge_prompt_sha256"] == PROMPT_SHA256:
-                    self.cache[(item["case_id"], item["answer"])] = item["verdict"]
+                self.cache[item["input_sha256"]] = item["verdict"]
         self.policies = {item.policy_id: item.text for item in load_policy_documents(ROOT / "data/raw/policies", ROOT)}
 
     def score(self, case: dict) -> dict | None:
         """답변해야 하는 문항 하나를 채점한다. 보류한 답변은 judge를 부르지 않고 오답으로 둔다. cache-only에서 판정이 없으면 None."""
         if case["abstained"]:
             return {"correct": False, "unsupported_claim": False, "facts": [], "note": "abstained"}
-        key = (case["id"], case["answer"])
+        content = self.content(case)
+        key = input_sha256(content)
         if key not in self.cache and self.client is None:
             return None
         if key not in self.cache:
-            self.cache[key] = self._ask(case)
+            self.cache[key] = self._ask(case, content)
             if self.cache_path is not None:
                 with self.cache_path.open("a", encoding="utf-8") as file:
-                    record = {"judge_prompt_sha256": PROMPT_SHA256, "case_id": key[0], "answer": key[1], "verdict": self.cache[key]}
+                    record = {"input_sha256": key, "case_id": case["id"], "answer": case["answer"], "verdict": self.cache[key]}
                     file.write(json.dumps(record, ensure_ascii=False) + "\n")
         return self.cache[key]
 
-    def _ask(self, case: dict) -> dict:
-        if self.cost >= self.max_cost_usd:
-            raise RuntimeError(f"Judge cost {self.cost:.4f} USD reached --max-cost-usd")
-        # 정답 정책과 인용한 정책의 원문을 함께 준다.
+    def content(self, case: dict) -> str:
+        """judge에게 보낼 글을 만든다. 정답 정책과 인용한 정책의 원문을 함께 준다."""
         policy_ids = sorted({*case["expected_policy_ids"], *(item["policy_id"] for item in case["citations"])})
         policies = "\n\n".join(self.policies[item] for item in policy_ids)
         facts = "\n".join(f"{number}. {fact}" for number, fact in enumerate(case["expected_facts"], start=1))
-        content = f"정책 원문:\n{policies}\n\n질문: {case['question']}\n\n필수 사실:\n{facts}\n\n채점할 답변:\n{case['answer']}"
+        return f"정책 원문:\n{policies}\n\n질문: {case['question']}\n\n필수 사실:\n{facts}\n\n채점할 답변:\n{case['answer']}"
+
+    def _ask(self, case: dict, content: str) -> dict:
+        if self.cost >= self.max_cost_usd:
+            raise RuntimeError(f"Judge cost {self.cost:.4f} USD reached --max-cost-usd")
         with observe("judge-policy-answer", "evaluator", metadata={"case_id": case["id"]}):
             with observe("generate-verdict", "generation", input=content, model=JUDGE_MODEL) as step:
                 response = self.client.responses.create(

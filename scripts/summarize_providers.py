@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import statistics
 import sys
@@ -62,6 +63,10 @@ def main() -> int:
     """정책 답변과 주문 처리 결과를 모델별로 요약한다."""
     judged = {item["report"]: item for item in json.loads((REPORT_DIR / "judge.json").read_text(encoding="utf-8"))["reports"]}
     rag, agent = load("rag_*.json"), load("agent_*.json")
+    # 채점한 뒤에 보고서가 바뀌었으면 예전 점수를 붙이지 않는다.
+    for name, item in judged.items():
+        if hashlib.sha256((REPORT_DIR / name).read_bytes()).hexdigest() != item["report_sha256"]:
+            raise ValueError(f"{name} changed after judging")
     for key in SHARED_KEYS:
         if len({report[key] for group in (rag, agent) for runs in group.values() for _, report in runs}) != 1:
             raise ValueError(f"Reports do not share the same {key}")
@@ -74,6 +79,11 @@ def main() -> int:
             "runs": len(runs),
             "judge_all_facts_per_run": [judged[name]["all_facts_count"] for name, _ in runs],
             "judge_scored_per_run": [judged[name]["case_count"] - len(judged[name]["unjudged_ids"]) for name, _ in runs],
+            # 필수 사실을 다 담았어도 정책과 다른 주장이 있으면 통과로 세지 않는다.
+            "judge_passed_per_run": [
+                sum(item["correct"] and not item["unsupported_claim"] for item in judged[name]["verdicts"].values())
+                for name, _ in runs
+            ],
             "judge_unsupported_claim_per_run": [len(judged[name]["unsupported_claim_ids"]) for name, _ in runs],
             "judge_missing_fact_ids_per_run": [judged[name]["missing_fact_ids"] for name, _ in runs],
             "expected_answer_count": runs[0][1]["policy_answer_expected_count"],

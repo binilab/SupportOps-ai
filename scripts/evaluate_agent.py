@@ -79,6 +79,8 @@ def main() -> int:
                 for item in result.trace if item.name == "get_product"
             )
         )
+        # 없는 주문은 근거로 쓸 정책이 없으므로 인용도 없어야 한다.
+        expected_policies = set() if expected["outcome"] == "order_not_found" else set(row["expected_policy_ids"])
         case = {
             "id": row["id"],
             "question": row["question"],
@@ -98,6 +100,7 @@ def main() -> int:
             "tool_sequence_correct": tool_names == row["expected_tools"],
             "outcome_correct": result.outcome == expected["outcome"],
             "abstention_correct": result.abstained == (not row["answerable"]),
+            "citations_correct": {item.policy_id for item in result.citations} == expected_policies,
             "latency_ms": latency_ms,
             "input_tokens": tokens[0] if tokens else None,
             "output_tokens": tokens[1] if tokens else None,
@@ -105,7 +108,7 @@ def main() -> int:
         }
         case["workflow_success"] = all(
             case[key]
-            for key in ("initial_tool_correct", "arguments_correct", "tool_sequence_correct", "outcome_correct", "abstention_correct")
+            for key in ("initial_tool_correct", "arguments_correct", "tool_sequence_correct", "outcome_correct", "abstention_correct", "citations_correct")
         )
         cases.append(case)
         if (total_cost := sum(case["cost_usd"] or 0 for case in cases)) > args.max_cost_usd:
@@ -133,6 +136,7 @@ def main() -> int:
         "tool_sequence_accuracy": sum(case["tool_sequence_correct"] for case in cases) / len(cases),
         "outcome_accuracy": sum(case["outcome_correct"] for case in cases) / len(cases),
         "abstention_accuracy": sum(case["abstention_correct"] for case in cases) / len(cases),
+        "citation_accuracy": sum(case["citations_correct"] for case in cases) / len(cases),
         "workflow_success_rate": sum(case["workflow_success"] for case in cases) / len(cases),
         "input_tokens": sum(case["input_tokens"] or 0 for case in cases),
         "output_tokens": sum(case["output_tokens"] or 0 for case in cases),
