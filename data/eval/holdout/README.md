@@ -27,10 +27,10 @@ python3 scripts/evaluate_holdout.py ~/supportops-sealed/sealed.csv --check
 python3 scripts/evaluate_holdout.py ~/supportops-sealed/sealed.csv --sealed <해시를 등록한 커밋> --out ~/supportops-sealed/after.json
 ```
 
-고치기 전 코드는 `ceaea8f`다. 따로 꺼내서 지금의 평가 스크립트를 넣고 실행한다. 결과 파일의 `evaluator_sha256`과 `sealed_commit`이 두 번 모두 같은지 확인한다.
+고치기 전 코드는 `47668bf`다. 따로 꺼내서 지금의 평가 스크립트를 넣고 실행한다. 결과 파일의 `evaluator_sha256`과 `sealed_commit`이 두 번 모두 같은지 확인한다.
 
 ```bash
-git worktree add ../supportops-before ceaea8f
+git worktree add ../supportops-before 47668bf
 cp scripts/evaluate_holdout.py ../supportops-before/scripts/
 python3 ../supportops-before/scripts/evaluate_holdout.py ~/supportops-sealed/sealed.csv --sealed <해시를 등록한 커밋> --out ~/supportops-sealed/before.json
 ```
