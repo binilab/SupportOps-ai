@@ -179,11 +179,12 @@ def check_refund(
     as_of: str,
     components_confirmed: bool = False,
     resale_damage_reported: bool = False,
+    components_missing: bool = False,
 ) -> Eligibility:
     """단순 변심 환불을 신청할 수 있는지 규칙으로 판단한다. as_of는 기준일(YYYY-MM-DD)이다.
 
-    고객이 구성품을 모두 갖고 있다고 밝혔으면 components_confirmed, 오염·훼손을 밝혔으면
-    resale_damage_reported를 true로 준다. 밝히지 않았으면 기본값(false)을 그대로 둔다.
+    고객이 구성품을 모두 갖고 있다고 밝혔으면 components_confirmed, 일부가 없다고 밝혔으면
+    components_missing, 오염·훼손을 밝혔으면 resale_damage_reported를 true로 준다. 밝히지 않았으면 기본값(false)을 그대로 둔다.
     """
     order = _order(order_id)
     product = _store().get_product(order.product_id)
@@ -195,6 +196,7 @@ def check_refund(
         _as_of_date(as_of),
         components_confirmed=components_confirmed,
         resale_damage_reported=resale_damage_reported,
+        components_missing=components_missing,
     )
     return _assessment(order, assessment)
 

@@ -96,17 +96,18 @@ def test_holdout_rejects_shifted_columns(line: str) -> None:
     assert "비밀" not in str(error.value)
 
 
-def test_analysis_questions_follow_the_format() -> None:
-    """저장소에 있는 분석용 질문이 형식에 맞고 기존 평가셋과 겹치지 않는지 확인한다."""
+@pytest.mark.parametrize("name", ["holdout/analysis.csv", "order_phrases.csv"])
+def test_analysis_questions_follow_the_format(name: str) -> None:
+    """저장소에 있는 질문 파일이 형식에 맞고 기존 평가셋과 겹치지 않는지 확인한다."""
     policy_ids = {chunk.policy_id for chunk in load_policy_chunks(ROOT / "data/raw/policies", ROOT)}
     gold = [json.loads(line)["question"] for line in holdout.GOLD_PATH.read_text(encoding="utf-8").splitlines()]
-    rows = holdout.read_questions((ROOT / "data/eval/holdout/analysis.csv").read_bytes())
+    rows = holdout.read_questions((ROOT / "data/eval" / name).read_bytes())
     assert holdout.find_errors(rows, policy_ids, gold) == []
 
 
 class RefundRouter:
     def choose(self, question: str) -> ToolRequest:
-        return ToolRequest("get_order", {"order_id": question.split()[0], "intent": "refund"})
+        return ToolRequest("get_order", {"order_id": question.split()[0], "intent": "refund", "components": "complete"})
 
 
 class ShippingRAG:
@@ -123,7 +124,7 @@ def test_holdout_counts_wrongly_allowed_orders() -> None:
     """불가나 확인 필요가 정답인 주문을 가능하다고 답하면 따로 센다. 여러 정답을 허용한 문항도 처리한다."""
     rows = holdout.read_questions(csv_bytes(
         "s01,A,ORD-1001 구성품은 모두 있어요,allowed,policy_refund_v1,",
-        "s02,A,ORD-1001 구성품은 모두 있다고 가정한 확인용 질문,denied/hold,policy_refund_v1,",
+        "s02,A,ORD-1001 구성품은 모두 있어요. 확인용 질문,denied/hold,policy_refund_v1,",
         "s03,B,ORD-1005 환불되나요,denied/hold,policy_refund_v1;policy_cancel_v1,",
         "s04,B,ORD-9999 환불되나요,hold,,",
         "s05,B,제주 배송비,answer,policy_shipping_v1,제주는 3000원 추가",

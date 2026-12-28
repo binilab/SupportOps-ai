@@ -20,7 +20,8 @@ from supportops.lexical import PolicyChunk, PolicyHit
 from supportops.tracing import observe
 from supportops.usage import record_usage
 
-ORDER_ID_RE = re.compile(r"\bORD-\d+\b", re.IGNORECASE)
+# \b는 한글도 글자로 봐서 "ORD-1008은"처럼 조사가 붙으면 찾지 못한다. 영문과 숫자만 경계로 본다.
+ORDER_ID_RE = re.compile(r"(?<![A-Za-z0-9])ORD-\d+(?![A-Za-z0-9])", re.IGNORECASE)
 # 정책 문서로 답할 수 없는 질문 유형. LLM에 보내기 전에 규칙으로 먼저 거른다.
 PERSONAL_CONTACT_RE = re.compile(r"(?:직원|타인|다른\s*사람).*?(?:개인|사적).*?(?:연락처|휴대폰|전화번호|이메일)")
 PERSONAL_COUPON_AMOUNT_RE = re.compile(r"(?:내|나의).*?쿠폰.*?(?:최소.*?금액|금액.*?얼마|얼마)")
