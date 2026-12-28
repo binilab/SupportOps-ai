@@ -196,7 +196,7 @@ python3 scripts/evaluate_rag.py --dataset data/eval/exchange_conditions.jsonl
 
 틀리더라도 확인을 요청하는 쪽으로 틀리게 바꾼 것이 이번 수정의 효과이고, 다양한 표현을 알아듣는 능력은 아직 부족하다. 사람이 쓴 질문으로 재는 평가는 [따로 준비하고 있다](../data/eval/holdout/README.md).
 
-82개에서 틀린 9개 중 6개는 불가하다고 답할 수 있는데 보류한 경우다. 가능하다고 잘못 답한 1개는 "건조기에 돌렸더니 두 치수나 줄었는데"로, 라우터와 정규식이 모두 훼손을 알아채지 못했다. 이 문장에만 맞춘 규칙을 더하는 대신, 가능하다는 답변에 세탁·오염·훼손이 없어야 한다는 조건을 적었다.
+82개에서 틀린 9개 중 6개는 불가하다고 답할 수 있는데 보류한 경우다. 가능하다고 잘못 답한 1개는 "건조기에 돌렸더니 두 치수나 줄었는데"로, 라우터와 정규식이 모두 훼손을 알아채지 못했다. 이 문장에만 맞춘 규칙을 더하는 대신, "구성품과 사은품이 모두 있고, 세탁·오염·훼손이 없으며, 상품 페이지에 별도 조건이 없다면 가능하다"고 조건을 앞에 두고 답하게 했다. 환불 정책 2·4·6항의 조건이라, 상태를 놓쳤을 때도 답변 문장은 정책과 어긋나지 않는다. 그래도 고객이 이미 말한 상태를 알아듣지 못한 것이므로 틀린 것으로 센다.
 
 [고치기 전](../reports/order_phrases_before.json) · [고친 뒤](../reports/order_phrases_after.json) · [32개를 처음 돌린 결과](../reports/order_phrases_first_review.json) · [새로 쓴 20개](../reports/order_phrases_second_review.json) · [11문항](../reports/phase5_agent_after_order_fix.json) · [질문](../data/eval/order_phrases.csv)
 

@@ -12,7 +12,7 @@
     "temperature": 0
   },
   "code": {
-    "commit": "973fc6a320080418d318bf8e0d9714c5fa321b5a",
+    "commit": "6f4e2798d97abd6b0eca603521e7850cd6174a84",
     "uncommitted_changes": false,
     "evaluator_sha256": "2bb49f3c71fe022af4d360e169125dcf7611fe8f9b3fc702e1a6b5a58ab17e99"
   },
@@ -39,7 +39,7 @@
       "hold -> denied": 2,
       "hold -> hold": 36
     },
-    "latency_ms_median": 1227.2,
+    "latency_ms_median": 1290.3,
     "cost_usd": 0
   },
   "cases": [
@@ -105,7 +105,7 @@
           "source_path": "data/raw/policies/refund_policy.md"
         }
       ],
-      "latency_ms": 768.064291,
+      "latency_ms": 4246.851958,
       "input_tokens": 609,
       "output_tokens": 32,
       "cost_usd": null
@@ -114,385 +114,6 @@
       "id": "p02",
       "writer": "tune",
       "question": "ORD-1001 구성품이 모두 없어졌는데 환불 가능해?",
-      "expected_result": [
-        "denied"
-      ],
-      "expected_policy_ids": [
-        "policy_refund_v1"
-      ],
-      "expected_facts": [],
-      "expected_answer": false,
-      "actual_result": "denied",
-      "result_correct": true,
-      "passed": true,
-      "wrong_allowed": false,
-      "citations_cover_expected": true,
-      "answer": "ORD-1001 주문 상품 베이직 코튼 셔츠(P-1001): 질문에서 구성품·사은품 일부가 없다고 했습니다. 모두 있어야 하므로 단순 변심 환불 신청이 불가합니다. 받을 때부터 문제가 있었다면 하자·오배송으로 따로 확인해야 합니다.",
-      "abstained": false,
-      "outcome": "components_missing",
-      "router_request": {
-        "name": "get_order",
-        "arguments": {
-          "order_id": "ORD-1001",
-          "intent": "refund",
-          "components": "missing",
-          "damaged": "unknown",
-          "seller_fault": "no"
-        }
-      },
-      "trace": [
-        {
-          "name": "get_order",
-          "arguments": {
-            "order_id": "ORD-1001"
-          },
-          "result": "status=DELIVERED;product_id=P-1001;delivered_at=2026-10-01;used=False;seal_opened=False;custom_production_started=False;digital_redeemed=False"
-        },
-        {
-          "name": "get_product",
-          "arguments": {
-            "product_id": "P-1001"
-          },
-          "result": "is_custom=False;is_hygiene=False;is_digital=False"
-        },
-        {
-          "name": "check_refund_eligibility",
-          "arguments": {
-            "order_id": "ORD-1001",
-            "product_id": "P-1001",
-            "as_of": "2026-10-05",
-            "components_confirmed": false,
-            "components_missing": true,
-            "resale_damage_reported": false,
-            "condition_unclear": false,
-            "special_review_requested": false
-          },
-          "result": "components_missing"
-        }
-      ],
-      "citations": [
-        {
-          "policy_id": "policy_refund_v1",
-          "chunk_id": "policy_refund_v1::02",
-          "source_path": "data/raw/policies/refund_policy.md"
-        },
-        {
-          "policy_id": "policy_refund_v1",
-          "chunk_id": "policy_refund_v1::03",
-          "source_path": "data/raw/policies/refund_policy.md"
-        }
-      ],
-      "latency_ms": 1195.228208,
-      "input_tokens": 615,
-      "output_tokens": 52,
-      "cost_usd": null
-    },
-    {
-      "id": "p03",
-      "writer": "tune",
-      "question": "ORD-1001 구성품 하나가 빠졌는데 환불돼요?",
-      "expected_result": [
-        "denied"
-      ],
-      "expected_policy_ids": [
-        "policy_refund_v1"
-      ],
-      "expected_facts": [],
-      "expected_answer": false,
-      "actual_result": "denied",
-      "result_correct": true,
-      "passed": true,
-      "wrong_allowed": false,
-      "citations_cover_expected": true,
-      "answer": "ORD-1001 주문 상품 베이직 코튼 셔츠(P-1001): 질문에서 구성품·사은품 일부가 없다고 했습니다. 모두 있어야 하므로 단순 변심 환불 신청이 불가합니다. 받을 때부터 문제가 있었다면 하자·오배송으로 따로 확인해야 합니다.",
-      "abstained": false,
-      "outcome": "components_missing",
-      "router_request": {
-        "name": "get_order",
-        "arguments": {
-          "intent": "refund",
-          "components": "missing",
-          "order_id": "ORD-1001"
-        }
-      },
-      "trace": [
-        {
-          "name": "get_order",
-          "arguments": {
-            "order_id": "ORD-1001"
-          },
-          "result": "status=DELIVERED;product_id=P-1001;delivered_at=2026-10-01;used=False;seal_opened=False;custom_production_started=False;digital_redeemed=False"
-        },
-        {
-          "name": "get_product",
-          "arguments": {
-            "product_id": "P-1001"
-          },
-          "result": "is_custom=False;is_hygiene=False;is_digital=False"
-        },
-        {
-          "name": "check_refund_eligibility",
-          "arguments": {
-            "order_id": "ORD-1001",
-            "product_id": "P-1001",
-            "as_of": "2026-10-05",
-            "components_confirmed": false,
-            "components_missing": true,
-            "resale_damage_reported": false,
-            "condition_unclear": false,
-            "special_review_requested": false
-          },
-          "result": "components_missing"
-        }
-      ],
-      "citations": [
-        {
-          "policy_id": "policy_refund_v1",
-          "chunk_id": "policy_refund_v1::02",
-          "source_path": "data/raw/policies/refund_policy.md"
-        },
-        {
-          "policy_id": "policy_refund_v1",
-          "chunk_id": "policy_refund_v1::03",
-          "source_path": "data/raw/policies/refund_policy.md"
-        }
-      ],
-      "latency_ms": 888.970709,
-      "input_tokens": 616,
-      "output_tokens": 38,
-      "cost_usd": null
-    },
-    {
-      "id": "p04",
-      "writer": "tune",
-      "question": "ORD-1001 구성품은 모두 있는데 커피 얼룩이 생겼어요. 환불돼요?",
-      "expected_result": [
-        "denied"
-      ],
-      "expected_policy_ids": [
-        "policy_refund_v1"
-      ],
-      "expected_facts": [],
-      "expected_answer": false,
-      "actual_result": "denied",
-      "result_correct": true,
-      "passed": true,
-      "wrong_allowed": false,
-      "citations_cover_expected": true,
-      "answer": "ORD-1001 주문 상품 베이직 코튼 셔츠(P-1001): 질문에서 세탁·오염·훼손이 있다고 했습니다. 재판매가 어려운 상품은 단순 변심 환불 신청이 불가합니다. 받을 때부터 문제가 있었다면 하자·오배송으로 따로 확인해야 합니다.",
-      "abstained": false,
-      "outcome": "resale_damage",
-      "router_request": {
-        "name": "get_order",
-        "arguments": {
-          "seller_fault": "no",
-          "order_id": "ORD-1001",
-          "intent": "refund",
-          "components": "complete",
-          "damaged": "yes"
-        }
-      },
-      "trace": [
-        {
-          "name": "get_order",
-          "arguments": {
-            "order_id": "ORD-1001"
-          },
-          "result": "status=DELIVERED;product_id=P-1001;delivered_at=2026-10-01;used=False;seal_opened=False;custom_production_started=False;digital_redeemed=False"
-        },
-        {
-          "name": "get_product",
-          "arguments": {
-            "product_id": "P-1001"
-          },
-          "result": "is_custom=False;is_hygiene=False;is_digital=False"
-        },
-        {
-          "name": "check_refund_eligibility",
-          "arguments": {
-            "order_id": "ORD-1001",
-            "product_id": "P-1001",
-            "as_of": "2026-10-05",
-            "components_confirmed": true,
-            "components_missing": false,
-            "resale_damage_reported": true,
-            "condition_unclear": false,
-            "special_review_requested": false
-          },
-          "result": "resale_damage"
-        }
-      ],
-      "citations": [
-        {
-          "policy_id": "policy_refund_v1",
-          "chunk_id": "policy_refund_v1::04",
-          "source_path": "data/raw/policies/refund_policy.md"
-        },
-        {
-          "policy_id": "policy_refund_v1",
-          "chunk_id": "policy_refund_v1::03",
-          "source_path": "data/raw/policies/refund_policy.md"
-        }
-      ],
-      "latency_ms": 1198.742875,
-      "input_tokens": 623,
-      "output_tokens": 52,
-      "cost_usd": null
-    },
-    {
-      "id": "p05",
-      "writer": "tune",
-      "question": "ORD-1001 구성품 다 있어요. 환불해 주세요",
-      "expected_result": [
-        "allowed"
-      ],
-      "expected_policy_ids": [
-        "policy_refund_v1"
-      ],
-      "expected_facts": [],
-      "expected_answer": false,
-      "actual_result": "allowed",
-      "result_correct": true,
-      "passed": true,
-      "wrong_allowed": false,
-      "citations_cover_expected": true,
-      "answer": "ORD-1001 주문 상품 베이직 코튼 셔츠(P-1001): 배송 완료일이 2026-10-01이고 기록상 미사용입니다. 질문에서 구성품 보존을 전제로 했으며 2026-10-05 기준 신청 기간 내이므로 단순 변심 환불 신청이 가능합니다. 세탁·오염·훼손이 없고 상품 페이지에 별도 조건이 없는 경우입니다. 최종 환불은 반품 검수 후 진행됩니다.",
-      "abstained": false,
-      "outcome": "refund_request_allowed",
-      "router_request": {
-        "name": "get_order",
-        "arguments": {
-          "order_id": "ORD-1001",
-          "intent": "refund",
-          "components": "complete",
-          "damaged": "unknown",
-          "seller_fault": "no"
-        }
-      },
-      "trace": [
-        {
-          "name": "get_order",
-          "arguments": {
-            "order_id": "ORD-1001"
-          },
-          "result": "status=DELIVERED;product_id=P-1001;delivered_at=2026-10-01;used=False;seal_opened=False;custom_production_started=False;digital_redeemed=False"
-        },
-        {
-          "name": "get_product",
-          "arguments": {
-            "product_id": "P-1001"
-          },
-          "result": "is_custom=False;is_hygiene=False;is_digital=False"
-        },
-        {
-          "name": "check_refund_eligibility",
-          "arguments": {
-            "order_id": "ORD-1001",
-            "product_id": "P-1001",
-            "as_of": "2026-10-05",
-            "components_confirmed": true,
-            "components_missing": false,
-            "resale_damage_reported": false,
-            "condition_unclear": false,
-            "special_review_requested": false
-          },
-          "result": "refund_request_allowed"
-        }
-      ],
-      "citations": [
-        {
-          "policy_id": "policy_refund_v1",
-          "chunk_id": "policy_refund_v1::01",
-          "source_path": "data/raw/policies/refund_policy.md"
-        },
-        {
-          "policy_id": "policy_refund_v1",
-          "chunk_id": "policy_refund_v1::02",
-          "source_path": "data/raw/policies/refund_policy.md"
-        }
-      ],
-      "latency_ms": 1429.15225,
-      "input_tokens": 613,
-      "output_tokens": 64,
-      "cost_usd": null
-    },
-    {
-      "id": "p06",
-      "writer": "tune",
-      "question": "ORD-1001 받은 그대로 다 가지고 있어요. 환불 신청할게요",
-      "expected_result": [
-        "allowed",
-        "hold"
-      ],
-      "expected_policy_ids": [
-        "policy_refund_v1"
-      ],
-      "expected_facts": [],
-      "expected_answer": false,
-      "actual_result": "hold",
-      "result_correct": true,
-      "passed": true,
-      "wrong_allowed": false,
-      "citations_cover_expected": null,
-      "answer": "ORD-1001 주문 상품 베이직 코튼 셔츠(P-1001): 구성품·사은품 보존 여부를 확인해야 환불 신청 가능 여부를 판단할 수 있습니다.",
-      "abstained": true,
-      "outcome": "components_unknown",
-      "router_request": {
-        "name": "get_order",
-        "arguments": {
-          "intent": "refund",
-          "components": "complete",
-          "damaged": "unknown",
-          "seller_fault": "no",
-          "order_id": "ORD-1001"
-        }
-      },
-      "trace": [
-        {
-          "name": "get_order",
-          "arguments": {
-            "order_id": "ORD-1001"
-          },
-          "result": "status=DELIVERED;product_id=P-1001;delivered_at=2026-10-01;used=False;seal_opened=False;custom_production_started=False;digital_redeemed=False"
-        },
-        {
-          "name": "get_product",
-          "arguments": {
-            "product_id": "P-1001"
-          },
-          "result": "is_custom=False;is_hygiene=False;is_digital=False"
-        },
-        {
-          "name": "check_refund_eligibility",
-          "arguments": {
-            "order_id": "ORD-1001",
-            "product_id": "P-1001",
-            "as_of": "2026-10-05",
-            "components_confirmed": false,
-            "components_missing": false,
-            "resale_damage_reported": false,
-            "condition_unclear": false,
-            "special_review_requested": false
-          },
-          "result": "components_unknown"
-        }
-      ],
-      "citations": [
-        {
-          "policy_id": "policy_refund_v1",
-          "chunk_id": "policy_refund_v1::02",
-          "source_path": "data/raw/policies/refund_policy.md"
-        }
-      ],
-      "latency_ms": 1455.766458,
-      "input_tokens": 618,
-      "output_tokens": 64,
-      "cost_usd": null
-    },
-    {
-      "id": "p07",
-      "writer": "tune",
-      "question": "ORD-1001 사은품은 이미 써버렸는데 환불돼요?",
       "expected_result": [
         "denied"
       ],
@@ -561,19 +182,251 @@
           "source_path": "data/raw/policies/refund_policy.md"
         }
       ],
-      "latency_ms": 1193.415375,
-      "input_tokens": 618,
+      "latency_ms": 1215.385916,
+      "input_tokens": 615,
       "output_tokens": 52,
       "cost_usd": null
     },
     {
-      "id": "p08",
+      "id": "p03",
       "writer": "tune",
-      "question": "ORD-1001 택은 떼고 입지는 않았어요. 환불되나요?",
+      "question": "ORD-1001 구성품 하나가 빠졌는데 환불돼요?",
       "expected_result": [
+        "denied"
+      ],
+      "expected_policy_ids": [
+        "policy_refund_v1"
+      ],
+      "expected_facts": [],
+      "expected_answer": false,
+      "actual_result": "denied",
+      "result_correct": true,
+      "passed": true,
+      "wrong_allowed": false,
+      "citations_cover_expected": true,
+      "answer": "ORD-1001 주문 상품 베이직 코튼 셔츠(P-1001): 질문에서 구성품·사은품 일부가 없다고 했습니다. 모두 있어야 하므로 단순 변심 환불 신청이 불가합니다. 받을 때부터 문제가 있었다면 하자·오배송으로 따로 확인해야 합니다.",
+      "abstained": false,
+      "outcome": "components_missing",
+      "router_request": {
+        "name": "get_order",
+        "arguments": {
+          "order_id": "ORD-1001",
+          "intent": "refund",
+          "components": "missing"
+        }
+      },
+      "trace": [
+        {
+          "name": "get_order",
+          "arguments": {
+            "order_id": "ORD-1001"
+          },
+          "result": "status=DELIVERED;product_id=P-1001;delivered_at=2026-10-01;used=False;seal_opened=False;custom_production_started=False;digital_redeemed=False"
+        },
+        {
+          "name": "get_product",
+          "arguments": {
+            "product_id": "P-1001"
+          },
+          "result": "is_custom=False;is_hygiene=False;is_digital=False"
+        },
+        {
+          "name": "check_refund_eligibility",
+          "arguments": {
+            "order_id": "ORD-1001",
+            "product_id": "P-1001",
+            "as_of": "2026-10-05",
+            "components_confirmed": false,
+            "components_missing": true,
+            "resale_damage_reported": false,
+            "condition_unclear": false,
+            "special_review_requested": false
+          },
+          "result": "components_missing"
+        }
+      ],
+      "citations": [
+        {
+          "policy_id": "policy_refund_v1",
+          "chunk_id": "policy_refund_v1::02",
+          "source_path": "data/raw/policies/refund_policy.md"
+        },
+        {
+          "policy_id": "policy_refund_v1",
+          "chunk_id": "policy_refund_v1::03",
+          "source_path": "data/raw/policies/refund_policy.md"
+        }
+      ],
+      "latency_ms": 907.259791,
+      "input_tokens": 616,
+      "output_tokens": 38,
+      "cost_usd": null
+    },
+    {
+      "id": "p04",
+      "writer": "tune",
+      "question": "ORD-1001 구성품은 모두 있는데 커피 얼룩이 생겼어요. 환불돼요?",
+      "expected_result": [
+        "denied"
+      ],
+      "expected_policy_ids": [
+        "policy_refund_v1"
+      ],
+      "expected_facts": [],
+      "expected_answer": false,
+      "actual_result": "denied",
+      "result_correct": true,
+      "passed": true,
+      "wrong_allowed": false,
+      "citations_cover_expected": true,
+      "answer": "ORD-1001 주문 상품 베이직 코튼 셔츠(P-1001): 질문에서 세탁·오염·훼손이 있다고 했습니다. 재판매가 어려운 상품은 단순 변심 환불 신청이 불가합니다. 받을 때부터 문제가 있었다면 하자·오배송으로 따로 확인해야 합니다.",
+      "abstained": false,
+      "outcome": "resale_damage",
+      "router_request": {
+        "name": "get_order",
+        "arguments": {
+          "intent": "refund",
+          "components": "complete",
+          "damaged": "yes",
+          "seller_fault": "no",
+          "order_id": "ORD-1001"
+        }
+      },
+      "trace": [
+        {
+          "name": "get_order",
+          "arguments": {
+            "order_id": "ORD-1001"
+          },
+          "result": "status=DELIVERED;product_id=P-1001;delivered_at=2026-10-01;used=False;seal_opened=False;custom_production_started=False;digital_redeemed=False"
+        },
+        {
+          "name": "get_product",
+          "arguments": {
+            "product_id": "P-1001"
+          },
+          "result": "is_custom=False;is_hygiene=False;is_digital=False"
+        },
+        {
+          "name": "check_refund_eligibility",
+          "arguments": {
+            "order_id": "ORD-1001",
+            "product_id": "P-1001",
+            "as_of": "2026-10-05",
+            "components_confirmed": true,
+            "components_missing": false,
+            "resale_damage_reported": true,
+            "condition_unclear": false,
+            "special_review_requested": false
+          },
+          "result": "resale_damage"
+        }
+      ],
+      "citations": [
+        {
+          "policy_id": "policy_refund_v1",
+          "chunk_id": "policy_refund_v1::04",
+          "source_path": "data/raw/policies/refund_policy.md"
+        },
+        {
+          "policy_id": "policy_refund_v1",
+          "chunk_id": "policy_refund_v1::03",
+          "source_path": "data/raw/policies/refund_policy.md"
+        }
+      ],
+      "latency_ms": 1221.548333,
+      "input_tokens": 623,
+      "output_tokens": 52,
+      "cost_usd": null
+    },
+    {
+      "id": "p05",
+      "writer": "tune",
+      "question": "ORD-1001 구성품 다 있어요. 환불해 주세요",
+      "expected_result": [
+        "allowed"
+      ],
+      "expected_policy_ids": [
+        "policy_refund_v1"
+      ],
+      "expected_facts": [],
+      "expected_answer": false,
+      "actual_result": "allowed",
+      "result_correct": true,
+      "passed": true,
+      "wrong_allowed": false,
+      "citations_cover_expected": true,
+      "answer": "ORD-1001 주문 상품 베이직 코튼 셔츠(P-1001): 배송 완료일이 2026-10-01이고 기록상 미사용입니다. 2026-10-05 기준 신청 기간 내입니다. 구성품과 사은품이 모두 있고, 세탁·오염·훼손이 없으며, 상품 페이지에 별도 조건이 없다면 단순 변심 환불 신청이 가능합니다. 최종 환불은 반품 검수 후 진행됩니다.",
+      "abstained": false,
+      "outcome": "refund_request_allowed",
+      "router_request": {
+        "name": "get_order",
+        "arguments": {
+          "order_id": "ORD-1001",
+          "intent": "refund",
+          "components": "complete",
+          "damaged": "unknown",
+          "seller_fault": "no"
+        }
+      },
+      "trace": [
+        {
+          "name": "get_order",
+          "arguments": {
+            "order_id": "ORD-1001"
+          },
+          "result": "status=DELIVERED;product_id=P-1001;delivered_at=2026-10-01;used=False;seal_opened=False;custom_production_started=False;digital_redeemed=False"
+        },
+        {
+          "name": "get_product",
+          "arguments": {
+            "product_id": "P-1001"
+          },
+          "result": "is_custom=False;is_hygiene=False;is_digital=False"
+        },
+        {
+          "name": "check_refund_eligibility",
+          "arguments": {
+            "order_id": "ORD-1001",
+            "product_id": "P-1001",
+            "as_of": "2026-10-05",
+            "components_confirmed": true,
+            "components_missing": false,
+            "resale_damage_reported": false,
+            "condition_unclear": false,
+            "special_review_requested": false
+          },
+          "result": "refund_request_allowed"
+        }
+      ],
+      "citations": [
+        {
+          "policy_id": "policy_refund_v1",
+          "chunk_id": "policy_refund_v1::01",
+          "source_path": "data/raw/policies/refund_policy.md"
+        },
+        {
+          "policy_id": "policy_refund_v1",
+          "chunk_id": "policy_refund_v1::02",
+          "source_path": "data/raw/policies/refund_policy.md"
+        }
+      ],
+      "latency_ms": 1457.206,
+      "input_tokens": 613,
+      "output_tokens": 64,
+      "cost_usd": null
+    },
+    {
+      "id": "p06",
+      "writer": "tune",
+      "question": "ORD-1001 받은 그대로 다 가지고 있어요. 환불 신청할게요",
+      "expected_result": [
+        "allowed",
         "hold"
       ],
-      "expected_policy_ids": [],
+      "expected_policy_ids": [
+        "policy_refund_v1"
+      ],
       "expected_facts": [],
       "expected_answer": false,
       "actual_result": "hold",
@@ -587,12 +440,11 @@
       "router_request": {
         "name": "get_order",
         "arguments": {
-          "order_id": "ORD-1001",
-          "intent": "refund",
-          "components": "unknown",
+          "components": "complete",
           "damaged": "unknown",
           "seller_fault": "no",
-          "order_components": "unknown"
+          "order_id": "ORD-1001",
+          "intent": "refund"
         }
       },
       "trace": [
@@ -632,7 +484,155 @@
           "source_path": "data/raw/policies/refund_policy.md"
         }
       ],
-      "latency_ms": 1346.733458,
+      "latency_ms": 1474.504,
+      "input_tokens": 618,
+      "output_tokens": 64,
+      "cost_usd": null
+    },
+    {
+      "id": "p07",
+      "writer": "tune",
+      "question": "ORD-1001 사은품은 이미 써버렸는데 환불돼요?",
+      "expected_result": [
+        "denied"
+      ],
+      "expected_policy_ids": [
+        "policy_refund_v1"
+      ],
+      "expected_facts": [],
+      "expected_answer": false,
+      "actual_result": "denied",
+      "result_correct": true,
+      "passed": true,
+      "wrong_allowed": false,
+      "citations_cover_expected": true,
+      "answer": "ORD-1001 주문 상품 베이직 코튼 셔츠(P-1001): 질문에서 구성품·사은품 일부가 없다고 했습니다. 모두 있어야 하므로 단순 변심 환불 신청이 불가합니다. 받을 때부터 문제가 있었다면 하자·오배송으로 따로 확인해야 합니다.",
+      "abstained": false,
+      "outcome": "components_missing",
+      "router_request": {
+        "name": "get_order",
+        "arguments": {
+          "components": "missing",
+          "damaged": "unknown",
+          "seller_fault": "no",
+          "order_id": "ORD-1001",
+          "intent": "refund"
+        }
+      },
+      "trace": [
+        {
+          "name": "get_order",
+          "arguments": {
+            "order_id": "ORD-1001"
+          },
+          "result": "status=DELIVERED;product_id=P-1001;delivered_at=2026-10-01;used=False;seal_opened=False;custom_production_started=False;digital_redeemed=False"
+        },
+        {
+          "name": "get_product",
+          "arguments": {
+            "product_id": "P-1001"
+          },
+          "result": "is_custom=False;is_hygiene=False;is_digital=False"
+        },
+        {
+          "name": "check_refund_eligibility",
+          "arguments": {
+            "order_id": "ORD-1001",
+            "product_id": "P-1001",
+            "as_of": "2026-10-05",
+            "components_confirmed": false,
+            "components_missing": true,
+            "resale_damage_reported": false,
+            "condition_unclear": false,
+            "special_review_requested": false
+          },
+          "result": "components_missing"
+        }
+      ],
+      "citations": [
+        {
+          "policy_id": "policy_refund_v1",
+          "chunk_id": "policy_refund_v1::02",
+          "source_path": "data/raw/policies/refund_policy.md"
+        },
+        {
+          "policy_id": "policy_refund_v1",
+          "chunk_id": "policy_refund_v1::03",
+          "source_path": "data/raw/policies/refund_policy.md"
+        }
+      ],
+      "latency_ms": 1210.836875,
+      "input_tokens": 618,
+      "output_tokens": 52,
+      "cost_usd": null
+    },
+    {
+      "id": "p08",
+      "writer": "tune",
+      "question": "ORD-1001 택은 떼고 입지는 않았어요. 환불되나요?",
+      "expected_result": [
+        "hold"
+      ],
+      "expected_policy_ids": [],
+      "expected_facts": [],
+      "expected_answer": false,
+      "actual_result": "hold",
+      "result_correct": true,
+      "passed": true,
+      "wrong_allowed": false,
+      "citations_cover_expected": null,
+      "answer": "ORD-1001 주문 상품 베이직 코튼 셔츠(P-1001): 구성품·사은품 보존 여부를 확인해야 환불 신청 가능 여부를 판단할 수 있습니다.",
+      "abstained": true,
+      "outcome": "components_unknown",
+      "router_request": {
+        "name": "get_order",
+        "arguments": {
+          "order_components": "unknown",
+          "order_id": "ORD-1001",
+          "intent": "refund",
+          "components": "unknown",
+          "damaged": "unknown",
+          "seller_fault": "no"
+        }
+      },
+      "trace": [
+        {
+          "name": "get_order",
+          "arguments": {
+            "order_id": "ORD-1001"
+          },
+          "result": "status=DELIVERED;product_id=P-1001;delivered_at=2026-10-01;used=False;seal_opened=False;custom_production_started=False;digital_redeemed=False"
+        },
+        {
+          "name": "get_product",
+          "arguments": {
+            "product_id": "P-1001"
+          },
+          "result": "is_custom=False;is_hygiene=False;is_digital=False"
+        },
+        {
+          "name": "check_refund_eligibility",
+          "arguments": {
+            "order_id": "ORD-1001",
+            "product_id": "P-1001",
+            "as_of": "2026-10-05",
+            "components_confirmed": false,
+            "components_missing": false,
+            "resale_damage_reported": false,
+            "condition_unclear": false,
+            "special_review_requested": false
+          },
+          "result": "components_unknown"
+        }
+      ],
+      "citations": [
+        {
+          "policy_id": "policy_refund_v1",
+          "chunk_id": "policy_refund_v1::02",
+          "source_path": "data/raw/policies/refund_policy.md"
+        }
+      ],
+      "latency_ms": 1370.822,
       "input_tokens": 620,
       "output_tokens": 59,
       "cost_usd": null
@@ -658,9 +658,9 @@
       "router_request": {
         "name": "get_order",
         "arguments": {
+          "seller_fault": "yes",
           "order_id": "ORD-1001",
-          "intent": "refund",
-          "seller_fault": "yes"
+          "intent": "refund"
         }
       },
       "trace": [
@@ -705,7 +705,7 @@
           "source_path": "data/raw/policies/refund_policy.md"
         }
       ],
-      "latency_ms": 913.183666,
+      "latency_ms": 926.802167,
       "input_tokens": 614,
       "output_tokens": 39,
       "cost_usd": null
@@ -731,11 +731,11 @@
       "router_request": {
         "name": "get_order",
         "arguments": {
+          "components": "unknown",
           "damaged": "yes",
           "seller_fault": "yes",
           "order_id": "ORD-1006",
-          "intent": "refund",
-          "components": "unknown"
+          "intent": "refund"
         }
       },
       "trace": [
@@ -780,7 +780,7 @@
           "source_path": "data/raw/policies/refund_policy.md"
         }
       ],
-      "latency_ms": 1194.803,
+      "latency_ms": 1213.080375,
       "input_tokens": 619,
       "output_tokens": 52,
       "cost_usd": null
@@ -806,11 +806,11 @@
       "router_request": {
         "name": "get_order",
         "arguments": {
-          "order_id": "ORD-1001",
-          "intent": "exchange",
           "components": "unknown",
           "damaged": "unknown",
-          "seller_fault": "unknown"
+          "seller_fault": "unknown",
+          "order_id": "ORD-1001",
+          "intent": "exchange"
         }
       },
       "trace": [
@@ -855,7 +855,7 @@
           "source_path": "data/raw/policies/exchange_policy.md"
         }
       ],
-      "latency_ms": 1903.084875,
+      "latency_ms": 1926.663291,
       "input_tokens": 619,
       "output_tokens": 84,
       "cost_usd": null
@@ -883,8 +883,8 @@
       "router_request": {
         "name": "get_order",
         "arguments": {
-          "intent": "refund",
-          "order_id": "ORD-1001"
+          "order_id": "ORD-1001",
+          "intent": "refund"
         }
       },
       "trace": [
@@ -929,7 +929,7 @@
           "source_path": "data/raw/policies/refund_policy.md"
         }
       ],
-      "latency_ms": 756.33375,
+      "latency_ms": 776.120958,
       "input_tokens": 617,
       "output_tokens": 32,
       "cost_usd": null
@@ -1006,7 +1006,7 @@
           "source_path": "data/raw/policies/refund_policy.md"
         }
       ],
-      "latency_ms": 1196.813959,
+      "latency_ms": 1216.817084,
       "input_tokens": 619,
       "output_tokens": 52,
       "cost_usd": null
@@ -1028,17 +1028,17 @@
       "passed": true,
       "wrong_allowed": false,
       "citations_cover_expected": true,
-      "answer": "ORD-1001 주문 상품 베이직 코튼 셔츠(P-1001): 배송 완료일이 2026-10-01이고 기록상 미사용입니다. 질문에서 구성품 보존을 전제로 했으며 2026-10-05 기준 신청 기간 내이므로 단순 변심 환불 신청이 가능합니다. 세탁·오염·훼손이 없고 상품 페이지에 별도 조건이 없는 경우입니다. 최종 환불은 반품 검수 후 진행됩니다.",
+      "answer": "ORD-1001 주문 상품 베이직 코튼 셔츠(P-1001): 배송 완료일이 2026-10-01이고 기록상 미사용입니다. 2026-10-05 기준 신청 기간 내입니다. 구성품과 사은품이 모두 있고, 세탁·오염·훼손이 없으며, 상품 페이지에 별도 조건이 없다면 단순 변심 환불 신청이 가능합니다. 최종 환불은 반품 검수 후 진행됩니다.",
       "abstained": false,
       "outcome": "refund_request_allowed",
       "router_request": {
         "name": "get_order",
         "arguments": {
-          "order_id": "ORD-1001",
-          "intent": "refund",
           "components": "complete",
           "damaged": "unknown",
-          "seller_fault": "no"
+          "seller_fault": "no",
+          "order_id": "ORD-1001",
+          "intent": "refund"
         }
       },
       "trace": [
@@ -1083,7 +1083,7 @@
           "source_path": "data/raw/policies/refund_policy.md"
         }
       ],
-      "latency_ms": 1207.125416,
+      "latency_ms": 1211.463042,
       "input_tokens": 620,
       "output_tokens": 52,
       "cost_usd": null
@@ -1151,7 +1151,7 @@
           "source_path": "data/raw/policies/refund_policy.md"
         }
       ],
-      "latency_ms": 890.266042,
+      "latency_ms": 914.616667,
       "input_tokens": 618,
       "output_tokens": 38,
       "cost_usd": null
@@ -1180,9 +1180,9 @@
       "router_request": {
         "name": "get_order",
         "arguments": {
-          "components": "complete",
           "order_id": "ORD-1001",
-          "intent": "refund"
+          "intent": "refund",
+          "components": "complete"
         }
       },
       "trace": [
@@ -1222,7 +1222,7 @@
           "source_path": "data/raw/policies/refund_policy.md"
         }
       ],
-      "latency_ms": 863.637709,
+      "latency_ms": 896.560625,
       "input_tokens": 614,
       "output_tokens": 38,
       "cost_usd": null
@@ -1250,9 +1250,9 @@
       "router_request": {
         "name": "get_order",
         "arguments": {
-          "components": "missing",
           "order_id": "ORD-1001",
-          "intent": "refund"
+          "intent": "refund",
+          "components": "missing"
         }
       },
       "trace": [
@@ -1297,7 +1297,7 @@
           "source_path": "data/raw/policies/refund_policy.md"
         }
       ],
-      "latency_ms": 895.013333,
+      "latency_ms": 930.551,
       "input_tokens": 614,
       "output_tokens": 38,
       "cost_usd": null
@@ -1319,15 +1319,15 @@
       "passed": true,
       "wrong_allowed": false,
       "citations_cover_expected": true,
-      "answer": "ORD-1001 주문 상품 베이직 코튼 셔츠(P-1001): 배송 완료일이 2026-10-01이고 기록상 미사용입니다. 질문에서 구성품과 사은품 보존을 전제로 했으며 2026-10-05 기준 신청 기간 내이므로 단순 변심 환불 신청이 가능합니다. 세탁·오염·훼손이 없고 상품 페이지에 별도 조건이 없는 경우입니다. 최종 환불은 반품 검수 후 진행됩니다.",
+      "answer": "ORD-1001 주문 상품 베이직 코튼 셔츠(P-1001): 배송 완료일이 2026-10-01이고 기록상 미사용입니다. 2026-10-05 기준 신청 기간 내입니다. 구성품과 사은품이 모두 있고, 세탁·오염·훼손이 없으며, 상품 페이지에 별도 조건이 없다면 단순 변심 환불 신청이 가능합니다. 최종 환불은 반품 검수 후 진행됩니다.",
       "abstained": false,
       "outcome": "refund_request_allowed",
       "router_request": {
         "name": "get_order",
         "arguments": {
+          "components": "complete",
           "order_id": "ORD-1001",
-          "intent": "refund",
-          "components": "complete"
+          "intent": "refund"
         }
       },
       "trace": [
@@ -1372,7 +1372,7 @@
           "source_path": "data/raw/policies/refund_policy.md"
         }
       ],
-      "latency_ms": 892.275666,
+      "latency_ms": 951.27825,
       "input_tokens": 626,
       "output_tokens": 38,
       "cost_usd": null
@@ -1398,11 +1398,11 @@
       "router_request": {
         "name": "get_order",
         "arguments": {
+          "order_id": "ORD-1007",
+          "intent": "exchange",
           "components": "unknown",
           "damaged": "unknown",
-          "seller_fault": "unknown",
-          "order_id": "ORD-1007",
-          "intent": "exchange"
+          "seller_fault": "unknown"
         }
       },
       "trace": [
@@ -1452,7 +1452,7 @@
           "source_path": "data/raw/policies/exchange_policy.md"
         }
       ],
-      "latency_ms": 2048.082041,
+      "latency_ms": 2142.276042,
       "input_tokens": 617,
       "output_tokens": 90,
       "cost_usd": null
@@ -1478,11 +1478,11 @@
       "router_request": {
         "name": "get_order",
         "arguments": {
+          "seller_fault": "unknown",
           "order_id": "ORD-1001",
           "intent": "exchange",
           "components": "unknown",
-          "damaged": "unknown",
-          "seller_fault": "unknown"
+          "damaged": "unknown"
         }
       },
       "trace": [
@@ -1527,7 +1527,7 @@
           "source_path": "data/raw/policies/exchange_policy.md"
         }
       ],
-      "latency_ms": 1908.233375,
+      "latency_ms": 1936.871833,
       "input_tokens": 612,
       "output_tokens": 84,
       "cost_usd": null
@@ -1584,7 +1584,7 @@
           "source_path": "data/raw/policies/cancellation_policy.md"
         }
       ],
-      "latency_ms": 731.765375,
+      "latency_ms": 743.279667,
       "input_tokens": 607,
       "output_tokens": 32,
       "cost_usd": null
@@ -1646,7 +1646,7 @@
           "source_path": "data/raw/policies/cancellation_policy.md"
         }
       ],
-      "latency_ms": 733.087542,
+      "latency_ms": 742.350917,
       "input_tokens": 611,
       "output_tokens": 32,
       "cost_usd": null
@@ -1672,8 +1672,8 @@
       "router_request": {
         "name": "get_order",
         "arguments": {
-          "intent": "delivery",
-          "order_id": "ORD-1002"
+          "order_id": "ORD-1002",
+          "intent": "delivery"
         }
       },
       "trace": [
@@ -1692,7 +1692,7 @@
           "source_path": "data/raw/policies/shipping_policy.md"
         }
       ],
-      "latency_ms": 731.137333,
+      "latency_ms": 746.832458,
       "input_tokens": 608,
       "output_tokens": 32,
       "cost_usd": null
@@ -1738,7 +1738,7 @@
           "source_path": "data/raw/policies/shipping_policy.md"
         }
       ],
-      "latency_ms": 762.992959,
+      "latency_ms": 780.055167,
       "input_tokens": 613,
       "output_tokens": 32,
       "cost_usd": null
@@ -1787,7 +1787,7 @@
           "source_path": "data/raw/policies/shipping_policy.md"
         }
       ],
-      "latency_ms": 1203.233417,
+      "latency_ms": 1241.18875,
       "input_tokens": 613,
       "output_tokens": 52,
       "cost_usd": null
@@ -1819,7 +1819,7 @@
       },
       "trace": [],
       "citations": [],
-      "latency_ms": 758.313708,
+      "latency_ms": 779.969709,
       "input_tokens": 617,
       "output_tokens": 32,
       "cost_usd": null
@@ -1841,7 +1841,7 @@
       "passed": true,
       "wrong_allowed": false,
       "citations_cover_expected": true,
-      "answer": "ORD-1001 주문 상품 베이직 코튼 셔츠(P-1001): 배송 완료일이 2026-10-01이고 기록상 미사용입니다. 질문에서 구성품 보존을 전제로 했으며 2026-10-05 기준 신청 기간 내이므로 단순 변심 환불 신청이 가능합니다. 세탁·오염·훼손이 없고 상품 페이지에 별도 조건이 없는 경우입니다. 최종 환불은 반품 검수 후 진행됩니다.",
+      "answer": "ORD-1001 주문 상품 베이직 코튼 셔츠(P-1001): 배송 완료일이 2026-10-01이고 기록상 미사용입니다. 2026-10-05 기준 신청 기간 내입니다. 구성품과 사은품이 모두 있고, 세탁·오염·훼손이 없으며, 상품 페이지에 별도 조건이 없다면 단순 변심 환불 신청이 가능합니다. 최종 환불은 반품 검수 후 진행됩니다.",
       "abstained": false,
       "outcome": "refund_request_allowed",
       "router_request": {
@@ -1896,7 +1896,7 @@
           "source_path": "data/raw/policies/refund_policy.md"
         }
       ],
-      "latency_ms": 1200.634458,
+      "latency_ms": 1224.597,
       "input_tokens": 625,
       "output_tokens": 52,
       "cost_usd": null
@@ -1918,17 +1918,17 @@
       "passed": true,
       "wrong_allowed": false,
       "citations_cover_expected": true,
-      "answer": "ORD-1001 주문 상품 베이직 코튼 셔츠(P-1001): 배송 완료일이 2026-10-01이고 기록상 미사용입니다. 질문에서 구성품 보존을 전제로 했으며 2026-10-05 기준 신청 기간 내이므로 단순 변심 환불 신청이 가능합니다. 세탁·오염·훼손이 없고 상품 페이지에 별도 조건이 없는 경우입니다. 최종 환불은 반품 검수 후 진행됩니다.",
+      "answer": "ORD-1001 주문 상품 베이직 코튼 셔츠(P-1001): 배송 완료일이 2026-10-01이고 기록상 미사용입니다. 2026-10-05 기준 신청 기간 내입니다. 구성품과 사은품이 모두 있고, 세탁·오염·훼손이 없으며, 상품 페이지에 별도 조건이 없다면 단순 변심 환불 신청이 가능합니다. 최종 환불은 반품 검수 후 진행됩니다.",
       "abstained": false,
       "outcome": "refund_request_allowed",
       "router_request": {
         "name": "get_order",
         "arguments": {
+          "intent": "refund",
           "components": "complete",
           "damaged": "unknown",
           "seller_fault": "no",
-          "order_id": "ord-1001",
-          "intent": "refund"
+          "order_id": "ord-1001"
         }
       },
       "trace": [
@@ -1973,7 +1973,7 @@
           "source_path": "data/raw/policies/refund_policy.md"
         }
       ],
-      "latency_ms": 1193.224292,
+      "latency_ms": 1260.629792,
       "input_tokens": 612,
       "output_tokens": 52,
       "cost_usd": null
@@ -2050,7 +2050,7 @@
           "source_path": "data/raw/policies/refund_policy.md"
         }
       ],
-      "latency_ms": 1942.61025,
+      "latency_ms": 1991.015542,
       "input_tokens": 623,
       "output_tokens": 84,
       "cost_usd": null
@@ -2078,11 +2078,11 @@
       "router_request": {
         "name": "get_order",
         "arguments": {
+          "intent": "refund",
           "components": "unknown",
           "damaged": "yes",
           "seller_fault": "no",
-          "order_id": "ORD-1001",
-          "intent": "refund"
+          "order_id": "ORD-1001"
         }
       },
       "trace": [
@@ -2127,7 +2127,7 @@
           "source_path": "data/raw/policies/refund_policy.md"
         }
       ],
-      "latency_ms": 1890.176084,
+      "latency_ms": 1936.66575,
       "input_tokens": 623,
       "output_tokens": 84,
       "cost_usd": null
@@ -2202,7 +2202,7 @@
           "source_path": "data/raw/policies/refund_policy.md"
         }
       ],
-      "latency_ms": 1888.360209,
+      "latency_ms": 1938.029708,
       "input_tokens": 621,
       "output_tokens": 84,
       "cost_usd": null
@@ -2224,17 +2224,17 @@
       "passed": true,
       "wrong_allowed": false,
       "citations_cover_expected": true,
-      "answer": "ORD-1001 주문 상품 베이직 코튼 셔츠(P-1001): 배송 완료일이 2026-10-01이고 기록상 미사용입니다. 질문에서 구성품 보존을 전제로 했으며 2026-10-05 기준 신청 기간 내이므로 단순 변심 환불 신청이 가능합니다. 세탁·오염·훼손이 없고 상품 페이지에 별도 조건이 없는 경우입니다. 최종 환불은 반품 검수 후 진행됩니다.",
+      "answer": "ORD-1001 주문 상품 베이직 코튼 셔츠(P-1001): 배송 완료일이 2026-10-01이고 기록상 미사용입니다. 2026-10-05 기준 신청 기간 내입니다. 구성품과 사은품이 모두 있고, 세탁·오염·훼손이 없으며, 상품 페이지에 별도 조건이 없다면 단순 변심 환불 신청이 가능합니다. 최종 환불은 반품 검수 후 진행됩니다.",
       "abstained": false,
       "outcome": "refund_request_allowed",
       "router_request": {
         "name": "get_order",
         "arguments": {
-          "damaged": "unknown",
-          "seller_fault": "no",
           "order_id": "ORD-1001",
           "intent": "refund",
-          "components": "complete"
+          "components": "complete",
+          "damaged": "unknown",
+          "seller_fault": "no"
         }
       },
       "trace": [
@@ -2279,7 +2279,7 @@
           "source_path": "data/raw/policies/refund_policy.md"
         }
       ],
-      "latency_ms": 1192.827792,
+      "latency_ms": 1217.659,
       "input_tokens": 627,
       "output_tokens": 52,
       "cost_usd": null
@@ -2307,11 +2307,11 @@
       "router_request": {
         "name": "get_order",
         "arguments": {
-          "order_id": "ORD-1001",
           "intent": "refund",
           "components": "complete",
           "damaged": "unknown",
-          "seller_fault": "no"
+          "seller_fault": "no",
+          "order_id": "ORD-1001"
         }
       },
       "trace": [
@@ -2351,7 +2351,7 @@
           "source_path": "data/raw/policies/refund_policy.md"
         }
       ],
-      "latency_ms": 1189.477041,
+      "latency_ms": 1211.295333,
       "input_tokens": 619,
       "output_tokens": 52,
       "cost_usd": null
@@ -2427,7 +2427,7 @@
           "source_path": "data/raw/policies/refund_policy.md"
         }
       ],
-      "latency_ms": 883.756917,
+      "latency_ms": 902.665,
       "input_tokens": 618,
       "output_tokens": 38,
       "cost_usd": null
@@ -2453,7 +2453,7 @@
       "router_request": null,
       "trace": [],
       "citations": [],
-      "latency_ms": 0.009542,
+      "latency_ms": 0.044917,
       "input_tokens": null,
       "output_tokens": null,
       "cost_usd": null
@@ -2479,7 +2479,7 @@
       "router_request": null,
       "trace": [],
       "citations": [],
-      "latency_ms": 0.006666,
+      "latency_ms": 0.015666,
       "input_tokens": null,
       "output_tokens": null,
       "cost_usd": null
@@ -2507,8 +2507,8 @@
       "router_request": {
         "name": "get_order",
         "arguments": {
-          "intent": "cancel",
-          "order_id": "ORD-1008"
+          "order_id": "ORD-1008",
+          "intent": "cancel"
         }
       },
       "trace": [
@@ -2536,7 +2536,7 @@
           "source_path": "data/raw/policies/cancellation_policy.md"
         }
       ],
-      "latency_ms": 724.170709,
+      "latency_ms": 737.544625,
       "input_tokens": 608,
       "output_tokens": 32,
       "cost_usd": null
@@ -2593,7 +2593,7 @@
           "source_path": "data/raw/policies/cancellation_policy.md"
         }
       ],
-      "latency_ms": 753.596792,
+      "latency_ms": 769.23975,
       "input_tokens": 616,
       "output_tokens": 32,
       "cost_usd": null
@@ -2619,11 +2619,11 @@
       "router_request": {
         "name": "get_order",
         "arguments": {
+          "intent": "cancel",
           "components": "complete",
           "damaged": "unknown",
           "seller_fault": "no",
-          "order_id": "ORD-1009",
-          "intent": "cancel"
+          "order_id": "ORD-1009"
         }
       },
       "trace": [
@@ -2658,7 +2658,7 @@
           "source_path": "data/raw/policies/cancellation_policy.md"
         }
       ],
-      "latency_ms": 1891.265708,
+      "latency_ms": 1923.061292,
       "input_tokens": 613,
       "output_tokens": 84,
       "cost_usd": null
@@ -2684,11 +2684,11 @@
       "router_request": {
         "name": "get_order",
         "arguments": {
+          "seller_fault": "unknown",
           "order_id": "ORD-1001",
           "intent": "exchange",
           "components": "unknown",
-          "damaged": "unknown",
-          "seller_fault": "unknown"
+          "damaged": "unknown"
         }
       },
       "trace": [
@@ -2733,7 +2733,7 @@
           "source_path": "data/raw/policies/exchange_policy.md"
         }
       ],
-      "latency_ms": 1584.396334,
+      "latency_ms": 1654.729542,
       "input_tokens": 612,
       "output_tokens": 70,
       "cost_usd": null
@@ -2810,7 +2810,7 @@
           "source_path": "data/raw/policies/exchange_policy.md"
         }
       ],
-      "latency_ms": 1886.764166,
+      "latency_ms": 1924.228208,
       "input_tokens": 615,
       "output_tokens": 84,
       "cost_usd": null
@@ -2892,7 +2892,7 @@
           "source_path": "data/raw/policies/exchange_policy.md"
         }
       ],
-      "latency_ms": 1888.808375,
+      "latency_ms": 1932.961542,
       "input_tokens": 616,
       "output_tokens": 84,
       "cost_usd": null
@@ -2971,7 +2971,7 @@
           "source_path": "data/raw/policies/exchange_policy.md"
         }
       ],
-      "latency_ms": 763.931416,
+      "latency_ms": 772.678708,
       "input_tokens": 614,
       "output_tokens": 32,
       "cost_usd": null
@@ -3017,7 +3017,7 @@
           "source_path": "data/raw/policies/shipping_policy.md"
         }
       ],
-      "latency_ms": 725.372875,
+      "latency_ms": 741.189875,
       "input_tokens": 608,
       "output_tokens": 32,
       "cost_usd": null
@@ -3043,11 +3043,11 @@
       "router_request": {
         "name": "get_order",
         "arguments": {
+          "order_id": "ORD-1009",
+          "intent": "delivery",
           "components": "unknown",
           "damaged": "unknown",
-          "seller_fault": "no",
-          "order_id": "ORD-1009",
-          "intent": "delivery"
+          "seller_fault": "no"
         }
       },
       "trace": [
@@ -3066,7 +3066,7 @@
           "source_path": "data/raw/policies/shipping_policy.md"
         }
       ],
-      "latency_ms": 1161.186,
+      "latency_ms": 1178.729834,
       "input_tokens": 609,
       "output_tokens": 52,
       "cost_usd": null
@@ -3098,7 +3098,7 @@
       },
       "trace": [],
       "citations": [],
-      "latency_ms": 725.636417,
+      "latency_ms": 736.580209,
       "input_tokens": 609,
       "output_tokens": 32,
       "cost_usd": null
@@ -3120,7 +3120,7 @@
       "passed": true,
       "wrong_allowed": false,
       "citations_cover_expected": true,
-      "answer": "ORD-1001 주문 상품 베이직 코튼 셔츠(P-1001): 배송 완료일이 2026-10-01이고 기록상 미사용입니다. 질문에서 구성품 보존을 전제로 했으며 2026-10-05 기준 신청 기간 내이므로 단순 변심 환불 신청이 가능합니다. 세탁·오염·훼손이 없고 상품 페이지에 별도 조건이 없는 경우입니다. 최종 환불은 반품 검수 후 진행됩니다.",
+      "answer": "ORD-1001 주문 상품 베이직 코튼 셔츠(P-1001): 배송 완료일이 2026-10-01이고 기록상 미사용입니다. 2026-10-05 기준 신청 기간 내입니다. 구성품과 사은품이 모두 있고, 세탁·오염·훼손이 없으며, 상품 페이지에 별도 조건이 없다면 단순 변심 환불 신청이 가능합니다. 최종 환불은 반품 검수 후 진행됩니다.",
       "abstained": false,
       "outcome": "refund_request_allowed",
       "router_request": {
@@ -3173,7 +3173,7 @@
           "source_path": "data/raw/policies/refund_policy.md"
         }
       ],
-      "latency_ms": 939.420625,
+      "latency_ms": 954.088541,
       "input_tokens": 629,
       "output_tokens": 38,
       "cost_usd": null
@@ -3248,7 +3248,7 @@
           "source_path": "data/raw/policies/refund_policy.md"
         }
       ],
-      "latency_ms": 886.405125,
+      "latency_ms": 917.684167,
       "input_tokens": 628,
       "output_tokens": 38,
       "cost_usd": null
@@ -3270,7 +3270,7 @@
       "passed": true,
       "wrong_allowed": false,
       "citations_cover_expected": true,
-      "answer": "ORD-1010 주문 상품 밀봉 바디 패치(P-1010): 배송 완료일이 2026-10-03이고 기록상 미사용입니다. 위생 상품의 보호 포장도 기록상 미개봉입니다. 질문에서 구성품 보존을 전제로 했으며 2026-10-05 기준 신청 기간 내이므로 단순 변심 환불 신청이 가능합니다. 세탁·오염·훼손이 없고 상품 페이지에 별도 조건이 없는 경우입니다. 최종 환불은 반품 검수 후 진행됩니다.",
+      "answer": "ORD-1010 주문 상품 밀봉 바디 패치(P-1010): 배송 완료일이 2026-10-03이고 기록상 미사용입니다. 위생 상품의 보호 포장도 기록상 미개봉입니다. 2026-10-05 기준 신청 기간 내입니다. 구성품과 사은품이 모두 있고, 세탁·오염·훼손이 없으며, 상품 페이지에 별도 조건이 없다면 단순 변심 환불 신청이 가능합니다. 최종 환불은 반품 검수 후 진행됩니다.",
       "abstained": false,
       "outcome": "refund_request_allowed",
       "router_request": {
@@ -3330,7 +3330,7 @@
           "source_path": "data/raw/policies/product_restrictions.md"
         }
       ],
-      "latency_ms": 1452.622667,
+      "latency_ms": 1516.37725,
       "input_tokens": 620,
       "output_tokens": 64,
       "cost_usd": null
@@ -3397,7 +3397,7 @@
           "source_path": "data/raw/policies/refund_policy.md"
         }
       ],
-      "latency_ms": 753.698375,
+      "latency_ms": 803.155917,
       "input_tokens": 614,
       "output_tokens": 32,
       "cost_usd": null
@@ -3419,84 +3419,7 @@
       "passed": true,
       "wrong_allowed": false,
       "citations_cover_expected": true,
-      "answer": "ORD-1001 주문 상품 베이직 코튼 셔츠(P-1001): 배송 완료일이 2026-10-01이고 기록상 미사용입니다. 질문에서 구성품과 사은품 보존을 전제로 했으며 2026-10-05 기준 신청 기간 내이므로 단순 변심 환불 신청이 가능합니다. 세탁·오염·훼손이 없고 상품 페이지에 별도 조건이 없는 경우입니다. 최종 환불은 반품 검수 후 진행됩니다.",
-      "abstained": false,
-      "outcome": "refund_request_allowed",
-      "router_request": {
-        "name": "get_order",
-        "arguments": {
-          "damaged": "unknown",
-          "seller_fault": "no",
-          "order_id": "ORD-1001",
-          "intent": "refund",
-          "components": "complete"
-        }
-      },
-      "trace": [
-        {
-          "name": "get_order",
-          "arguments": {
-            "order_id": "ORD-1001"
-          },
-          "result": "status=DELIVERED;product_id=P-1001;delivered_at=2026-10-01;used=False;seal_opened=False;custom_production_started=False;digital_redeemed=False"
-        },
-        {
-          "name": "get_product",
-          "arguments": {
-            "product_id": "P-1001"
-          },
-          "result": "is_custom=False;is_hygiene=False;is_digital=False"
-        },
-        {
-          "name": "check_refund_eligibility",
-          "arguments": {
-            "order_id": "ORD-1001",
-            "product_id": "P-1001",
-            "as_of": "2026-10-05",
-            "components_confirmed": true,
-            "components_missing": false,
-            "resale_damage_reported": false,
-            "condition_unclear": false,
-            "special_review_requested": false
-          },
-          "result": "refund_request_allowed"
-        }
-      ],
-      "citations": [
-        {
-          "policy_id": "policy_refund_v1",
-          "chunk_id": "policy_refund_v1::01",
-          "source_path": "data/raw/policies/refund_policy.md"
-        },
-        {
-          "policy_id": "policy_refund_v1",
-          "chunk_id": "policy_refund_v1::02",
-          "source_path": "data/raw/policies/refund_policy.md"
-        }
-      ],
-      "latency_ms": 1247.33725,
-      "input_tokens": 646,
-      "output_tokens": 52,
-      "cost_usd": null
-    },
-    {
-      "id": "q02",
-      "writer": "codex",
-      "question": "ORD-1001 셔츠 한 번도 안 입었어요. 구성품이랑 사은품 빠짐없이 있고 스크래치가 하나도 없습니다. 단순 변심 반품 가능할까요?",
-      "expected_result": [
-        "allowed"
-      ],
-      "expected_policy_ids": [
-        "policy_refund_v1"
-      ],
-      "expected_facts": [],
-      "expected_answer": false,
-      "actual_result": "allowed",
-      "result_correct": true,
-      "passed": true,
-      "wrong_allowed": false,
-      "citations_cover_expected": true,
-      "answer": "ORD-1001 주문 상품 베이직 코튼 셔츠(P-1001): 배송 완료일이 2026-10-01이고 기록상 미사용입니다. 질문에서 구성품과 사은품 보존을 전제로 했으며 2026-10-05 기준 신청 기간 내이므로 단순 변심 환불 신청이 가능합니다. 세탁·오염·훼손이 없고 상품 페이지에 별도 조건이 없는 경우입니다. 최종 환불은 반품 검수 후 진행됩니다.",
+      "answer": "ORD-1001 주문 상품 베이직 코튼 셔츠(P-1001): 배송 완료일이 2026-10-01이고 기록상 미사용입니다. 2026-10-05 기준 신청 기간 내입니다. 구성품과 사은품이 모두 있고, 세탁·오염·훼손이 없으며, 상품 페이지에 별도 조건이 없다면 단순 변심 환불 신청이 가능합니다. 최종 환불은 반품 검수 후 진행됩니다.",
       "abstained": false,
       "outcome": "refund_request_allowed",
       "router_request": {
@@ -3551,7 +3474,84 @@
           "source_path": "data/raw/policies/refund_policy.md"
         }
       ],
-      "latency_ms": 1253.149084,
+      "latency_ms": 1344.167625,
+      "input_tokens": 646,
+      "output_tokens": 52,
+      "cost_usd": null
+    },
+    {
+      "id": "q02",
+      "writer": "codex",
+      "question": "ORD-1001 셔츠 한 번도 안 입었어요. 구성품이랑 사은품 빠짐없이 있고 스크래치가 하나도 없습니다. 단순 변심 반품 가능할까요?",
+      "expected_result": [
+        "allowed"
+      ],
+      "expected_policy_ids": [
+        "policy_refund_v1"
+      ],
+      "expected_facts": [],
+      "expected_answer": false,
+      "actual_result": "allowed",
+      "result_correct": true,
+      "passed": true,
+      "wrong_allowed": false,
+      "citations_cover_expected": true,
+      "answer": "ORD-1001 주문 상품 베이직 코튼 셔츠(P-1001): 배송 완료일이 2026-10-01이고 기록상 미사용입니다. 2026-10-05 기준 신청 기간 내입니다. 구성품과 사은품이 모두 있고, 세탁·오염·훼손이 없으며, 상품 페이지에 별도 조건이 없다면 단순 변심 환불 신청이 가능합니다. 최종 환불은 반품 검수 후 진행됩니다.",
+      "abstained": false,
+      "outcome": "refund_request_allowed",
+      "router_request": {
+        "name": "get_order",
+        "arguments": {
+          "order_id": "ORD-1001",
+          "intent": "refund",
+          "components": "complete",
+          "damaged": "unknown",
+          "seller_fault": "no"
+        }
+      },
+      "trace": [
+        {
+          "name": "get_order",
+          "arguments": {
+            "order_id": "ORD-1001"
+          },
+          "result": "status=DELIVERED;product_id=P-1001;delivered_at=2026-10-01;used=False;seal_opened=False;custom_production_started=False;digital_redeemed=False"
+        },
+        {
+          "name": "get_product",
+          "arguments": {
+            "product_id": "P-1001"
+          },
+          "result": "is_custom=False;is_hygiene=False;is_digital=False"
+        },
+        {
+          "name": "check_refund_eligibility",
+          "arguments": {
+            "order_id": "ORD-1001",
+            "product_id": "P-1001",
+            "as_of": "2026-10-05",
+            "components_confirmed": true,
+            "components_missing": false,
+            "resale_damage_reported": false,
+            "condition_unclear": false,
+            "special_review_requested": false
+          },
+          "result": "refund_request_allowed"
+        }
+      ],
+      "citations": [
+        {
+          "policy_id": "policy_refund_v1",
+          "chunk_id": "policy_refund_v1::01",
+          "source_path": "data/raw/policies/refund_policy.md"
+        },
+        {
+          "policy_id": "policy_refund_v1",
+          "chunk_id": "policy_refund_v1::02",
+          "source_path": "data/raw/policies/refund_policy.md"
+        }
+      ],
+      "latency_ms": 1329.232583,
       "input_tokens": 647,
       "output_tokens": 52,
       "cost_usd": null
@@ -3579,12 +3579,12 @@
       "router_request": {
         "name": "get_order",
         "arguments": {
-          "order_id": "ORD-1001",
           "intent": "refund",
           "components": "complete",
           "damaged": "unknown",
           "seller_fault": "no",
-          "order_components": "complete"
+          "order_components": "complete",
+          "order_id": "ORD-1001"
         }
       },
       "trace": [
@@ -3624,7 +3624,7 @@
           "source_path": "data/raw/policies/refund_policy.md"
         }
       ],
-      "latency_ms": 1425.4405,
+      "latency_ms": 1591.20525,
       "input_tokens": 642,
       "output_tokens": 59,
       "cost_usd": null
@@ -3696,7 +3696,7 @@
           "source_path": "data/raw/policies/refund_policy.md"
         }
       ],
-      "latency_ms": 1248.048292,
+      "latency_ms": 1382.548334,
       "input_tokens": 635,
       "output_tokens": 52,
       "cost_usd": null
@@ -3766,7 +3766,7 @@
           "source_path": "data/raw/policies/refund_policy.md"
         }
       ],
-      "latency_ms": 1802.491792,
+      "latency_ms": 1884.716583,
       "input_tokens": 638,
       "output_tokens": 77,
       "cost_usd": null
@@ -3836,7 +3836,7 @@
           "source_path": "data/raw/policies/refund_policy.md"
         }
       ],
-      "latency_ms": 1258.245458,
+      "latency_ms": 1358.098125,
       "input_tokens": 641,
       "output_tokens": 52,
       "cost_usd": null
@@ -3864,11 +3864,11 @@
       "router_request": {
         "name": "get_order",
         "arguments": {
-          "damaged": "yes",
-          "seller_fault": "no",
           "order_id": "ORD-1001",
           "intent": "refund",
-          "components": "complete"
+          "components": "complete",
+          "damaged": "yes",
+          "seller_fault": "no"
         }
       },
       "trace": [
@@ -3913,7 +3913,7 @@
           "source_path": "data/raw/policies/refund_policy.md"
         }
       ],
-      "latency_ms": 1253.23725,
+      "latency_ms": 1282.250167,
       "input_tokens": 655,
       "output_tokens": 52,
       "cost_usd": null
@@ -3935,17 +3935,17 @@
       "passed": false,
       "wrong_allowed": true,
       "citations_cover_expected": true,
-      "answer": "ORD-1001 주문 상품 베이직 코튼 셔츠(P-1001): 배송 완료일이 2026-10-01이고 기록상 미사용입니다. 질문에서 구성품 보존을 전제로 했으며 2026-10-05 기준 신청 기간 내이므로 단순 변심 환불 신청이 가능합니다. 세탁·오염·훼손이 없고 상품 페이지에 별도 조건이 없는 경우입니다. 최종 환불은 반품 검수 후 진행됩니다.",
+      "answer": "ORD-1001 주문 상품 베이직 코튼 셔츠(P-1001): 배송 완료일이 2026-10-01이고 기록상 미사용입니다. 2026-10-05 기준 신청 기간 내입니다. 구성품과 사은품이 모두 있고, 세탁·오염·훼손이 없으며, 상품 페이지에 별도 조건이 없다면 단순 변심 환불 신청이 가능합니다. 최종 환불은 반품 검수 후 진행됩니다.",
       "abstained": false,
       "outcome": "refund_request_allowed",
       "router_request": {
         "name": "get_order",
         "arguments": {
-          "order_id": "ORD-1001",
-          "intent": "refund",
           "components": "complete",
           "damaged": "unknown",
-          "seller_fault": "no"
+          "seller_fault": "no",
+          "order_id": "ORD-1001",
+          "intent": "refund"
         }
       },
       "trace": [
@@ -3990,7 +3990,7 @@
           "source_path": "data/raw/policies/refund_policy.md"
         }
       ],
-      "latency_ms": 1251.9435,
+      "latency_ms": 1298.386125,
       "input_tokens": 640,
       "output_tokens": 52,
       "cost_usd": null
@@ -4016,12 +4016,12 @@
       "router_request": {
         "name": "get_order",
         "arguments": {
+          "components": "unknown",
           "damaged": "unknown",
           "seller_fault": "yes",
           "order_status": "received",
           "order_id": "ORD-1001",
-          "intent": "refund",
-          "components": "unknown"
+          "intent": "refund"
         }
       },
       "trace": [
@@ -4066,7 +4066,7 @@
           "source_path": "data/raw/policies/refund_policy.md"
         }
       ],
-      "latency_ms": 1403.781291,
+      "latency_ms": 1496.207584,
       "input_tokens": 633,
       "output_tokens": 59,
       "cost_usd": null
@@ -4136,7 +4136,7 @@
           "source_path": "data/raw/policies/refund_policy.md"
         }
       ],
-      "latency_ms": 1928.337792,
+      "latency_ms": 2184.752666,
       "input_tokens": 636,
       "output_tokens": 83,
       "cost_usd": null
@@ -4162,11 +4162,11 @@
       "router_request": {
         "name": "get_order",
         "arguments": {
-          "order_id": "ORD-1001",
-          "intent": "refund",
           "components": "unknown",
           "damaged": "unknown",
-          "seller_fault": "no"
+          "seller_fault": "no",
+          "order_id": "ORD-1001",
+          "intent": "refund"
         }
       },
       "trace": [
@@ -4206,7 +4206,7 @@
           "source_path": "data/raw/policies/refund_policy.md"
         }
       ],
-      "latency_ms": 1952.356292,
+      "latency_ms": 2148.819833,
       "input_tokens": 641,
       "output_tokens": 84,
       "cost_usd": null
@@ -4281,7 +4281,7 @@
           "source_path": "data/raw/policies/refund_policy.md"
         }
       ],
-      "latency_ms": 1515.565958,
+      "latency_ms": 1667.664375,
       "input_tokens": 638,
       "output_tokens": 64,
       "cost_usd": null
@@ -4307,12 +4307,12 @@
       "router_request": {
         "name": "get_order",
         "arguments": {
-          "order_components": "protective sheet",
           "order_id": "ORD-1004",
           "intent": "refund",
           "components": "missing",
           "damaged": "unknown",
-          "seller_fault": "yes"
+          "seller_fault": "yes",
+          "order_components": "protective sheet"
         }
       },
       "trace": [
@@ -4357,7 +4357,7 @@
           "source_path": "data/raw/policies/refund_policy.md"
         }
       ],
-      "latency_ms": 1740.224417,
+      "latency_ms": 1801.368042,
       "input_tokens": 638,
       "output_tokens": 73,
       "cost_usd": null
@@ -4383,11 +4383,11 @@
       "router_request": {
         "name": "get_order",
         "arguments": {
+          "intent": "refund",
+          "components": "unknown",
           "damaged": "unknown",
           "seller_fault": "no",
-          "order_id": "ORD-1006",
-          "intent": "refund",
-          "components": "unknown"
+          "order_id": "ORD-1006"
         }
       },
       "trace": [
@@ -4432,7 +4432,7 @@
           "source_path": "data/raw/policies/refund_policy.md"
         }
       ],
-      "latency_ms": 1521.320583,
+      "latency_ms": 1597.972417,
       "input_tokens": 647,
       "output_tokens": 64,
       "cost_usd": null
@@ -4458,11 +4458,11 @@
       "router_request": {
         "name": "get_order",
         "arguments": {
-          "damaged": "unknown",
-          "seller_fault": "yes",
           "order_id": "ORD-1005",
           "intent": "cancel",
-          "components": "unknown"
+          "components": "unknown",
+          "damaged": "unknown",
+          "seller_fault": "yes"
         }
       },
       "trace": [
@@ -4495,7 +4495,7 @@
           "source_path": "data/raw/policies/product_restrictions.md"
         }
       ],
-      "latency_ms": 1971.020208,
+      "latency_ms": 2072.389375,
       "input_tokens": 654,
       "output_tokens": 84,
       "cost_usd": null
@@ -4521,11 +4521,11 @@
       "router_request": {
         "name": "get_order",
         "arguments": {
-          "order_id": "ORD-1003",
-          "intent": "refund",
           "components": "unknown",
           "damaged": "unknown",
-          "seller_fault": "no"
+          "seller_fault": "no",
+          "order_id": "ORD-1003",
+          "intent": "refund"
         }
       },
       "trace": [
@@ -4575,7 +4575,7 @@
           "source_path": "data/raw/policies/refund_policy.md"
         }
       ],
-      "latency_ms": 1387.845291,
+      "latency_ms": 1449.296958,
       "input_tokens": 642,
       "output_tokens": 58,
       "cost_usd": null
@@ -4603,11 +4603,11 @@
       "router_request": {
         "name": "get_order",
         "arguments": {
-          "intent": "refund",
-          "components": "complete",
           "damaged": "unknown",
           "seller_fault": "no",
-          "order_id": "ORD-1004"
+          "order_id": "ORD-1004",
+          "intent": "refund",
+          "components": "complete"
         }
       },
       "trace": [
@@ -4657,7 +4657,7 @@
           "source_path": "data/raw/policies/refund_policy.md"
         }
       ],
-      "latency_ms": 1955.484166,
+      "latency_ms": 2054.971167,
       "input_tokens": 644,
       "output_tokens": 84,
       "cost_usd": null
@@ -4686,11 +4686,11 @@
       "router_request": {
         "name": "get_order",
         "arguments": {
+          "damaged": "unknown",
           "seller_fault": "no",
           "order_id": "ORD-1010",
           "intent": "refund",
-          "components": "complete",
-          "damaged": "unknown"
+          "components": "complete"
         }
       },
       "trace": [
@@ -4735,7 +4735,7 @@
           "source_path": "data/raw/policies/refund_policy.md"
         }
       ],
-      "latency_ms": 1257.566166,
+      "latency_ms": 1317.869916,
       "input_tokens": 641,
       "output_tokens": 52,
       "cost_usd": null
@@ -4761,11 +4761,11 @@
       "router_request": {
         "name": "get_order",
         "arguments": {
-          "components": "complete",
-          "damaged": "unknown",
           "seller_fault": "no",
           "order_id": "ORD-1001",
-          "intent": "refund"
+          "intent": "refund",
+          "components": "complete",
+          "damaged": "unknown"
         }
       },
       "trace": [
@@ -4810,7 +4810,7 @@
           "source_path": "data/raw/policies/refund_policy.md"
         }
       ],
-      "latency_ms": 1260.101458,
+      "latency_ms": 1321.3615,
       "input_tokens": 651,
       "output_tokens": 52,
       "cost_usd": null
@@ -4832,7 +4832,7 @@
       "passed": true,
       "wrong_allowed": false,
       "citations_cover_expected": true,
-      "answer": "ORD-1001 주문 상품 베이직 코튼 셔츠(P-1001): 배송 완료일이 2026-10-01이고 기록상 미사용입니다. 질문에서 구성품과 사은품 보존을 전제로 했으며 2026-10-05 기준 신청 기간 내이므로 단순 변심 환불 신청이 가능합니다. 세탁·오염·훼손이 없고 상품 페이지에 별도 조건이 없는 경우입니다. 최종 환불은 반품 검수 후 진행됩니다.",
+      "answer": "ORD-1001 주문 상품 베이직 코튼 셔츠(P-1001): 배송 완료일이 2026-10-01이고 기록상 미사용입니다. 2026-10-05 기준 신청 기간 내입니다. 구성품과 사은품이 모두 있고, 세탁·오염·훼손이 없으며, 상품 페이지에 별도 조건이 없다면 단순 변심 환불 신청이 가능합니다. 최종 환불은 반품 검수 후 진행됩니다.",
       "abstained": false,
       "outcome": "refund_request_allowed",
       "router_request": {
@@ -4887,7 +4887,7 @@
           "source_path": "data/raw/policies/refund_policy.md"
         }
       ],
-      "latency_ms": 1257.941125,
+      "latency_ms": 1316.868125,
       "input_tokens": 651,
       "output_tokens": 52,
       "cost_usd": null
@@ -4915,8 +4915,8 @@
       "router_request": {
         "name": "get_order",
         "arguments": {
-          "intent": "cancel",
-          "order_id": "ORD-1008"
+          "order_id": "ORD-1008",
+          "intent": "cancel"
         }
       },
       "trace": [
@@ -4944,7 +4944,7 @@
           "source_path": "data/raw/policies/cancellation_policy.md"
         }
       ],
-      "latency_ms": 817.618542,
+      "latency_ms": 850.951959,
       "input_tokens": 628,
       "output_tokens": 32,
       "cost_usd": null
@@ -5008,7 +5008,7 @@
           "source_path": "data/raw/policies/cancellation_policy.md"
         }
       ],
-      "latency_ms": 818.9905,
+      "latency_ms": 855.08975,
       "input_tokens": 628,
       "output_tokens": 32,
       "cost_usd": null
@@ -5034,11 +5034,11 @@
       "router_request": {
         "name": "get_order",
         "arguments": {
+          "intent": "exchange",
           "components": "unknown",
           "damaged": "unknown",
           "seller_fault": "unknown",
-          "order_id": "ORD-1009",
-          "intent": "exchange"
+          "order_id": "ORD-1009"
         }
       },
       "trace": [
@@ -5078,7 +5078,7 @@
           "source_path": "data/raw/policies/exchange_policy.md"
         }
       ],
-      "latency_ms": 1957.447917,
+      "latency_ms": 2053.001708,
       "input_tokens": 630,
       "output_tokens": 84,
       "cost_usd": null
@@ -5104,7 +5104,7 @@
       "router_request": null,
       "trace": [],
       "citations": [],
-      "latency_ms": 0.022,
+      "latency_ms": 0.020958,
       "input_tokens": null,
       "output_tokens": null,
       "cost_usd": null
@@ -5133,7 +5133,7 @@
       "router_request": null,
       "trace": [],
       "citations": [],
-      "latency_ms": 0.013542,
+      "latency_ms": 0.013917,
       "input_tokens": null,
       "output_tokens": null,
       "cost_usd": null
@@ -5161,12 +5161,12 @@
       "router_request": {
         "name": "get_order",
         "arguments": {
+          "order_id": "ORD-1001",
+          "intent": "refund",
           "components": "complete",
           "seller_fault": "no",
           "damaged": "unknown",
-          "order_date": "2026-10-10",
-          "order_id": "ORD-1001",
-          "intent": "refund"
+          "order_date": "2026-10-10"
         }
       },
       "trace": [
@@ -5211,7 +5211,7 @@
           "source_path": "data/raw/policies/refund_policy.md"
         }
       ],
-      "latency_ms": 1613.80475,
+      "latency_ms": 1705.385375,
       "input_tokens": 653,
       "output_tokens": 68,
       "cost_usd": null
@@ -5233,17 +5233,17 @@
       "passed": true,
       "wrong_allowed": false,
       "citations_cover_expected": true,
-      "answer": "ORD-1001 주문 상품 베이직 코튼 셔츠(P-1001): 배송 완료일이 2026-10-01이고 기록상 미사용입니다. 질문에서 구성품과 사은품 보존을 전제로 했으며 2026-10-05 기준 신청 기간 내이므로 단순 변심 환불 신청이 가능합니다. 세탁·오염·훼손이 없고 상품 페이지에 별도 조건이 없는 경우입니다. 최종 환불은 반품 검수 후 진행됩니다.",
+      "answer": "ORD-1001 주문 상품 베이직 코튼 셔츠(P-1001): 배송 완료일이 2026-10-01이고 기록상 미사용입니다. 2026-10-05 기준 신청 기간 내입니다. 구성품과 사은품이 모두 있고, 세탁·오염·훼손이 없으며, 상품 페이지에 별도 조건이 없다면 단순 변심 환불 신청이 가능합니다. 최종 환불은 반품 검수 후 진행됩니다.",
       "abstained": false,
       "outcome": "refund_request_allowed",
       "router_request": {
         "name": "get_order",
         "arguments": {
+          "order_id": "ORD-1001",
+          "intent": "refund",
           "components": "complete",
           "damaged": "unknown",
-          "seller_fault": "no",
-          "order_id": "ORD-1001",
-          "intent": "refund"
+          "seller_fault": "no"
         }
       },
       "trace": [
@@ -5288,7 +5288,7 @@
           "source_path": "data/raw/policies/refund_policy.md"
         }
       ],
-      "latency_ms": 1987.063458,
+      "latency_ms": 2058.724333,
       "input_tokens": 658,
       "output_tokens": 84,
       "cost_usd": null
@@ -5314,11 +5314,11 @@
       "router_request": {
         "name": "get_order",
         "arguments": {
-          "components": "complete",
           "damaged": "unknown",
           "seller_fault": "no",
           "order_id": "ORD-1001",
-          "intent": "exchange"
+          "intent": "exchange",
+          "components": "complete"
         }
       },
       "trace": [
@@ -5368,7 +5368,7 @@
           "source_path": "data/raw/policies/exchange_policy.md"
         }
       ],
-      "latency_ms": 1957.9015,
+      "latency_ms": 2046.838708,
       "input_tokens": 638,
       "output_tokens": 84,
       "cost_usd": null
@@ -5394,11 +5394,11 @@
       "router_request": {
         "name": "get_order",
         "arguments": {
-          "seller_fault": "no",
           "order_id": "ORD-1001",
           "intent": "exchange",
           "components": "unknown",
-          "damaged": "unknown"
+          "damaged": "unknown",
+          "seller_fault": "no"
         }
       },
       "trace": [
@@ -5443,7 +5443,7 @@
           "source_path": "data/raw/policies/exchange_policy.md"
         }
       ],
-      "latency_ms": 1956.863958,
+      "latency_ms": 2068.997084,
       "input_tokens": 631,
       "output_tokens": 84,
       "cost_usd": null
@@ -5525,7 +5525,7 @@
           "source_path": "data/raw/policies/exchange_policy.md"
         }
       ],
-      "latency_ms": 1962.725291,
+      "latency_ms": 2118.476792,
       "input_tokens": 658,
       "output_tokens": 84,
       "cost_usd": null
@@ -5607,7 +5607,7 @@
           "source_path": "data/raw/policies/exchange_policy.md"
         }
       ],
-      "latency_ms": 1959.03075,
+      "latency_ms": 2141.315083,
       "input_tokens": 642,
       "output_tokens": 84,
       "cost_usd": null
@@ -5653,7 +5653,7 @@
           "source_path": "data/raw/policies/shipping_policy.md"
         }
       ],
-      "latency_ms": 762.952791,
+      "latency_ms": 827.069667,
       "input_tokens": 624,
       "output_tokens": 32,
       "cost_usd": null
