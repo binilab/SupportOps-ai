@@ -200,6 +200,21 @@ python3 scripts/evaluate_rag.py --dataset data/eval/exchange_conditions.jsonl
 
 [고치기 전](../reports/order_phrases_before.json) · [고친 뒤](../reports/order_phrases_after.json) · [32개를 처음 돌린 결과](../reports/order_phrases_first_review.json) · [새로 쓴 20개](../reports/order_phrases_second_review.json) · [11문항](../reports/phase5_agent_after_order_fix.json) · [질문](../data/eval/order_phrases.csv)
 
+**라우터만 `gemma4:12b`로 바꾼 결과** (같은 코드, 같은 질문, 한 번 실행)
+
+| | `qwen2.5:3b` (기본) | `gemma4:12b` |
+|---|---:|---:|
+| 82문장 | 73 | 74 |
+| 다 고친 뒤 새로 쓴 20문장 | 12 | 13 |
+| 기존 주문 11문항 | 11 | 11 |
+| 불가하거나 확인이 필요한데 가능하다고 답한 문장 (102개 중) | 2 | 1 |
+| 도구 호출 형식이 깨져 답하지 못한 문장 (102개 중) | 0 | 6 |
+| 응답 시간 중앙값 (82문장) | 1.29초 | 1.91초 |
+
+`gemma4:12b`는 인자 값의 따옴표를 가끔 빠뜨렸고, 이때 Ollama가 500 오류를 돌려줬다. 같은 문장을 다시 보내면 될 때도 있다. 처음에는 이 오류로 평가가 중간에 멈춰서, 오류도 틀린 것으로 세게 하고 처음부터 한 번만 다시 쟀다(원본 출력에는 `모델 서버 오류`로 남아 있다). 정확도 차이는 1문장뿐이고 더 느려서 기본 라우터는 바꾸지 않았다. OpenAI 모델은 API 키의 사용 한도를 넘어 이번 문장들로는 재지 못했다.
+
+[82문장](../reports/order_phrases_gemma12b.json) · [20문장](../reports/order_phrases_second_review_gemma12b.json) · [11문항](../reports/phase5_agent_gemma12b.json)
+
 ## 5. 문서 형식별 읽기 (PDF·DOCX·XLSX·PPTX)
 
 정책 문서가 늘 Markdown으로 오지는 않는다. 실제로는 PDF나 워드, 엑셀, 교육용 PPT로 받는 경우가 더 많을 것 같아서, 같은 정책을 다른 형식으로 받았을 때도 검색과 인용이 그대로 유지되는지 확인했다.
