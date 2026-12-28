@@ -19,6 +19,7 @@ def test_demo_examples_only(monkeypatch):
     with TestClient(api.create_app("postgresql://localhost:1/unused")) as client:
         page = client.get("/").text
         assert 'data-demo="1"' in page
+        assert "[hidden] { display: none !important; }" in page
         assert re.findall(r"<button>([^<]+)</button>", page) == list(Demo().examples)
         assert client.get("/live").status_code == 200
         for question in ("예시 외 질문", "ORD-1001 지금 취소 가능해?"):
