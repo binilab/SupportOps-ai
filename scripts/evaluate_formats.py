@@ -94,7 +94,9 @@ def score(chunks, reference_chunks, rows, reference_top1) -> dict:
         "recall_at_3": round(metrics["recall_at_3"], 4),
         "recall_at_5": round(metrics["recall_at_5"], 4),
         "mrr": round(metrics["mrr"], 4),
-        "top1_evidence_kept": sum(1 for qid, text in top1.items() if reference_top1[qid] in text),
+        # Markdown에서도 검색 결과가 없는 문항은 비교할 근거가 없으므로 뺀다. 빈 글은 어떤 글에나 들어 있어 늘 보존으로 세게 된다.
+        "top1_evidence_kept": sum(1 for qid, text in top1.items() if reference_top1[qid] and reference_top1[qid] in text),
+        "top1_evidence_total": sum(1 for text in reference_top1.values() if text),
         "failures_at_5": [f["id"] for f in metrics["failures_at_5"]],
     }
 

@@ -13,3 +13,7 @@ coverage.xml
 htmlcov/
 
 AGENTS.md
+
+# 봉인한 평가 질문은 저장소 밖에 둔다. 실수로 넣어도 커밋되지 않게 막는다.
+data/eval/holdout/sealed*
+!data/eval/holdout/sealed.sha256

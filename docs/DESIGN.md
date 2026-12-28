@@ -126,6 +126,7 @@ PDF·DOCX·XLSX·PPTX 정책 문서는 `documents.py`에서 제목·소제목·�
 | `data/raw/policy_formats/` | 같은 정책을 PDF·DOCX·XLSX·PPTX로 바꾼 파일 |
 | `data/raw/structured/` | 합성 주문 10건·상품 10건 |
 | `data/eval/gold_dataset.jsonl` | 평가셋 40문항 |
+| `data/eval/holdout/` | 개발에 쓰지 않은 질문을 받는 안내문과 형식 |
 
 ## 13. 한계
 
