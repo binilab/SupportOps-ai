@@ -22,7 +22,7 @@ def test_missing_stock_condition_is_added_from_cited_clause() -> None:
     """재고 조건이 있는 조항을 인용했는데 답변에 재고가 없으면 조건 문장을 덧붙인다."""
     text, added = add_missing_conditions(MLX_ANSWER, [EXCHANGE, REFUND])
 
-    assert text == MLX_ANSWER + " 다만 교환은 동일 옵션의 재고가 있을 때만 가능합니다."
+    assert text == MLX_ANSWER + " 교환은 동일 옵션의 재고가 있을 때만 가능합니다."
     assert [(item.name, item.chunk_id) for item in added] == [("exchange_same_option_stock", "policy_exchange_v1::03")]
 
 
@@ -69,7 +69,7 @@ def test_rag_and_agent_report_added_condition() -> None:
     answer = rag.answer(question)
 
     assert not answer.abstained
-    assert answer.answer.endswith("다만 교환은 동일 옵션의 재고가 있을 때만 가능합니다.")
+    assert answer.answer.endswith("교환은 동일 옵션의 재고가 있을 때만 가능합니다.")
     assert [c.chunk_id for c in answer.citations] == [EXCHANGE.chunk_id, REFUND.chunk_id]
 
     store = StructuredStore(ROOT / "data/raw/structured/orders.csv", ROOT / "data/raw/structured/products.csv")
