@@ -24,6 +24,17 @@ def main() -> int:
         orders, products = seed_demo_data(
             engine, ROOT / "data/raw/structured/orders.csv", ROOT / "data/raw/structured/products.csv"
         )
+        if os.getenv("SUPPORTOPS_DEMO") == "1":
+            from supportops.demo import CREATE_COUNTER
+
+            with engine.begin() as connection:
+                counts = connection.exec_driver_sql(
+                    "SELECT (SELECT count(*) FROM support_orders), (SELECT count(*) FROM support_products)"
+                ).one()
+                if tuple(counts) != (orders, products):
+                    raise ValueError("공개 데모에는 합성 주문과 상품만 있는 전용 DB가 필요합니다.")
+                connection.exec_driver_sql("CREATE EXTENSION IF NOT EXISTS vector")
+                connection.exec_driver_sql(CREATE_COUNTER)
     finally:
         engine.dispose()
     print(f"Verified {orders} orders and {products} products in PostgreSQL")

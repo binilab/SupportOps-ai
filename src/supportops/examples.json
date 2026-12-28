@@ -1,0 +1,60 @@
+{
+  "ORD-1008 지금 취소 가능해?": {
+    "name": "get_order",
+    "arguments": {
+      "order_id": "ORD-1008",
+      "intent": "cancel"
+    }
+  },
+  "ORD-9999 취소 가능해?": {
+    "name": "get_order",
+    "arguments": {
+      "intent": "cancel",
+      "order_id": "ORD-9999"
+    }
+  },
+  "제주도는 배송비가 더 붙어?": {
+    "answer": "네, 제주 지역은 기본 배송비와 별도로 3,000원의 추가 배송비가 부과됩니다. 또한 일부 도서산간 지역은 추가 배송비 5,000원이 부과될 수 있습니다.",
+    "abstained": false,
+    "citations": [
+      {
+        "policy_id": "policy_shipping_v1",
+        "chunk_id": "policy_shipping_v1::02",
+        "source_path": "data/raw/policies/shipping_policy.md"
+      }
+    ],
+    "reason": null,
+    "added_conditions": []
+  },
+  "사진 확인 결과 회사 오배송으로 판정됐어. 환불이나 교환이 가능하고 배송비는 누가 내?": {
+    "answer": "회사 귀책으로 확인된 오배송의 경우 환불과 교환이 모두 가능합니다. 환불과 교환 시 발생하는 배송비는 MoaShop이 부담합니다. 교환은 동일 옵션의 재고가 있을 때만 가능합니다.",
+    "abstained": false,
+    "citations": [
+      {
+        "policy_id": "policy_exchange_v1",
+        "chunk_id": "policy_exchange_v1::03",
+        "source_path": "data/raw/policies/exchange_policy.md"
+      },
+      {
+        "policy_id": "policy_refund_v1",
+        "chunk_id": "policy_refund_v1::03",
+        "source_path": "data/raw/policies/refund_policy.md"
+      }
+    ],
+    "reason": null,
+    "added_conditions": [
+      {
+        "name": "exchange_same_option_stock",
+        "chunk_id": "policy_exchange_v1::03",
+        "note": "교환은 동일 옵션의 재고가 있을 때만 가능합니다."
+      }
+    ]
+  },
+  "내 할인 쿠폰의 최소 주문 금액이 얼마야?": {
+    "answer": "개별 쿠폰 발급 정보를 조회할 수 없어 금액을 확인할 수 없습니다.",
+    "abstained": true,
+    "citations": [],
+    "reason": "requires_coupon_data",
+    "added_conditions": []
+  }
+}
