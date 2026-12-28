@@ -4,7 +4,7 @@ services:
     runtime: docker
     plan: free
     region: singapore
-    branch: 기능/공개-데모
+    branch: main
     dockerfilePath: ./Dockerfile.demo
     healthCheckPath: /live
     autoDeployTrigger: "off"

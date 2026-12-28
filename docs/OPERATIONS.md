@@ -220,7 +220,7 @@ GitHub Actions(`.github/workflows/ci.yml`)는 push와 pull request마다 Python 
 ### 무료 배포 설정
 
 1. [Neon Free](https://neon.com/pricing)에서 빈 데모 전용 DB를 만든다. [pgvector](https://neon.com/docs/extensions/pgvector)를 쓸 수 있는 직접 연결 주소를 사용한다. 기존 고객 DB를 연결하지 않는다. 시작할 때 합성 주문과 상품을 적재하고 CSV와 다른 행이나 추가 행이 있으면 기동을 중단한다.
-2. Render에서 [render.yaml](../render.yaml)을 사용하거나 Docker 웹 서비스를 만든다. 브랜치는 `기능/공개-데모`, Dockerfile은 `./Dockerfile.demo`, 인스턴스는 Free, 상태 확인은 `/live`로 지정한다. 자동 배포는 끈다. 비밀 환경 변수 `SUPPORTOPS_DATABASE_URL`에 TLS를 사용하는 DB 주소만 넣는다. 모델 키와 Langfuse 키는 넣지 않는다.
+2. Render에서 [render.yaml](../render.yaml)을 사용하거나 Docker 웹 서비스를 만든다. 브랜치는 `main`, Dockerfile은 `./Dockerfile.demo`, 인스턴스는 Free, 상태 확인은 `/live`로 지정한다. 자동 배포는 끈다. 비밀 환경 변수 `SUPPORTOPS_DATABASE_URL`에 TLS를 사용하는 DB 주소만 넣는다. 모델 키와 Langfuse 키는 넣지 않는다.
 3. 배포 후 첫 접속과 재접속 시간을 따로 잰다. `/health`로 DB를 한 번 확인하고 예시 5개와 원문 링크를 확인한다. 주기적으로 DB를 깨우지 않는다. [Render Free](https://render.com/docs/free)는 15분 후 잠들고 재기동에 약 1분이 걸릴 수 있다. 무료 Render Postgres는 30일 후 만료돼 사용하지 않는다.
 4. 월 750시간은 Render 워크스페이스가 공유한다. 결제 수단이 있으면 대역폭과 빌드 시간 초과분이 과금될 수 있어 무료 한도와 결제 설정을 먼저 확인한다. Neon Free는 유휴 5분 뒤 연산을 멈추고 다음 쿼리에 재개한다. 비활성 자체로 프로젝트가 정지되지는 않는다. 월 100 CU시간 또는 전송 5GB를 소진하면 다음 결제 기간까지 연산이 중지된다.
 
