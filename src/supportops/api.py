@@ -162,23 +162,25 @@ def create_app(
         request_id = uuid4().hex
         request.state.request_id = request_id
         started = perf_counter()
+        error_type = None
         try:
             response = await call_next(request)
-        except SQLAlchemyError:
-            LOG.exception("database request failed")
+        except SQLAlchemyError as exc:
+            error_type = type(exc).__name__
             response = JSONResponse({"detail": "database unavailable"}, status_code=503)
-        except (httpx.HTTPError, RequestError, ResponseError, anthropic.AnthropicError, openai.OpenAIError):
-            LOG.exception("model request failed")
+        except (ConnectionError, httpx.HTTPError, RequestError, ResponseError, anthropic.AnthropicError, openai.OpenAIError) as exc:
+            error_type = type(exc).__name__
             response = JSONResponse({"detail": "model unavailable"}, status_code=503)
-        except Exception:
-            LOG.exception("unexpected API failure")
+        except Exception as exc:
+            error_type = type(exc).__name__
             response = JSONResponse({"detail": "internal server error"}, status_code=500)
         response.headers["X-Request-ID"] = request_id
         # outcome·토큰 수는 /v1/answer 핸들러가 request.state에 넣어 둔 값이다.
         LOG.info(json.dumps({
             "event": "http_request",
             "request_id": request_id,
-            "path": request.url.path,
+            "path": getattr(request.scope.get("route"), "path", None),
+            "error_type": error_type,
             "status_code": response.status_code,
             "outcome": getattr(request.state, "outcome", None),
             "abstained": getattr(request.state, "abstained", None),

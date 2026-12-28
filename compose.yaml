@@ -15,7 +15,7 @@ services:
 
   init:
     image: supportops-ai:local
-    build: .
+    pull_policy: never  # api에서 빌드한 같은 이미지를 쓴다.
     command: ["python", "scripts/init_database.py"]
     environment:
       SUPPORTOPS_DATABASE_URL: postgresql://supportops:${SUPPORTOPS_DB_PASSWORD:?Set SUPPORTOPS_DB_PASSWORD in .env}@db:5432/supportops
