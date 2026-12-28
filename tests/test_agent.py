@@ -276,10 +276,13 @@ def test_answer_wording_matches_the_assessment(intent: str) -> None:
                     resale_damage_reported=bool(damaged), condition_unclear=bool(unclear), special_review_requested=bool(special),
                 )
                 seen[assessment.reason] = assessment
-                result = support._return_result(intent, order, product, assessment, support.router.request, [], "", day)
+                result = support._return_result(intent, order, product, assessment, support.router.request, [], day)
                 assert result.citations
                 assert result.abstained == (assessment.status == "needs_review")
                 assert ("신청이 가능합니다" in result.answer) == (assessment.status == "eligible")
+                # 고객이 구성품만 말했어도 정책이 요구하는 나머지 조건을 함께 알린다.
+                if assessment.status == "eligible":
+                    assert all(word in result.answer for word in ("구성품과 사은품이 모두 있고", "오염", "별도 조건이 없다면"))
                 assert ("신청이 불가합니다" in result.answer) == (assessment.status == "ineligible")
                 # 불가로 답할 때는 하자·오배송이면 따로 확인한다는 예외를 항상 알린다.
                 assert assessment.status != "ineligible" or "하자·오배송으로 따로 확인" in result.answer

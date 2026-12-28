@@ -303,7 +303,7 @@ class SupportAgent:
                 "as_of": effective_date.isoformat(),
                 **conditions,
             }, assessment.reason))
-            return self._return_result(intent, order, product, assessment, request, trace, question, effective_date)
+            return self._return_result(intent, order, product, assessment, request, trace, effective_date)
 
         partial = is_partial_cancel(question)
         with observe("check-cancel-eligibility", "tool", input={"order_id": order.order_id}) as step:
@@ -316,7 +316,7 @@ class SupportAgent:
 
     def _return_result(
         self, intent: str, order: Order, product: Product, assessment: Assessment,
-        request: ToolRequest, trace: list[ToolTrace], question: str, as_of: date,
+        request: ToolRequest, trace: list[ToolTrace], as_of: date,
     ) -> AgentResult:
         """환불·교환 판단 결과(reason)별 답변 문구와 근거 정책 청크를 고른다.
 
@@ -329,11 +329,10 @@ class SupportAgent:
         prefix = f"{order.order_id} 주문 상품 {product.name}({product.product_id}): "
         delivered = order.delivered_at.isoformat() if order.delivered_at else "미확인"
         hygiene_state = " 위생 상품의 보호 포장도 기록상 미개봉입니다." if product.is_hygiene and not order.seal_opened else ""
-        components_state = "구성품과 사은품" if "사은품" in question else "구성품"
         use_state = "주문 기록에 사용 이력이 있고 " if order.used else ""
         # reason → (답변 문구, 인용할 정책 청크 ID)
         cases = {
-            "refund_request_allowed": (f"배송 완료일이 {delivered}이고 기록상 미사용입니다.{hygiene_state} 질문에서 {components_state} 보존을 전제로 했으며 {as_of} 기준 신청 기간 내이므로 단순 변심 환불 신청이 가능합니다. 세탁·오염·훼손이 없고 상품 페이지에 별도 조건이 없는 경우입니다. 최종 환불은 반품 검수 후 진행됩니다.", (f"{policy}::01", f"{policy}::02")),
+            "refund_request_allowed": (f"배송 완료일이 {delivered}이고 기록상 미사용입니다.{hygiene_state} {as_of} 기준 신청 기간 내입니다. 구성품과 사은품이 모두 있고, 세탁·오염·훼손이 없으며, 상품 페이지에 별도 조건이 없다면 단순 변심 환불 신청이 가능합니다. 최종 환불은 반품 검수 후 진행됩니다.", (f"{policy}::01", f"{policy}::02")),
             "exchange_stock_unknown": (f"배송 완료일이 {delivered}이고 {as_of} 기준 교환 신청 기간 내입니다. 다만 재고 정보가 없어 교환 가능 여부를 확정할 수 없습니다. 원하는 색상이나 사이즈의 재고가 있으면 신청할 수 있고, 단순 변심이면 왕복 배송비는 고객이 부담합니다. 가격이 다른 상품으로는 바로 교환할 수 없어 환불 후 다시 주문해야 합니다.", (f"{policy}::01", f"{policy}::02", f"{policy}::05")),
             "custom_product": (f"주문제작 상품이라 단순 변심 {word} 신청이 불가합니다.", (f"{policy}::04", "policy_product_restrictions_v1::02")),
             "hygiene_seal_opened": (f"위생 상품의 보호 포장이 개봉되어 단순 변심 {word} 신청이 불가합니다.", (f"{policy}::04", "policy_product_restrictions_v1::03")),
