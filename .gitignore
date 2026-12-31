@@ -12,6 +12,9 @@ venv/
 coverage.xml
 htmlcov/
 
+# 공공데이터포털에서 받은 상담 원문은 용량이 크고 소비자 사연이 들어 있어 올리지 않는다.
+data/external/
+
 # 봉인한 평가 질문은 저장소 밖에 둔다. 실수로 넣어도 커밋되지 않게 막는다.
 data/eval/holdout/sealed*
 !data/eval/holdout/sealed.sha256

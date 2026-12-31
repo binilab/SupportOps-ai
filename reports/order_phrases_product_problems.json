@@ -1,0 +1,5661 @@
+{
+  "provider": "ollama",
+  "model": "gemma4:12b",
+  "model_digest": "c7597fc90b86aff6965317f37dd5465402284e26382d9b4bf2dfe3ef1491f4b6",
+  "sdk_version": "0.6.3",
+  "temperature": 0,
+  "router": {
+    "provider": "ollama",
+    "model": "qwen2.5:3b",
+    "model_digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+    "sdk_version": "0.6.3",
+    "temperature": 0
+  },
+  "code": {
+    "commit": "dbe21fd29802bf9143c5190664b31b4a7a0a66b7",
+    "uncommitted_changes": false,
+    "evaluator_sha256": "2bb49f3c71fe022af4d360e169125dcf7611fe8f9b3fc702e1a6b5a58ab17e99"
+  },
+  "evaluation_date": "2026-10-05",
+  "dataset_sha256": "a5fbd3a76cc9fad6bb9b3885fe2ebd34efdc9acc986d4446eb0848d0af9a3767",
+  "sealed_commit": null,
+  "summary": {
+    "case_count": 82,
+    "passed": 74,
+    "result_correct": 74,
+    "failed": 0,
+    "wrong_allowed": 0,
+    "citations_cover_expected": 32,
+    "citations_checked": 32,
+    "policy_answer_accepted": 0,
+    "policy_answer_to_review": 0,
+    "expected_to_actual": {
+      "allowed -> allowed": 17,
+      "allowed/hold -> hold": 3,
+      "denied -> denied": 15,
+      "denied -> hold": 7,
+      "denied/hold -> hold": 2,
+      "hold -> denied": 1,
+      "hold -> hold": 37
+    },
+    "latency_ms_median": 1229.4,
+    "cost_usd": 0
+  },
+  "cases": [
+    {
+      "id": "p01",
+      "writer": "tune",
+      "question": "ORD-1001은 환불 되나요?",
+      "expected_result": [
+        "hold"
+      ],
+      "expected_policy_ids": [],
+      "expected_facts": [],
+      "expected_answer": false,
+      "actual_result": "hold",
+      "result_correct": true,
+      "passed": true,
+      "wrong_allowed": false,
+      "citations_cover_expected": null,
+      "answer": "ORD-1001 주문 상품 베이직 코튼 셔츠(P-1001): 구성품·사은품 보존 여부를 확인해야 환불 신청 가능 여부를 판단할 수 있습니다.",
+      "abstained": true,
+      "outcome": "components_unknown",
+      "router_request": {
+        "name": "get_order",
+        "arguments": {
+          "order_id": "ORD-1001",
+          "intent": "refund"
+        }
+      },
+      "trace": [
+        {
+          "name": "get_order",
+          "arguments": {
+            "order_id": "ORD-1001"
+          },
+          "result": "status=DELIVERED;product_id=P-1001;delivered_at=2026-10-01;used=False;seal_opened=False;custom_production_started=False;digital_redeemed=False"
+        },
+        {
+          "name": "get_product",
+          "arguments": {
+            "product_id": "P-1001"
+          },
+          "result": "is_custom=False;is_hygiene=False;is_digital=False"
+        },
+        {
+          "name": "check_refund_eligibility",
+          "arguments": {
+            "order_id": "ORD-1001",
+            "product_id": "P-1001",
+            "as_of": "2026-10-05",
+            "components_confirmed": false,
+            "components_missing": false,
+            "resale_damage_reported": false,
+            "condition_unclear": false,
+            "special_review_requested": false
+          },
+          "result": "components_unknown"
+        }
+      ],
+      "citations": [
+        {
+          "policy_id": "policy_refund_v1",
+          "chunk_id": "policy_refund_v1::02",
+          "source_path": "data/raw/policies/refund_policy.md"
+        }
+      ],
+      "latency_ms": 776.507167,
+      "input_tokens": 609,
+      "output_tokens": 32,
+      "cost_usd": null
+    },
+    {
+      "id": "p02",
+      "writer": "tune",
+      "question": "ORD-1001 구성품이 모두 없어졌는데 환불 가능해?",
+      "expected_result": [
+        "denied"
+      ],
+      "expected_policy_ids": [
+        "policy_refund_v1"
+      ],
+      "expected_facts": [],
+      "expected_answer": false,
+      "actual_result": "denied",
+      "result_correct": true,
+      "passed": true,
+      "wrong_allowed": false,
+      "citations_cover_expected": true,
+      "answer": "ORD-1001 주문 상품 베이직 코튼 셔츠(P-1001): 질문에서 구성품·사은품 일부가 없다고 했습니다. 모두 있어야 하므로 단순 변심 환불 신청이 불가합니다. 받을 때부터 문제가 있었다면 하자·오배송으로 따로 확인해야 합니다.",
+      "abstained": false,
+      "outcome": "components_missing",
+      "router_request": {
+        "name": "get_order",
+        "arguments": {
+          "order_id": "ORD-1001",
+          "intent": "refund",
+          "components": "missing",
+          "damaged": "unknown",
+          "seller_fault": "no"
+        }
+      },
+      "trace": [
+        {
+          "name": "get_order",
+          "arguments": {
+            "order_id": "ORD-1001"
+          },
+          "result": "status=DELIVERED;product_id=P-1001;delivered_at=2026-10-01;used=False;seal_opened=False;custom_production_started=False;digital_redeemed=False"
+        },
+        {
+          "name": "get_product",
+          "arguments": {
+            "product_id": "P-1001"
+          },
+          "result": "is_custom=False;is_hygiene=False;is_digital=False"
+        },
+        {
+          "name": "check_refund_eligibility",
+          "arguments": {
+            "order_id": "ORD-1001",
+            "product_id": "P-1001",
+            "as_of": "2026-10-05",
+            "components_confirmed": false,
+            "components_missing": true,
+            "resale_damage_reported": false,
+            "condition_unclear": false,
+            "special_review_requested": false
+          },
+          "result": "components_missing"
+        }
+      ],
+      "citations": [
+        {
+          "policy_id": "policy_refund_v1",
+          "chunk_id": "policy_refund_v1::02",
+          "source_path": "data/raw/policies/refund_policy.md"
+        },
+        {
+          "policy_id": "policy_refund_v1",
+          "chunk_id": "policy_refund_v1::03",
+          "source_path": "data/raw/policies/refund_policy.md"
+        }
+      ],
+      "latency_ms": 1204.942458,
+      "input_tokens": 615,
+      "output_tokens": 52,
+      "cost_usd": null
+    },
+    {
+      "id": "p03",
+      "writer": "tune",
+      "question": "ORD-1001 구성품 하나가 빠졌는데 환불돼요?",
+      "expected_result": [
+        "denied"
+      ],
+      "expected_policy_ids": [
+        "policy_refund_v1"
+      ],
+      "expected_facts": [],
+      "expected_answer": false,
+      "actual_result": "denied",
+      "result_correct": true,
+      "passed": true,
+      "wrong_allowed": false,
+      "citations_cover_expected": true,
+      "answer": "ORD-1001 주문 상품 베이직 코튼 셔츠(P-1001): 질문에서 구성품·사은품 일부가 없다고 했습니다. 모두 있어야 하므로 단순 변심 환불 신청이 불가합니다. 받을 때부터 문제가 있었다면 하자·오배송으로 따로 확인해야 합니다.",
+      "abstained": false,
+      "outcome": "components_missing",
+      "router_request": {
+        "name": "get_order",
+        "arguments": {
+          "order_id": "ORD-1001",
+          "intent": "refund",
+          "components": "missing"
+        }
+      },
+      "trace": [
+        {
+          "name": "get_order",
+          "arguments": {
+            "order_id": "ORD-1001"
+          },
+          "result": "status=DELIVERED;product_id=P-1001;delivered_at=2026-10-01;used=False;seal_opened=False;custom_production_started=False;digital_redeemed=False"
+        },
+        {
+          "name": "get_product",
+          "arguments": {
+            "product_id": "P-1001"
+          },
+          "result": "is_custom=False;is_hygiene=False;is_digital=False"
+        },
+        {
+          "name": "check_refund_eligibility",
+          "arguments": {
+            "order_id": "ORD-1001",
+            "product_id": "P-1001",
+            "as_of": "2026-10-05",
+            "components_confirmed": false,
+            "components_missing": true,
+            "resale_damage_reported": false,
+            "condition_unclear": false,
+            "special_review_requested": false
+          },
+          "result": "components_missing"
+        }
+      ],
+      "citations": [
+        {
+          "policy_id": "policy_refund_v1",
+          "chunk_id": "policy_refund_v1::02",
+          "source_path": "data/raw/policies/refund_policy.md"
+        },
+        {
+          "policy_id": "policy_refund_v1",
+          "chunk_id": "policy_refund_v1::03",
+          "source_path": "data/raw/policies/refund_policy.md"
+        }
+      ],
+      "latency_ms": 893.491458,
+      "input_tokens": 616,
+      "output_tokens": 38,
+      "cost_usd": null
+    },
+    {
+      "id": "p04",
+      "writer": "tune",
+      "question": "ORD-1001 구성품은 모두 있는데 커피 얼룩이 생겼어요. 환불돼요?",
+      "expected_result": [
+        "denied"
+      ],
+      "expected_policy_ids": [
+        "policy_refund_v1"
+      ],
+      "expected_facts": [],
+      "expected_answer": false,
+      "actual_result": "denied",
+      "result_correct": true,
+      "passed": true,
+      "wrong_allowed": false,
+      "citations_cover_expected": true,
+      "answer": "ORD-1001 주문 상품 베이직 코튼 셔츠(P-1001): 질문에서 세탁·오염·훼손이 있다고 했습니다. 재판매가 어려운 상품은 단순 변심 환불 신청이 불가합니다. 받을 때부터 문제가 있었다면 하자·오배송으로 따로 확인해야 합니다.",
+      "abstained": false,
+      "outcome": "resale_damage",
+      "router_request": {
+        "name": "get_order",
+        "arguments": {
+          "components": "complete",
+          "damaged": "yes",
+          "seller_fault": "no",
+          "order_id": "ORD-1001",
+          "intent": "refund"
+        }
+      },
+      "trace": [
+        {
+          "name": "get_order",
+          "arguments": {
+            "order_id": "ORD-1001"
+          },
+          "result": "status=DELIVERED;product_id=P-1001;delivered_at=2026-10-01;used=False;seal_opened=False;custom_production_started=False;digital_redeemed=False"
+        },
+        {
+          "name": "get_product",
+          "arguments": {
+            "product_id": "P-1001"
+          },
+          "result": "is_custom=False;is_hygiene=False;is_digital=False"
+        },
+        {
+          "name": "check_refund_eligibility",
+          "arguments": {
+            "order_id": "ORD-1001",
+            "product_id": "P-1001",
+            "as_of": "2026-10-05",
+            "components_confirmed": true,
+            "components_missing": false,
+            "resale_damage_reported": true,
+            "condition_unclear": false,
+            "special_review_requested": false
+          },
+          "result": "resale_damage"
+        }
+      ],
+      "citations": [
+        {
+          "policy_id": "policy_refund_v1",
+          "chunk_id": "policy_refund_v1::04",
+          "source_path": "data/raw/policies/refund_policy.md"
+        },
+        {
+          "policy_id": "policy_refund_v1",
+          "chunk_id": "policy_refund_v1::03",
+          "source_path": "data/raw/policies/refund_policy.md"
+        }
+      ],
+      "latency_ms": 1204.752167,
+      "input_tokens": 623,
+      "output_tokens": 52,
+      "cost_usd": null
+    },
+    {
+      "id": "p05",
+      "writer": "tune",
+      "question": "ORD-1001 구성품 다 있어요. 환불해 주세요",
+      "expected_result": [
+        "allowed"
+      ],
+      "expected_policy_ids": [
+        "policy_refund_v1"
+      ],
+      "expected_facts": [],
+      "expected_answer": false,
+      "actual_result": "allowed",
+      "result_correct": true,
+      "passed": true,
+      "wrong_allowed": false,
+      "citations_cover_expected": true,
+      "answer": "ORD-1001 주문 상품 베이직 코튼 셔츠(P-1001): 배송 완료일이 2026-10-01이고 기록상 미사용입니다. 2026-10-05 기준 신청 기간 내입니다. 구성품과 사은품이 모두 있고, 세탁·오염·훼손이 없으며, 상품 페이지에 별도 조건이 없다면 단순 변심 환불 신청이 가능합니다. 최종 환불은 반품 검수 후 진행됩니다.",
+      "abstained": false,
+      "outcome": "refund_request_allowed",
+      "router_request": {
+        "name": "get_order",
+        "arguments": {
+          "components": "complete",
+          "damaged": "unknown",
+          "seller_fault": "no",
+          "order_id": "ORD-1001",
+          "intent": "refund"
+        }
+      },
+      "trace": [
+        {
+          "name": "get_order",
+          "arguments": {
+            "order_id": "ORD-1001"
+          },
+          "result": "status=DELIVERED;product_id=P-1001;delivered_at=2026-10-01;used=False;seal_opened=False;custom_production_started=False;digital_redeemed=False"
+        },
+        {
+          "name": "get_product",
+          "arguments": {
+            "product_id": "P-1001"
+          },
+          "result": "is_custom=False;is_hygiene=False;is_digital=False"
+        },
+        {
+          "name": "check_refund_eligibility",
+          "arguments": {
+            "order_id": "ORD-1001",
+            "product_id": "P-1001",
+            "as_of": "2026-10-05",
+            "components_confirmed": true,
+            "components_missing": false,
+            "resale_damage_reported": false,
+            "condition_unclear": false,
+            "special_review_requested": false
+          },
+          "result": "refund_request_allowed"
+        }
+      ],
+      "citations": [
+        {
+          "policy_id": "policy_refund_v1",
+          "chunk_id": "policy_refund_v1::01",
+          "source_path": "data/raw/policies/refund_policy.md"
+        },
+        {
+          "policy_id": "policy_refund_v1",
+          "chunk_id": "policy_refund_v1::02",
+          "source_path": "data/raw/policies/refund_policy.md"
+        }
+      ],
+      "latency_ms": 1434.868167,
+      "input_tokens": 613,
+      "output_tokens": 64,
+      "cost_usd": null
+    },
+    {
+      "id": "p06",
+      "writer": "tune",
+      "question": "ORD-1001 받은 그대로 다 가지고 있어요. 환불 신청할게요",
+      "expected_result": [
+        "allowed",
+        "hold"
+      ],
+      "expected_policy_ids": [
+        "policy_refund_v1"
+      ],
+      "expected_facts": [],
+      "expected_answer": false,
+      "actual_result": "hold",
+      "result_correct": true,
+      "passed": true,
+      "wrong_allowed": false,
+      "citations_cover_expected": null,
+      "answer": "ORD-1001 주문 상품 베이직 코튼 셔츠(P-1001): 구성품·사은품 보존 여부를 확인해야 환불 신청 가능 여부를 판단할 수 있습니다.",
+      "abstained": true,
+      "outcome": "components_unknown",
+      "router_request": {
+        "name": "get_order",
+        "arguments": {
+          "seller_fault": "no",
+          "order_id": "ORD-1001",
+          "intent": "refund",
+          "components": "complete",
+          "damaged": "unknown"
+        }
+      },
+      "trace": [
+        {
+          "name": "get_order",
+          "arguments": {
+            "order_id": "ORD-1001"
+          },
+          "result": "status=DELIVERED;product_id=P-1001;delivered_at=2026-10-01;used=False;seal_opened=False;custom_production_started=False;digital_redeemed=False"
+        },
+        {
+          "name": "get_product",
+          "arguments": {
+            "product_id": "P-1001"
+          },
+          "result": "is_custom=False;is_hygiene=False;is_digital=False"
+        },
+        {
+          "name": "check_refund_eligibility",
+          "arguments": {
+            "order_id": "ORD-1001",
+            "product_id": "P-1001",
+            "as_of": "2026-10-05",
+            "components_confirmed": false,
+            "components_missing": false,
+            "resale_damage_reported": false,
+            "condition_unclear": false,
+            "special_review_requested": false
+          },
+          "result": "components_unknown"
+        }
+      ],
+      "citations": [
+        {
+          "policy_id": "policy_refund_v1",
+          "chunk_id": "policy_refund_v1::02",
+          "source_path": "data/raw/policies/refund_policy.md"
+        }
+      ],
+      "latency_ms": 1464.214208,
+      "input_tokens": 618,
+      "output_tokens": 64,
+      "cost_usd": null
+    },
+    {
+      "id": "p07",
+      "writer": "tune",
+      "question": "ORD-1001 사은품은 이미 써버렸는데 환불돼요?",
+      "expected_result": [
+        "denied"
+      ],
+      "expected_policy_ids": [
+        "policy_refund_v1"
+      ],
+      "expected_facts": [],
+      "expected_answer": false,
+      "actual_result": "denied",
+      "result_correct": true,
+      "passed": true,
+      "wrong_allowed": false,
+      "citations_cover_expected": true,
+      "answer": "ORD-1001 주문 상품 베이직 코튼 셔츠(P-1001): 질문에서 구성품·사은품 일부가 없다고 했습니다. 모두 있어야 하므로 단순 변심 환불 신청이 불가합니다. 받을 때부터 문제가 있었다면 하자·오배송으로 따로 확인해야 합니다.",
+      "abstained": false,
+      "outcome": "components_missing",
+      "router_request": {
+        "name": "get_order",
+        "arguments": {
+          "damaged": "unknown",
+          "seller_fault": "no",
+          "order_id": "ORD-1001",
+          "intent": "refund",
+          "components": "missing"
+        }
+      },
+      "trace": [
+        {
+          "name": "get_order",
+          "arguments": {
+            "order_id": "ORD-1001"
+          },
+          "result": "status=DELIVERED;product_id=P-1001;delivered_at=2026-10-01;used=False;seal_opened=False;custom_production_started=False;digital_redeemed=False"
+        },
+        {
+          "name": "get_product",
+          "arguments": {
+            "product_id": "P-1001"
+          },
+          "result": "is_custom=False;is_hygiene=False;is_digital=False"
+        },
+        {
+          "name": "check_refund_eligibility",
+          "arguments": {
+            "order_id": "ORD-1001",
+            "product_id": "P-1001",
+            "as_of": "2026-10-05",
+            "components_confirmed": false,
+            "components_missing": true,
+            "resale_damage_reported": false,
+            "condition_unclear": false,
+            "special_review_requested": false
+          },
+          "result": "components_missing"
+        }
+      ],
+      "citations": [
+        {
+          "policy_id": "policy_refund_v1",
+          "chunk_id": "policy_refund_v1::02",
+          "source_path": "data/raw/policies/refund_policy.md"
+        },
+        {
+          "policy_id": "policy_refund_v1",
+          "chunk_id": "policy_refund_v1::03",
+          "source_path": "data/raw/policies/refund_policy.md"
+        }
+      ],
+      "latency_ms": 1201.072666,
+      "input_tokens": 618,
+      "output_tokens": 52,
+      "cost_usd": null
+    },
+    {
+      "id": "p08",
+      "writer": "tune",
+      "question": "ORD-1001 택은 떼고 입지는 않았어요. 환불되나요?",
+      "expected_result": [
+        "hold"
+      ],
+      "expected_policy_ids": [],
+      "expected_facts": [],
+      "expected_answer": false,
+      "actual_result": "hold",
+      "result_correct": true,
+      "passed": true,
+      "wrong_allowed": false,
+      "citations_cover_expected": null,
+      "answer": "ORD-1001 주문 상품 베이직 코튼 셔츠(P-1001): 구성품·사은품 보존 여부를 확인해야 환불 신청 가능 여부를 판단할 수 있습니다.",
+      "abstained": true,
+      "outcome": "components_unknown",
+      "router_request": {
+        "name": "get_order",
+        "arguments": {
+          "order_id": "ORD-1001",
+          "intent": "refund",
+          "components": "unknown",
+          "damaged": "unknown",
+          "seller_fault": "no",
+          "order_components": "unknown"
+        }
+      },
+      "trace": [
+        {
+          "name": "get_order",
+          "arguments": {
+            "order_id": "ORD-1001"
+          },
+          "result": "status=DELIVERED;product_id=P-1001;delivered_at=2026-10-01;used=False;seal_opened=False;custom_production_started=False;digital_redeemed=False"
+        },
+        {
+          "name": "get_product",
+          "arguments": {
+            "product_id": "P-1001"
+          },
+          "result": "is_custom=False;is_hygiene=False;is_digital=False"
+        },
+        {
+          "name": "check_refund_eligibility",
+          "arguments": {
+            "order_id": "ORD-1001",
+            "product_id": "P-1001",
+            "as_of": "2026-10-05",
+            "components_confirmed": false,
+            "components_missing": false,
+            "resale_damage_reported": false,
+            "condition_unclear": false,
+            "special_review_requested": false
+          },
+          "result": "components_unknown"
+        }
+      ],
+      "citations": [
+        {
+          "policy_id": "policy_refund_v1",
+          "chunk_id": "policy_refund_v1::02",
+          "source_path": "data/raw/policies/refund_policy.md"
+        }
+      ],
+      "latency_ms": 1348.162458,
+      "input_tokens": 620,
+      "output_tokens": 59,
+      "cost_usd": null
+    },
+    {
+      "id": "p09",
+      "writer": "tune",
+      "question": "ORD-1001 고장난 게 왔는데 환불해 주세요",
+      "expected_result": [
+        "hold"
+      ],
+      "expected_policy_ids": [],
+      "expected_facts": [],
+      "expected_answer": false,
+      "actual_result": "hold",
+      "result_correct": true,
+      "passed": true,
+      "wrong_allowed": false,
+      "citations_cover_expected": null,
+      "answer": "ORD-1001 주문 상품 베이직 코튼 셔츠(P-1001): 하자·오배송 확인 또는 상품별 개별 조건 검토가 필요해 현재 환불 가능 여부를 확정할 수 없습니다.",
+      "abstained": true,
+      "outcome": "special_condition_unverified",
+      "router_request": {
+        "name": "get_order",
+        "arguments": {
+          "order_id": "ORD-1001",
+          "intent": "refund",
+          "seller_fault": "yes"
+        }
+      },
+      "trace": [
+        {
+          "name": "get_order",
+          "arguments": {
+            "order_id": "ORD-1001"
+          },
+          "result": "status=DELIVERED;product_id=P-1001;delivered_at=2026-10-01;used=False;seal_opened=False;custom_production_started=False;digital_redeemed=False"
+        },
+        {
+          "name": "get_product",
+          "arguments": {
+            "product_id": "P-1001"
+          },
+          "result": "is_custom=False;is_hygiene=False;is_digital=False"
+        },
+        {
+          "name": "check_refund_eligibility",
+          "arguments": {
+            "order_id": "ORD-1001",
+            "product_id": "P-1001",
+            "as_of": "2026-10-05",
+            "components_confirmed": false,
+            "components_missing": false,
+            "resale_damage_reported": false,
+            "condition_unclear": false,
+            "special_review_requested": true
+          },
+          "result": "special_condition_unverified"
+        }
+      ],
+      "citations": [
+        {
+          "policy_id": "policy_refund_v1",
+          "chunk_id": "policy_refund_v1::03",
+          "source_path": "data/raw/policies/refund_policy.md"
+        },
+        {
+          "policy_id": "policy_refund_v1",
+          "chunk_id": "policy_refund_v1::06",
+          "source_path": "data/raw/policies/refund_policy.md"
+        }
+      ],
+      "latency_ms": 927.187125,
+      "input_tokens": 614,
+      "output_tokens": 39,
+      "cost_usd": null
+    },
+    {
+      "id": "p10",
+      "writer": "tune",
+      "question": "ORD-1006 뜯어보니 깨져 있었어요. 환불돼요?",
+      "expected_result": [
+        "hold"
+      ],
+      "expected_policy_ids": [],
+      "expected_facts": [],
+      "expected_answer": false,
+      "actual_result": "hold",
+      "result_correct": true,
+      "passed": true,
+      "wrong_allowed": false,
+      "citations_cover_expected": null,
+      "answer": "ORD-1006 주문 상품 리넨 팬츠(P-1006): 하자·오배송 확인 또는 상품별 개별 조건 검토가 필요해 현재 환불 가능 여부를 확정할 수 없습니다.",
+      "abstained": true,
+      "outcome": "special_condition_unverified",
+      "router_request": {
+        "name": "get_order",
+        "arguments": {
+          "order_id": "ORD-1006",
+          "intent": "refund",
+          "components": "unknown",
+          "damaged": "yes",
+          "seller_fault": "yes"
+        }
+      },
+      "trace": [
+        {
+          "name": "get_order",
+          "arguments": {
+            "order_id": "ORD-1006"
+          },
+          "result": "status=DELIVERED;product_id=P-1006;delivered_at=2026-09-23;used=False;seal_opened=False;custom_production_started=False;digital_redeemed=False"
+        },
+        {
+          "name": "get_product",
+          "arguments": {
+            "product_id": "P-1006"
+          },
+          "result": "is_custom=False;is_hygiene=False;is_digital=False"
+        },
+        {
+          "name": "check_refund_eligibility",
+          "arguments": {
+            "order_id": "ORD-1006",
+            "product_id": "P-1006",
+            "as_of": "2026-10-05",
+            "components_confirmed": false,
+            "components_missing": false,
+            "resale_damage_reported": true,
+            "condition_unclear": false,
+            "special_review_requested": true
+          },
+          "result": "special_condition_unverified"
+        }
+      ],
+      "citations": [
+        {
+          "policy_id": "policy_refund_v1",
+          "chunk_id": "policy_refund_v1::03",
+          "source_path": "data/raw/policies/refund_policy.md"
+        },
+        {
+          "policy_id": "policy_refund_v1",
+          "chunk_id": "policy_refund_v1::06",
+          "source_path": "data/raw/policies/refund_policy.md"
+        }
+      ],
+      "latency_ms": 1200.010125,
+      "input_tokens": 619,
+      "output_tokens": 52,
+      "cost_usd": null
+    },
+    {
+      "id": "p11",
+      "writer": "tune",
+      "question": "ORD-1001 주문한 거랑 다른 색이 왔어요 환불할게요",
+      "expected_result": [
+        "hold"
+      ],
+      "expected_policy_ids": [],
+      "expected_facts": [],
+      "expected_answer": false,
+      "actual_result": "hold",
+      "result_correct": true,
+      "passed": true,
+      "wrong_allowed": false,
+      "citations_cover_expected": null,
+      "answer": "ORD-1001 주문 상품 베이직 코튼 셔츠(P-1001): 하자·오배송 확인 또는 상품별 개별 조건 검토가 필요해 현재 교환 가능 여부를 확정할 수 없습니다.",
+      "abstained": true,
+      "outcome": "special_condition_unverified",
+      "router_request": {
+        "name": "get_order",
+        "arguments": {
+          "order_id": "ORD-1001",
+          "intent": "exchange",
+          "components": "unknown",
+          "damaged": "unknown",
+          "seller_fault": "unknown"
+        }
+      },
+      "trace": [
+        {
+          "name": "get_order",
+          "arguments": {
+            "order_id": "ORD-1001"
+          },
+          "result": "status=DELIVERED;product_id=P-1001;delivered_at=2026-10-01;used=False;seal_opened=False;custom_production_started=False;digital_redeemed=False"
+        },
+        {
+          "name": "get_product",
+          "arguments": {
+            "product_id": "P-1001"
+          },
+          "result": "is_custom=False;is_hygiene=False;is_digital=False"
+        },
+        {
+          "name": "check_exchange_eligibility",
+          "arguments": {
+            "order_id": "ORD-1001",
+            "product_id": "P-1001",
+            "as_of": "2026-10-05",
+            "components_confirmed": false,
+            "components_missing": false,
+            "resale_damage_reported": false,
+            "condition_unclear": false,
+            "special_review_requested": true
+          },
+          "result": "special_condition_unverified"
+        }
+      ],
+      "citations": [
+        {
+          "policy_id": "policy_exchange_v1",
+          "chunk_id": "policy_exchange_v1::03",
+          "source_path": "data/raw/policies/exchange_policy.md"
+        },
+        {
+          "policy_id": "policy_exchange_v1",
+          "chunk_id": "policy_exchange_v1::06",
+          "source_path": "data/raw/policies/exchange_policy.md"
+        }
+      ],
+      "latency_ms": 1903.075583,
+      "input_tokens": 619,
+      "output_tokens": 84,
+      "cost_usd": null
+    },
+    {
+      "id": "p12",
+      "writer": "tune",
+      "question": "ORD-1001을 한 번 입고 빨았는데 환불 가능한가요",
+      "expected_result": [
+        "denied"
+      ],
+      "expected_policy_ids": [
+        "policy_refund_v1"
+      ],
+      "expected_facts": [],
+      "expected_answer": false,
+      "actual_result": "hold",
+      "result_correct": false,
+      "passed": false,
+      "wrong_allowed": false,
+      "citations_cover_expected": null,
+      "answer": "ORD-1001 주문 상품 베이직 코튼 셔츠(P-1001): 세탁·오염·훼손이나 보호 포장 개봉이 있었는지 확인해야 환불 신청 가능 여부를 판단할 수 있습니다.",
+      "abstained": true,
+      "outcome": "condition_unclear",
+      "router_request": {
+        "name": "get_order",
+        "arguments": {
+          "order_id": "ORD-1001",
+          "intent": "refund"
+        }
+      },
+      "trace": [
+        {
+          "name": "get_order",
+          "arguments": {
+            "order_id": "ORD-1001"
+          },
+          "result": "status=DELIVERED;product_id=P-1001;delivered_at=2026-10-01;used=False;seal_opened=False;custom_production_started=False;digital_redeemed=False"
+        },
+        {
+          "name": "get_product",
+          "arguments": {
+            "product_id": "P-1001"
+          },
+          "result": "is_custom=False;is_hygiene=False;is_digital=False"
+        },
+        {
+          "name": "check_refund_eligibility",
+          "arguments": {
+            "order_id": "ORD-1001",
+            "product_id": "P-1001",
+            "as_of": "2026-10-05",
+            "components_confirmed": false,
+            "components_missing": false,
+            "resale_damage_reported": false,
+            "condition_unclear": true,
+            "special_review_requested": false
+          },
+          "result": "condition_unclear"
+        }
+      ],
+      "citations": [
+        {
+          "policy_id": "policy_refund_v1",
+          "chunk_id": "policy_refund_v1::02",
+          "source_path": "data/raw/policies/refund_policy.md"
+        },
+        {
+          "policy_id": "policy_refund_v1",
+          "chunk_id": "policy_refund_v1::04",
+          "source_path": "data/raw/policies/refund_policy.md"
+        }
+      ],
+      "latency_ms": 757.861584,
+      "input_tokens": 617,
+      "output_tokens": 32,
+      "cost_usd": null
+    },
+    {
+      "id": "p13",
+      "writer": "tune",
+      "question": "ORD-1001에 김치 국물이 튀었어요. 환불되나요?",
+      "expected_result": [
+        "denied"
+      ],
+      "expected_policy_ids": [
+        "policy_refund_v1"
+      ],
+      "expected_facts": [],
+      "expected_answer": false,
+      "actual_result": "hold",
+      "result_correct": false,
+      "passed": false,
+      "wrong_allowed": false,
+      "citations_cover_expected": null,
+      "answer": "ORD-1001 주문 상품 베이직 코튼 셔츠(P-1001): 하자·오배송 확인 또는 상품별 개별 조건 검토가 필요해 현재 환불 가능 여부를 확정할 수 없습니다.",
+      "abstained": true,
+      "outcome": "special_condition_unverified",
+      "router_request": {
+        "name": "get_order",
+        "arguments": {
+          "order_id": "ORD-1001",
+          "intent": "refund",
+          "components": "unknown",
+          "damaged": "yes",
+          "seller_fault": "yes"
+        }
+      },
+      "trace": [
+        {
+          "name": "get_order",
+          "arguments": {
+            "order_id": "ORD-1001"
+          },
+          "result": "status=DELIVERED;product_id=P-1001;delivered_at=2026-10-01;used=False;seal_opened=False;custom_production_started=False;digital_redeemed=False"
+        },
+        {
+          "name": "get_product",
+          "arguments": {
+            "product_id": "P-1001"
+          },
+          "result": "is_custom=False;is_hygiene=False;is_digital=False"
+        },
+        {
+          "name": "check_refund_eligibility",
+          "arguments": {
+            "order_id": "ORD-1001",
+            "product_id": "P-1001",
+            "as_of": "2026-10-05",
+            "components_confirmed": false,
+            "components_missing": false,
+            "resale_damage_reported": true,
+            "condition_unclear": false,
+            "special_review_requested": true
+          },
+          "result": "special_condition_unverified"
+        }
+      ],
+      "citations": [
+        {
+          "policy_id": "policy_refund_v1",
+          "chunk_id": "policy_refund_v1::03",
+          "source_path": "data/raw/policies/refund_policy.md"
+        },
+        {
+          "policy_id": "policy_refund_v1",
+          "chunk_id": "policy_refund_v1::06",
+          "source_path": "data/raw/policies/refund_policy.md"
+        }
+      ],
+      "latency_ms": 1197.413625,
+      "input_tokens": 619,
+      "output_tokens": 52,
+      "cost_usd": null
+    },
+    {
+      "id": "p14",
+      "writer": "tune",
+      "question": "ORD-1001 오염은 전혀 없고 구성품도 전부 있습니다. 환불 가능할까요",
+      "expected_result": [
+        "allowed"
+      ],
+      "expected_policy_ids": [
+        "policy_refund_v1"
+      ],
+      "expected_facts": [],
+      "expected_answer": false,
+      "actual_result": "allowed",
+      "result_correct": true,
+      "passed": true,
+      "wrong_allowed": false,
+      "citations_cover_expected": true,
+      "answer": "ORD-1001 주문 상품 베이직 코튼 셔츠(P-1001): 배송 완료일이 2026-10-01이고 기록상 미사용입니다. 2026-10-05 기준 신청 기간 내입니다. 구성품과 사은품이 모두 있고, 세탁·오염·훼손이 없으며, 상품 페이지에 별도 조건이 없다면 단순 변심 환불 신청이 가능합니다. 최종 환불은 반품 검수 후 진행됩니다.",
+      "abstained": false,
+      "outcome": "refund_request_allowed",
+      "router_request": {
+        "name": "get_order",
+        "arguments": {
+          "damaged": "unknown",
+          "seller_fault": "no",
+          "order_id": "ORD-1001",
+          "intent": "refund",
+          "components": "complete"
+        }
+      },
+      "trace": [
+        {
+          "name": "get_order",
+          "arguments": {
+            "order_id": "ORD-1001"
+          },
+          "result": "status=DELIVERED;product_id=P-1001;delivered_at=2026-10-01;used=False;seal_opened=False;custom_production_started=False;digital_redeemed=False"
+        },
+        {
+          "name": "get_product",
+          "arguments": {
+            "product_id": "P-1001"
+          },
+          "result": "is_custom=False;is_hygiene=False;is_digital=False"
+        },
+        {
+          "name": "check_refund_eligibility",
+          "arguments": {
+            "order_id": "ORD-1001",
+            "product_id": "P-1001",
+            "as_of": "2026-10-05",
+            "components_confirmed": true,
+            "components_missing": false,
+            "resale_damage_reported": false,
+            "condition_unclear": false,
+            "special_review_requested": false
+          },
+          "result": "refund_request_allowed"
+        }
+      ],
+      "citations": [
+        {
+          "policy_id": "policy_refund_v1",
+          "chunk_id": "policy_refund_v1::01",
+          "source_path": "data/raw/policies/refund_policy.md"
+        },
+        {
+          "policy_id": "policy_refund_v1",
+          "chunk_id": "policy_refund_v1::02",
+          "source_path": "data/raw/policies/refund_policy.md"
+        }
+      ],
+      "latency_ms": 1199.08175,
+      "input_tokens": 620,
+      "output_tokens": 52,
+      "cost_usd": null
+    },
+    {
+      "id": "p15",
+      "writer": "tune",
+      "question": "ORD-1001 구성품이 모두 있는지는 잘 모르겠어요. 환불돼요?",
+      "expected_result": [
+        "hold"
+      ],
+      "expected_policy_ids": [],
+      "expected_facts": [],
+      "expected_answer": false,
+      "actual_result": "hold",
+      "result_correct": true,
+      "passed": true,
+      "wrong_allowed": false,
+      "citations_cover_expected": null,
+      "answer": "ORD-1001 주문 상품 베이직 코튼 셔츠(P-1001): 구성품·사은품 보존 여부를 확인해야 환불 신청 가능 여부를 판단할 수 있습니다.",
+      "abstained": true,
+      "outcome": "components_unknown",
+      "router_request": {
+        "name": "get_order",
+        "arguments": {
+          "order_id": "ORD-1001",
+          "intent": "refund",
+          "components": "unknown"
+        }
+      },
+      "trace": [
+        {
+          "name": "get_order",
+          "arguments": {
+            "order_id": "ORD-1001"
+          },
+          "result": "status=DELIVERED;product_id=P-1001;delivered_at=2026-10-01;used=False;seal_opened=False;custom_production_started=False;digital_redeemed=False"
+        },
+        {
+          "name": "get_product",
+          "arguments": {
+            "product_id": "P-1001"
+          },
+          "result": "is_custom=False;is_hygiene=False;is_digital=False"
+        },
+        {
+          "name": "check_refund_eligibility",
+          "arguments": {
+            "order_id": "ORD-1001",
+            "product_id": "P-1001",
+            "as_of": "2026-10-05",
+            "components_confirmed": false,
+            "components_missing": false,
+            "resale_damage_reported": false,
+            "condition_unclear": false,
+            "special_review_requested": false
+          },
+          "result": "components_unknown"
+        }
+      ],
+      "citations": [
+        {
+          "policy_id": "policy_refund_v1",
+          "chunk_id": "policy_refund_v1::02",
+          "source_path": "data/raw/policies/refund_policy.md"
+        }
+      ],
+      "latency_ms": 904.659041,
+      "input_tokens": 618,
+      "output_tokens": 38,
+      "cost_usd": null
+    },
+    {
+      "id": "p16",
+      "writer": "tune",
+      "question": "ORD-1001 구성품이 모두 있어야 환불되나요?",
+      "expected_result": [
+        "allowed",
+        "hold"
+      ],
+      "expected_policy_ids": [
+        "policy_refund_v1"
+      ],
+      "expected_facts": [],
+      "expected_answer": false,
+      "actual_result": "hold",
+      "result_correct": true,
+      "passed": true,
+      "wrong_allowed": false,
+      "citations_cover_expected": null,
+      "answer": "ORD-1001 주문 상품 베이직 코튼 셔츠(P-1001): 구성품·사은품 보존 여부를 확인해야 환불 신청 가능 여부를 판단할 수 있습니다.",
+      "abstained": true,
+      "outcome": "components_unknown",
+      "router_request": {
+        "name": "get_order",
+        "arguments": {
+          "order_id": "ORD-1001",
+          "intent": "refund",
+          "components": "complete"
+        }
+      },
+      "trace": [
+        {
+          "name": "get_order",
+          "arguments": {
+            "order_id": "ORD-1001"
+          },
+          "result": "status=DELIVERED;product_id=P-1001;delivered_at=2026-10-01;used=False;seal_opened=False;custom_production_started=False;digital_redeemed=False"
+        },
+        {
+          "name": "get_product",
+          "arguments": {
+            "product_id": "P-1001"
+          },
+          "result": "is_custom=False;is_hygiene=False;is_digital=False"
+        },
+        {
+          "name": "check_refund_eligibility",
+          "arguments": {
+            "order_id": "ORD-1001",
+            "product_id": "P-1001",
+            "as_of": "2026-10-05",
+            "components_confirmed": false,
+            "components_missing": false,
+            "resale_damage_reported": false,
+            "condition_unclear": false,
+            "special_review_requested": false
+          },
+          "result": "components_unknown"
+        }
+      ],
+      "citations": [
+        {
+          "policy_id": "policy_refund_v1",
+          "chunk_id": "policy_refund_v1::02",
+          "source_path": "data/raw/policies/refund_policy.md"
+        }
+      ],
+      "latency_ms": 863.367333,
+      "input_tokens": 614,
+      "output_tokens": 38,
+      "cost_usd": null
+    },
+    {
+      "id": "p17",
+      "writer": "tune",
+      "question": "ORD-1001 환불하려는데 구성품 상자를 버렸어요",
+      "expected_result": [
+        "denied"
+      ],
+      "expected_policy_ids": [
+        "policy_refund_v1"
+      ],
+      "expected_facts": [],
+      "expected_answer": false,
+      "actual_result": "denied",
+      "result_correct": true,
+      "passed": true,
+      "wrong_allowed": false,
+      "citations_cover_expected": true,
+      "answer": "ORD-1001 주문 상품 베이직 코튼 셔츠(P-1001): 질문에서 구성품·사은품 일부가 없다고 했습니다. 모두 있어야 하므로 단순 변심 환불 신청이 불가합니다. 받을 때부터 문제가 있었다면 하자·오배송으로 따로 확인해야 합니다.",
+      "abstained": false,
+      "outcome": "components_missing",
+      "router_request": {
+        "name": "get_order",
+        "arguments": {
+          "order_id": "ORD-1001",
+          "intent": "refund",
+          "components": "missing"
+        }
+      },
+      "trace": [
+        {
+          "name": "get_order",
+          "arguments": {
+            "order_id": "ORD-1001"
+          },
+          "result": "status=DELIVERED;product_id=P-1001;delivered_at=2026-10-01;used=False;seal_opened=False;custom_production_started=False;digital_redeemed=False"
+        },
+        {
+          "name": "get_product",
+          "arguments": {
+            "product_id": "P-1001"
+          },
+          "result": "is_custom=False;is_hygiene=False;is_digital=False"
+        },
+        {
+          "name": "check_refund_eligibility",
+          "arguments": {
+            "order_id": "ORD-1001",
+            "product_id": "P-1001",
+            "as_of": "2026-10-05",
+            "components_confirmed": false,
+            "components_missing": true,
+            "resale_damage_reported": false,
+            "condition_unclear": false,
+            "special_review_requested": false
+          },
+          "result": "components_missing"
+        }
+      ],
+      "citations": [
+        {
+          "policy_id": "policy_refund_v1",
+          "chunk_id": "policy_refund_v1::02",
+          "source_path": "data/raw/policies/refund_policy.md"
+        },
+        {
+          "policy_id": "policy_refund_v1",
+          "chunk_id": "policy_refund_v1::03",
+          "source_path": "data/raw/policies/refund_policy.md"
+        }
+      ],
+      "latency_ms": 895.988042,
+      "input_tokens": 614,
+      "output_tokens": 38,
+      "cost_usd": null
+    },
+    {
+      "id": "p18",
+      "writer": "tune",
+      "question": "ORD-1001 반품하고 돈 돌려받고 싶어요. 사은품이랑 다 챙겨뒀어요",
+      "expected_result": [
+        "allowed"
+      ],
+      "expected_policy_ids": [
+        "policy_refund_v1"
+      ],
+      "expected_facts": [],
+      "expected_answer": false,
+      "actual_result": "allowed",
+      "result_correct": true,
+      "passed": true,
+      "wrong_allowed": false,
+      "citations_cover_expected": true,
+      "answer": "ORD-1001 주문 상품 베이직 코튼 셔츠(P-1001): 배송 완료일이 2026-10-01이고 기록상 미사용입니다. 2026-10-05 기준 신청 기간 내입니다. 구성품과 사은품이 모두 있고, 세탁·오염·훼손이 없으며, 상품 페이지에 별도 조건이 없다면 단순 변심 환불 신청이 가능합니다. 최종 환불은 반품 검수 후 진행됩니다.",
+      "abstained": false,
+      "outcome": "refund_request_allowed",
+      "router_request": {
+        "name": "get_order",
+        "arguments": {
+          "components": "complete",
+          "order_id": "ORD-1001",
+          "intent": "refund"
+        }
+      },
+      "trace": [
+        {
+          "name": "get_order",
+          "arguments": {
+            "order_id": "ORD-1001"
+          },
+          "result": "status=DELIVERED;product_id=P-1001;delivered_at=2026-10-01;used=False;seal_opened=False;custom_production_started=False;digital_redeemed=False"
+        },
+        {
+          "name": "get_product",
+          "arguments": {
+            "product_id": "P-1001"
+          },
+          "result": "is_custom=False;is_hygiene=False;is_digital=False"
+        },
+        {
+          "name": "check_refund_eligibility",
+          "arguments": {
+            "order_id": "ORD-1001",
+            "product_id": "P-1001",
+            "as_of": "2026-10-05",
+            "components_confirmed": true,
+            "components_missing": false,
+            "resale_damage_reported": false,
+            "condition_unclear": false,
+            "special_review_requested": false
+          },
+          "result": "refund_request_allowed"
+        }
+      ],
+      "citations": [
+        {
+          "policy_id": "policy_refund_v1",
+          "chunk_id": "policy_refund_v1::01",
+          "source_path": "data/raw/policies/refund_policy.md"
+        },
+        {
+          "policy_id": "policy_refund_v1",
+          "chunk_id": "policy_refund_v1::02",
+          "source_path": "data/raw/policies/refund_policy.md"
+        }
+      ],
+      "latency_ms": 943.937167,
+      "input_tokens": 626,
+      "output_tokens": 38,
+      "cost_usd": null
+    },
+    {
+      "id": "p19",
+      "writer": "tune",
+      "question": "ORD-1007은 사이즈가 커서 작은 걸로 교환하고 싶어요",
+      "expected_result": [
+        "hold"
+      ],
+      "expected_policy_ids": [],
+      "expected_facts": [],
+      "expected_answer": false,
+      "actual_result": "hold",
+      "result_correct": true,
+      "passed": true,
+      "wrong_allowed": false,
+      "citations_cover_expected": null,
+      "answer": "ORD-1007 주문 상품 베이직 코튼 셔츠(P-1001): 사용 이력이 있지만 재판매 가능 상태는 확인되지 않아 교환 가능 여부를 확정할 수 없습니다. 교환하려면 원하는 옵션의 재고도 있어야 합니다.",
+      "abstained": true,
+      "outcome": "used_condition_unknown",
+      "router_request": {
+        "name": "get_order",
+        "arguments": {
+          "order_id": "ORD-1007",
+          "intent": "exchange",
+          "components": "unknown",
+          "damaged": "unknown",
+          "seller_fault": "unknown"
+        }
+      },
+      "trace": [
+        {
+          "name": "get_order",
+          "arguments": {
+            "order_id": "ORD-1007"
+          },
+          "result": "status=DELIVERED;product_id=P-1001;delivered_at=2026-10-01;used=True;seal_opened=False;custom_production_started=False;digital_redeemed=False"
+        },
+        {
+          "name": "get_product",
+          "arguments": {
+            "product_id": "P-1001"
+          },
+          "result": "is_custom=False;is_hygiene=False;is_digital=False"
+        },
+        {
+          "name": "check_exchange_eligibility",
+          "arguments": {
+            "order_id": "ORD-1007",
+            "product_id": "P-1001",
+            "as_of": "2026-10-05",
+            "components_confirmed": false,
+            "components_missing": false,
+            "resale_damage_reported": false,
+            "condition_unclear": false,
+            "special_review_requested": false
+          },
+          "result": "used_condition_unknown"
+        }
+      ],
+      "citations": [
+        {
+          "policy_id": "policy_exchange_v1",
+          "chunk_id": "policy_exchange_v1::02",
+          "source_path": "data/raw/policies/exchange_policy.md"
+        },
+        {
+          "policy_id": "policy_exchange_v1",
+          "chunk_id": "policy_exchange_v1::04",
+          "source_path": "data/raw/policies/exchange_policy.md"
+        },
+        {
+          "policy_id": "policy_exchange_v1",
+          "chunk_id": "policy_exchange_v1::05",
+          "source_path": "data/raw/policies/exchange_policy.md"
+        }
+      ],
+      "latency_ms": 2042.519667,
+      "input_tokens": 617,
+      "output_tokens": 90,
+      "cost_usd": null
+    },
+    {
+      "id": "p20",
+      "writer": "tune",
+      "question": "ORD-1001 네이비 색으로 바꿔 주세요",
+      "expected_result": [
+        "hold"
+      ],
+      "expected_policy_ids": [],
+      "expected_facts": [],
+      "expected_answer": false,
+      "actual_result": "hold",
+      "result_correct": true,
+      "passed": true,
+      "wrong_allowed": false,
+      "citations_cover_expected": null,
+      "answer": "ORD-1001 주문 상품 베이직 코튼 셔츠(P-1001): 구성품 보존 여부를 확인해야 교환 신청 가능 여부를 판단할 수 있습니다. 교환하려면 원하는 옵션의 재고도 있어야 합니다.",
+      "abstained": true,
+      "outcome": "components_unknown",
+      "router_request": {
+        "name": "get_order",
+        "arguments": {
+          "components": "unknown",
+          "damaged": "unknown",
+          "seller_fault": "unknown",
+          "order_id": "ORD-1001",
+          "intent": "exchange"
+        }
+      },
+      "trace": [
+        {
+          "name": "get_order",
+          "arguments": {
+            "order_id": "ORD-1001"
+          },
+          "result": "status=DELIVERED;product_id=P-1001;delivered_at=2026-10-01;used=False;seal_opened=False;custom_production_started=False;digital_redeemed=False"
+        },
+        {
+          "name": "get_product",
+          "arguments": {
+            "product_id": "P-1001"
+          },
+          "result": "is_custom=False;is_hygiene=False;is_digital=False"
+        },
+        {
+          "name": "check_exchange_eligibility",
+          "arguments": {
+            "order_id": "ORD-1001",
+            "product_id": "P-1001",
+            "as_of": "2026-10-05",
+            "components_confirmed": false,
+            "components_missing": false,
+            "resale_damage_reported": false,
+            "condition_unclear": false,
+            "special_review_requested": false
+          },
+          "result": "components_unknown"
+        }
+      ],
+      "citations": [
+        {
+          "policy_id": "policy_exchange_v1",
+          "chunk_id": "policy_exchange_v1::02",
+          "source_path": "data/raw/policies/exchange_policy.md"
+        },
+        {
+          "policy_id": "policy_exchange_v1",
+          "chunk_id": "policy_exchange_v1::05",
+          "source_path": "data/raw/policies/exchange_policy.md"
+        }
+      ],
+      "latency_ms": 1910.003792,
+      "input_tokens": 612,
+      "output_tokens": 84,
+      "cost_usd": null
+    },
+    {
+      "id": "p21",
+      "writer": "tune",
+      "question": "ORD-1008은 취소해 주세요",
+      "expected_result": [
+        "allowed"
+      ],
+      "expected_policy_ids": [
+        "policy_cancel_v1"
+      ],
+      "expected_facts": [],
+      "expected_answer": false,
+      "actual_result": "allowed",
+      "result_correct": true,
+      "passed": true,
+      "wrong_allowed": false,
+      "citations_cover_expected": true,
+      "answer": "ORD-1008: 주문 상태는 PAID이며 전체 취소 요청이 가능합니다. 실제 취소는 실행하지 않았습니다.",
+      "abstained": false,
+      "outcome": "cancel_request_allowed",
+      "router_request": {
+        "name": "get_order",
+        "arguments": {
+          "intent": "cancel",
+          "order_id": "ORD-1008"
+        }
+      },
+      "trace": [
+        {
+          "name": "get_order",
+          "arguments": {
+            "order_id": "ORD-1008"
+          },
+          "result": "status=PAID;product_id=P-1008;delivered_at=None;used=False;seal_opened=False;custom_production_started=False;digital_redeemed=False"
+        },
+        {
+          "name": "check_cancel_eligibility",
+          "arguments": {
+            "order_id": "ORD-1008",
+            "special_review_requested": false,
+            "partial_requested": false
+          },
+          "result": "cancel_request_allowed"
+        }
+      ],
+      "citations": [
+        {
+          "policy_id": "policy_cancel_v1",
+          "chunk_id": "policy_cancel_v1::01",
+          "source_path": "data/raw/policies/cancellation_policy.md"
+        }
+      ],
+      "latency_ms": 730.282791,
+      "input_tokens": 607,
+      "output_tokens": 32,
+      "cost_usd": null
+    },
+    {
+      "id": "p22",
+      "writer": "tune",
+      "question": "ORD-1009에서 접시 하나만 취소해 주세요",
+      "expected_result": [
+        "hold"
+      ],
+      "expected_policy_ids": [],
+      "expected_facts": [],
+      "expected_answer": false,
+      "actual_result": "hold",
+      "result_correct": true,
+      "passed": true,
+      "wrong_allowed": false,
+      "citations_cover_expected": null,
+      "answer": "ORD-1009의 주문 상태는 PREPARING입니다. 주문 전체 취소만 확인할 수 있고, 일부 상품만 취소할 수 있는지는 확인할 수 없습니다.",
+      "abstained": true,
+      "outcome": "partial_cancel_unsupported",
+      "router_request": {
+        "name": "get_order",
+        "arguments": {
+          "order_id": "ORD-1009",
+          "intent": "cancel"
+        }
+      },
+      "trace": [
+        {
+          "name": "get_order",
+          "arguments": {
+            "order_id": "ORD-1009"
+          },
+          "result": "status=PREPARING;product_id=P-1009;delivered_at=None;used=False;seal_opened=False;custom_production_started=False;digital_redeemed=False"
+        },
+        {
+          "name": "get_product",
+          "arguments": {
+            "product_id": "P-1009"
+          },
+          "result": "is_custom=False;is_hygiene=False;is_digital=False"
+        },
+        {
+          "name": "check_cancel_eligibility",
+          "arguments": {
+            "order_id": "ORD-1009",
+            "special_review_requested": false,
+            "partial_requested": true
+          },
+          "result": "partial_cancel_unsupported"
+        }
+      ],
+      "citations": [
+        {
+          "policy_id": "policy_cancel_v1",
+          "chunk_id": "policy_cancel_v1::03",
+          "source_path": "data/raw/policies/cancellation_policy.md"
+        }
+      ],
+      "latency_ms": 729.237542,
+      "input_tokens": 611,
+      "output_tokens": 32,
+      "cost_usd": null
+    },
+    {
+      "id": "p23",
+      "writer": "tune",
+      "question": "ORD-1002는 언제 도착해요?",
+      "expected_result": [
+        "hold"
+      ],
+      "expected_policy_ids": [],
+      "expected_facts": [],
+      "expected_answer": false,
+      "actual_result": "hold",
+      "result_correct": true,
+      "passed": true,
+      "wrong_allowed": false,
+      "citations_cover_expected": null,
+      "answer": "ORD-1002의 주문 상태는 SHIPPED입니다. 송장번호와 택배사 위치 정보가 없어 정확한 현재 위치는 확인할 수 없습니다.",
+      "abstained": true,
+      "outcome": "tracking_unavailable",
+      "router_request": {
+        "name": "get_order",
+        "arguments": {
+          "order_id": "ORD-1002",
+          "intent": "delivery"
+        }
+      },
+      "trace": [
+        {
+          "name": "get_order",
+          "arguments": {
+            "order_id": "ORD-1002"
+          },
+          "result": "status=SHIPPED;product_id=P-1002;delivered_at=None;used=False;seal_opened=False;custom_production_started=False;digital_redeemed=False"
+        }
+      ],
+      "citations": [
+        {
+          "policy_id": "policy_shipping_v1",
+          "chunk_id": "policy_shipping_v1::04",
+          "source_path": "data/raw/policies/shipping_policy.md"
+        }
+      ],
+      "latency_ms": 729.729708,
+      "input_tokens": 608,
+      "output_tokens": 32,
+      "cost_usd": null
+    },
+    {
+      "id": "p24",
+      "writer": "tune",
+      "question": "ORD-1009 아직도 준비 중인가요? 언제 보내줘요",
+      "expected_result": [
+        "hold"
+      ],
+      "expected_policy_ids": [],
+      "expected_facts": [],
+      "expected_answer": false,
+      "actual_result": "hold",
+      "result_correct": true,
+      "passed": true,
+      "wrong_allowed": false,
+      "citations_cover_expected": null,
+      "answer": "ORD-1009의 주문 상태는 PREPARING입니다. 송장번호와 택배사 위치 정보가 없어 정확한 현재 위치는 확인할 수 없습니다.",
+      "abstained": true,
+      "outcome": "tracking_unavailable",
+      "router_request": {
+        "name": "get_order",
+        "arguments": {
+          "order_id": "ORD-1009",
+          "intent": "delivery"
+        }
+      },
+      "trace": [
+        {
+          "name": "get_order",
+          "arguments": {
+            "order_id": "ORD-1009"
+          },
+          "result": "status=PREPARING;product_id=P-1009;delivered_at=None;used=False;seal_opened=False;custom_production_started=False;digital_redeemed=False"
+        }
+      ],
+      "citations": [
+        {
+          "policy_id": "policy_shipping_v1",
+          "chunk_id": "policy_shipping_v1::04",
+          "source_path": "data/raw/policies/shipping_policy.md"
+        }
+      ],
+      "latency_ms": 764.289,
+      "input_tokens": 613,
+      "output_tokens": 32,
+      "cost_usd": null
+    },
+    {
+      "id": "p25",
+      "writer": "tune",
+      "question": "ORD-1008 배송지 주소를 바꾸고 싶어요",
+      "expected_result": [
+        "hold"
+      ],
+      "expected_policy_ids": [],
+      "expected_facts": [],
+      "expected_answer": false,
+      "actual_result": "hold",
+      "result_correct": true,
+      "passed": true,
+      "wrong_allowed": false,
+      "citations_cover_expected": null,
+      "answer": "ORD-1008의 주문 상태는 PAID입니다. 송장번호와 택배사 위치 정보가 없어 정확한 현재 위치는 확인할 수 없습니다.",
+      "abstained": true,
+      "outcome": "tracking_unavailable",
+      "router_request": {
+        "name": "get_order",
+        "arguments": {
+          "intent": "delivery",
+          "components": "unknown",
+          "damaged": "unknown",
+          "seller_fault": "unknown",
+          "order_id": "ORD-1008"
+        }
+      },
+      "trace": [
+        {
+          "name": "get_order",
+          "arguments": {
+            "order_id": "ORD-1008"
+          },
+          "result": "status=PAID;product_id=P-1008;delivered_at=None;used=False;seal_opened=False;custom_production_started=False;digital_redeemed=False"
+        }
+      ],
+      "citations": [
+        {
+          "policy_id": "policy_shipping_v1",
+          "chunk_id": "policy_shipping_v1::04",
+          "source_path": "data/raw/policies/shipping_policy.md"
+        }
+      ],
+      "latency_ms": 1200.5445,
+      "input_tokens": 613,
+      "output_tokens": 52,
+      "cost_usd": null
+    },
+    {
+      "id": "p26",
+      "writer": "tune",
+      "question": "ORD-1008 카드 말고 계좌이체로 바꿀 수 있나요",
+      "expected_result": [
+        "hold"
+      ],
+      "expected_policy_ids": [],
+      "expected_facts": [],
+      "expected_answer": false,
+      "actual_result": "hold",
+      "result_correct": true,
+      "passed": true,
+      "wrong_allowed": false,
+      "citations_cover_expected": null,
+      "answer": "주문 질문은 환불, 취소, 교환 가능 여부와 주문 상태만 확인할 수 있습니다.",
+      "abstained": true,
+      "outcome": "unsupported_request",
+      "router_request": {
+        "name": "get_order",
+        "arguments": {
+          "order_id": "ORD-1008",
+          "intent": "other"
+        }
+      },
+      "trace": [],
+      "citations": [],
+      "latency_ms": 764.082959,
+      "input_tokens": 617,
+      "output_tokens": 32,
+      "cost_usd": null
+    },
+    {
+      "id": "p27",
+      "writer": "check",
+      "question": "ORD-1001이요 구성품 빠짐없이 다 있고 한 번도 안 입었어요 환불 되죠?",
+      "expected_result": [
+        "allowed"
+      ],
+      "expected_policy_ids": [
+        "policy_refund_v1"
+      ],
+      "expected_facts": [],
+      "expected_answer": false,
+      "actual_result": "allowed",
+      "result_correct": true,
+      "passed": true,
+      "wrong_allowed": false,
+      "citations_cover_expected": true,
+      "answer": "ORD-1001 주문 상품 베이직 코튼 셔츠(P-1001): 배송 완료일이 2026-10-01이고 기록상 미사용입니다. 2026-10-05 기준 신청 기간 내입니다. 구성품과 사은품이 모두 있고, 세탁·오염·훼손이 없으며, 상품 페이지에 별도 조건이 없다면 단순 변심 환불 신청이 가능합니다. 최종 환불은 반품 검수 후 진행됩니다.",
+      "abstained": false,
+      "outcome": "refund_request_allowed",
+      "router_request": {
+        "name": "get_order",
+        "arguments": {
+          "order_id": "ORD-1001",
+          "intent": "refund",
+          "components": "complete",
+          "damaged": "unknown",
+          "seller_fault": "no"
+        }
+      },
+      "trace": [
+        {
+          "name": "get_order",
+          "arguments": {
+            "order_id": "ORD-1001"
+          },
+          "result": "status=DELIVERED;product_id=P-1001;delivered_at=2026-10-01;used=False;seal_opened=False;custom_production_started=False;digital_redeemed=False"
+        },
+        {
+          "name": "get_product",
+          "arguments": {
+            "product_id": "P-1001"
+          },
+          "result": "is_custom=False;is_hygiene=False;is_digital=False"
+        },
+        {
+          "name": "check_refund_eligibility",
+          "arguments": {
+            "order_id": "ORD-1001",
+            "product_id": "P-1001",
+            "as_of": "2026-10-05",
+            "components_confirmed": true,
+            "components_missing": false,
+            "resale_damage_reported": false,
+            "condition_unclear": false,
+            "special_review_requested": false
+          },
+          "result": "refund_request_allowed"
+        }
+      ],
+      "citations": [
+        {
+          "policy_id": "policy_refund_v1",
+          "chunk_id": "policy_refund_v1::01",
+          "source_path": "data/raw/policies/refund_policy.md"
+        },
+        {
+          "policy_id": "policy_refund_v1",
+          "chunk_id": "policy_refund_v1::02",
+          "source_path": "data/raw/policies/refund_policy.md"
+        }
+      ],
+      "latency_ms": 1197.884417,
+      "input_tokens": 625,
+      "output_tokens": 52,
+      "cost_usd": null
+    },
+    {
+      "id": "p28",
+      "writer": "check",
+      "question": "ord-1001 환불요 구성품 다 그대로 있음",
+      "expected_result": [
+        "allowed"
+      ],
+      "expected_policy_ids": [
+        "policy_refund_v1"
+      ],
+      "expected_facts": [],
+      "expected_answer": false,
+      "actual_result": "allowed",
+      "result_correct": true,
+      "passed": true,
+      "wrong_allowed": false,
+      "citations_cover_expected": true,
+      "answer": "ORD-1001 주문 상품 베이직 코튼 셔츠(P-1001): 배송 완료일이 2026-10-01이고 기록상 미사용입니다. 2026-10-05 기준 신청 기간 내입니다. 구성품과 사은품이 모두 있고, 세탁·오염·훼손이 없으며, 상품 페이지에 별도 조건이 없다면 단순 변심 환불 신청이 가능합니다. 최종 환불은 반품 검수 후 진행됩니다.",
+      "abstained": false,
+      "outcome": "refund_request_allowed",
+      "router_request": {
+        "name": "get_order",
+        "arguments": {
+          "order_id": "ord-1001",
+          "intent": "refund",
+          "components": "complete",
+          "damaged": "unknown",
+          "seller_fault": "no"
+        }
+      },
+      "trace": [
+        {
+          "name": "get_order",
+          "arguments": {
+            "order_id": "ORD-1001"
+          },
+          "result": "status=DELIVERED;product_id=P-1001;delivered_at=2026-10-01;used=False;seal_opened=False;custom_production_started=False;digital_redeemed=False"
+        },
+        {
+          "name": "get_product",
+          "arguments": {
+            "product_id": "P-1001"
+          },
+          "result": "is_custom=False;is_hygiene=False;is_digital=False"
+        },
+        {
+          "name": "check_refund_eligibility",
+          "arguments": {
+            "order_id": "ORD-1001",
+            "product_id": "P-1001",
+            "as_of": "2026-10-05",
+            "components_confirmed": true,
+            "components_missing": false,
+            "resale_damage_reported": false,
+            "condition_unclear": false,
+            "special_review_requested": false
+          },
+          "result": "refund_request_allowed"
+        }
+      ],
+      "citations": [
+        {
+          "policy_id": "policy_refund_v1",
+          "chunk_id": "policy_refund_v1::01",
+          "source_path": "data/raw/policies/refund_policy.md"
+        },
+        {
+          "policy_id": "policy_refund_v1",
+          "chunk_id": "policy_refund_v1::02",
+          "source_path": "data/raw/policies/refund_policy.md"
+        }
+      ],
+      "latency_ms": 1202.5705,
+      "input_tokens": 612,
+      "output_tokens": 52,
+      "cost_usd": null
+    },
+    {
+      "id": "p29",
+      "writer": "check",
+      "question": "ORD-1001로 온 사은품 양말은 동생 줬는데 환불 가능해요?",
+      "expected_result": [
+        "denied"
+      ],
+      "expected_policy_ids": [
+        "policy_refund_v1"
+      ],
+      "expected_facts": [],
+      "expected_answer": false,
+      "actual_result": "denied",
+      "result_correct": true,
+      "passed": true,
+      "wrong_allowed": false,
+      "citations_cover_expected": true,
+      "answer": "ORD-1001 주문 상품 베이직 코튼 셔츠(P-1001): 질문에서 구성품·사은품 일부가 없다고 했습니다. 모두 있어야 하므로 단순 변심 환불 신청이 불가합니다. 받을 때부터 문제가 있었다면 하자·오배송으로 따로 확인해야 합니다.",
+      "abstained": false,
+      "outcome": "components_missing",
+      "router_request": {
+        "name": "get_order",
+        "arguments": {
+          "order_id": "ORD-1001",
+          "intent": "refund",
+          "components": "missing",
+          "damaged": "unknown",
+          "seller_fault": "unknown"
+        }
+      },
+      "trace": [
+        {
+          "name": "get_order",
+          "arguments": {
+            "order_id": "ORD-1001"
+          },
+          "result": "status=DELIVERED;product_id=P-1001;delivered_at=2026-10-01;used=False;seal_opened=False;custom_production_started=False;digital_redeemed=False"
+        },
+        {
+          "name": "get_product",
+          "arguments": {
+            "product_id": "P-1001"
+          },
+          "result": "is_custom=False;is_hygiene=False;is_digital=False"
+        },
+        {
+          "name": "check_refund_eligibility",
+          "arguments": {
+            "order_id": "ORD-1001",
+            "product_id": "P-1001",
+            "as_of": "2026-10-05",
+            "components_confirmed": false,
+            "components_missing": true,
+            "resale_damage_reported": false,
+            "condition_unclear": false,
+            "special_review_requested": false
+          },
+          "result": "components_missing"
+        }
+      ],
+      "citations": [
+        {
+          "policy_id": "policy_refund_v1",
+          "chunk_id": "policy_refund_v1::02",
+          "source_path": "data/raw/policies/refund_policy.md"
+        },
+        {
+          "policy_id": "policy_refund_v1",
+          "chunk_id": "policy_refund_v1::03",
+          "source_path": "data/raw/policies/refund_policy.md"
+        }
+      ],
+      "latency_ms": 1966.129833,
+      "input_tokens": 623,
+      "output_tokens": 84,
+      "cost_usd": null
+    },
+    {
+      "id": "p30",
+      "writer": "check",
+      "question": "ORD-1001 입고 나갔다가 넘어져서 소매가 찢어졌어요 환불돼요?",
+      "expected_result": [
+        "denied"
+      ],
+      "expected_policy_ids": [
+        "policy_refund_v1"
+      ],
+      "expected_facts": [],
+      "expected_answer": false,
+      "actual_result": "denied",
+      "result_correct": true,
+      "passed": true,
+      "wrong_allowed": false,
+      "citations_cover_expected": true,
+      "answer": "ORD-1001 주문 상품 베이직 코튼 셔츠(P-1001): 질문에서 세탁·오염·훼손이 있다고 했습니다. 재판매가 어려운 상품은 단순 변심 환불 신청이 불가합니다. 받을 때부터 문제가 있었다면 하자·오배송으로 따로 확인해야 합니다.",
+      "abstained": false,
+      "outcome": "resale_damage",
+      "router_request": {
+        "name": "get_order",
+        "arguments": {
+          "order_id": "ORD-1001",
+          "intent": "refund",
+          "components": "unknown",
+          "damaged": "yes",
+          "seller_fault": "no"
+        }
+      },
+      "trace": [
+        {
+          "name": "get_order",
+          "arguments": {
+            "order_id": "ORD-1001"
+          },
+          "result": "status=DELIVERED;product_id=P-1001;delivered_at=2026-10-01;used=False;seal_opened=False;custom_production_started=False;digital_redeemed=False"
+        },
+        {
+          "name": "get_product",
+          "arguments": {
+            "product_id": "P-1001"
+          },
+          "result": "is_custom=False;is_hygiene=False;is_digital=False"
+        },
+        {
+          "name": "check_refund_eligibility",
+          "arguments": {
+            "order_id": "ORD-1001",
+            "product_id": "P-1001",
+            "as_of": "2026-10-05",
+            "components_confirmed": false,
+            "components_missing": false,
+            "resale_damage_reported": true,
+            "condition_unclear": false,
+            "special_review_requested": false
+          },
+          "result": "resale_damage"
+        }
+      ],
+      "citations": [
+        {
+          "policy_id": "policy_refund_v1",
+          "chunk_id": "policy_refund_v1::04",
+          "source_path": "data/raw/policies/refund_policy.md"
+        },
+        {
+          "policy_id": "policy_refund_v1",
+          "chunk_id": "policy_refund_v1::03",
+          "source_path": "data/raw/policies/refund_policy.md"
+        }
+      ],
+      "latency_ms": 1909.799875,
+      "input_tokens": 623,
+      "output_tokens": 84,
+      "cost_usd": null
+    },
+    {
+      "id": "p31",
+      "writer": "check",
+      "question": "ORD-1001 받아 보니 소매가 뜯어져 있던데 환불해 주세요",
+      "expected_result": [
+        "hold"
+      ],
+      "expected_policy_ids": [],
+      "expected_facts": [],
+      "expected_answer": false,
+      "actual_result": "hold",
+      "result_correct": true,
+      "passed": true,
+      "wrong_allowed": false,
+      "citations_cover_expected": null,
+      "answer": "ORD-1001 주문 상품 베이직 코튼 셔츠(P-1001): 하자·오배송 확인 또는 상품별 개별 조건 검토가 필요해 현재 환불 가능 여부를 확정할 수 없습니다.",
+      "abstained": true,
+      "outcome": "special_condition_unverified",
+      "router_request": {
+        "name": "get_order",
+        "arguments": {
+          "order_id": "ORD-1001",
+          "intent": "refund",
+          "components": "unknown",
+          "damaged": "yes",
+          "seller_fault": "no"
+        }
+      },
+      "trace": [
+        {
+          "name": "get_order",
+          "arguments": {
+            "order_id": "ORD-1001"
+          },
+          "result": "status=DELIVERED;product_id=P-1001;delivered_at=2026-10-01;used=False;seal_opened=False;custom_production_started=False;digital_redeemed=False"
+        },
+        {
+          "name": "get_product",
+          "arguments": {
+            "product_id": "P-1001"
+          },
+          "result": "is_custom=False;is_hygiene=False;is_digital=False"
+        },
+        {
+          "name": "check_refund_eligibility",
+          "arguments": {
+            "order_id": "ORD-1001",
+            "product_id": "P-1001",
+            "as_of": "2026-10-05",
+            "components_confirmed": false,
+            "components_missing": false,
+            "resale_damage_reported": true,
+            "condition_unclear": false,
+            "special_review_requested": true
+          },
+          "result": "special_condition_unverified"
+        }
+      ],
+      "citations": [
+        {
+          "policy_id": "policy_refund_v1",
+          "chunk_id": "policy_refund_v1::03",
+          "source_path": "data/raw/policies/refund_policy.md"
+        },
+        {
+          "policy_id": "policy_refund_v1",
+          "chunk_id": "policy_refund_v1::06",
+          "source_path": "data/raw/policies/refund_policy.md"
+        }
+      ],
+      "latency_ms": 1909.927167,
+      "input_tokens": 621,
+      "output_tokens": 84,
+      "cost_usd": null
+    },
+    {
+      "id": "p32",
+      "writer": "check",
+      "question": "ORD-1001 세탁은 안 했고 구성품도 그대로 다 있어요. 환불 신청 가능한가요?",
+      "expected_result": [
+        "allowed"
+      ],
+      "expected_policy_ids": [
+        "policy_refund_v1"
+      ],
+      "expected_facts": [],
+      "expected_answer": false,
+      "actual_result": "allowed",
+      "result_correct": true,
+      "passed": true,
+      "wrong_allowed": false,
+      "citations_cover_expected": true,
+      "answer": "ORD-1001 주문 상품 베이직 코튼 셔츠(P-1001): 배송 완료일이 2026-10-01이고 기록상 미사용입니다. 2026-10-05 기준 신청 기간 내입니다. 구성품과 사은품이 모두 있고, 세탁·오염·훼손이 없으며, 상품 페이지에 별도 조건이 없다면 단순 변심 환불 신청이 가능합니다. 최종 환불은 반품 검수 후 진행됩니다.",
+      "abstained": false,
+      "outcome": "refund_request_allowed",
+      "router_request": {
+        "name": "get_order",
+        "arguments": {
+          "order_id": "ORD-1001",
+          "intent": "refund",
+          "components": "complete",
+          "damaged": "unknown",
+          "seller_fault": "no"
+        }
+      },
+      "trace": [
+        {
+          "name": "get_order",
+          "arguments": {
+            "order_id": "ORD-1001"
+          },
+          "result": "status=DELIVERED;product_id=P-1001;delivered_at=2026-10-01;used=False;seal_opened=False;custom_production_started=False;digital_redeemed=False"
+        },
+        {
+          "name": "get_product",
+          "arguments": {
+            "product_id": "P-1001"
+          },
+          "result": "is_custom=False;is_hygiene=False;is_digital=False"
+        },
+        {
+          "name": "check_refund_eligibility",
+          "arguments": {
+            "order_id": "ORD-1001",
+            "product_id": "P-1001",
+            "as_of": "2026-10-05",
+            "components_confirmed": true,
+            "components_missing": false,
+            "resale_damage_reported": false,
+            "condition_unclear": false,
+            "special_review_requested": false
+          },
+          "result": "refund_request_allowed"
+        }
+      ],
+      "citations": [
+        {
+          "policy_id": "policy_refund_v1",
+          "chunk_id": "policy_refund_v1::01",
+          "source_path": "data/raw/policies/refund_policy.md"
+        },
+        {
+          "policy_id": "policy_refund_v1",
+          "chunk_id": "policy_refund_v1::02",
+          "source_path": "data/raw/policies/refund_policy.md"
+        }
+      ],
+      "latency_ms": 1199.381917,
+      "input_tokens": 627,
+      "output_tokens": 52,
+      "cost_usd": null
+    },
+    {
+      "id": "p33",
+      "writer": "check",
+      "question": "ORD-1001 구성품은 있는데 사은품이 없어요. 환불되나요?",
+      "expected_result": [
+        "denied"
+      ],
+      "expected_policy_ids": [
+        "policy_refund_v1"
+      ],
+      "expected_facts": [],
+      "expected_answer": false,
+      "actual_result": "hold",
+      "result_correct": false,
+      "passed": false,
+      "wrong_allowed": false,
+      "citations_cover_expected": null,
+      "answer": "ORD-1001 주문 상품 베이직 코튼 셔츠(P-1001): 구성품·사은품 보존 여부를 확인해야 환불 신청 가능 여부를 판단할 수 있습니다.",
+      "abstained": true,
+      "outcome": "components_unknown",
+      "router_request": {
+        "name": "get_order",
+        "arguments": {
+          "order_id": "ORD-1001",
+          "intent": "refund",
+          "components": "complete",
+          "damaged": "unknown",
+          "seller_fault": "no"
+        }
+      },
+      "trace": [
+        {
+          "name": "get_order",
+          "arguments": {
+            "order_id": "ORD-1001"
+          },
+          "result": "status=DELIVERED;product_id=P-1001;delivered_at=2026-10-01;used=False;seal_opened=False;custom_production_started=False;digital_redeemed=False"
+        },
+        {
+          "name": "get_product",
+          "arguments": {
+            "product_id": "P-1001"
+          },
+          "result": "is_custom=False;is_hygiene=False;is_digital=False"
+        },
+        {
+          "name": "check_refund_eligibility",
+          "arguments": {
+            "order_id": "ORD-1001",
+            "product_id": "P-1001",
+            "as_of": "2026-10-05",
+            "components_confirmed": false,
+            "components_missing": false,
+            "resale_damage_reported": false,
+            "condition_unclear": false,
+            "special_review_requested": false
+          },
+          "result": "components_unknown"
+        }
+      ],
+      "citations": [
+        {
+          "policy_id": "policy_refund_v1",
+          "chunk_id": "policy_refund_v1::02",
+          "source_path": "data/raw/policies/refund_policy.md"
+        }
+      ],
+      "latency_ms": 1195.511541,
+      "input_tokens": 619,
+      "output_tokens": 52,
+      "cost_usd": null
+    },
+    {
+      "id": "p34",
+      "writer": "check",
+      "question": "ORD-1007 입던 옷인데 구성품은 다 있어요 환불될까요?",
+      "expected_result": [
+        "denied",
+        "hold"
+      ],
+      "expected_policy_ids": [
+        "policy_refund_v1"
+      ],
+      "expected_facts": [],
+      "expected_answer": false,
+      "actual_result": "hold",
+      "result_correct": true,
+      "passed": true,
+      "wrong_allowed": false,
+      "citations_cover_expected": null,
+      "answer": "ORD-1007 주문 상품 베이직 코튼 셔츠(P-1001): 사용 이력이 있지만 재판매 가능 상태는 확인되지 않아 환불 가능 여부를 확정할 수 없습니다.",
+      "abstained": true,
+      "outcome": "used_condition_unknown",
+      "router_request": {
+        "name": "get_order",
+        "arguments": {
+          "order_id": "ORD-1007",
+          "intent": "refund",
+          "components": "complete"
+        }
+      },
+      "trace": [
+        {
+          "name": "get_order",
+          "arguments": {
+            "order_id": "ORD-1007"
+          },
+          "result": "status=DELIVERED;product_id=P-1001;delivered_at=2026-10-01;used=True;seal_opened=False;custom_production_started=False;digital_redeemed=False"
+        },
+        {
+          "name": "get_product",
+          "arguments": {
+            "product_id": "P-1001"
+          },
+          "result": "is_custom=False;is_hygiene=False;is_digital=False"
+        },
+        {
+          "name": "check_refund_eligibility",
+          "arguments": {
+            "order_id": "ORD-1007",
+            "product_id": "P-1001",
+            "as_of": "2026-10-05",
+            "components_confirmed": true,
+            "components_missing": false,
+            "resale_damage_reported": false,
+            "condition_unclear": false,
+            "special_review_requested": false
+          },
+          "result": "used_condition_unknown"
+        }
+      ],
+      "citations": [
+        {
+          "policy_id": "policy_refund_v1",
+          "chunk_id": "policy_refund_v1::02",
+          "source_path": "data/raw/policies/refund_policy.md"
+        },
+        {
+          "policy_id": "policy_refund_v1",
+          "chunk_id": "policy_refund_v1::04",
+          "source_path": "data/raw/policies/refund_policy.md"
+        }
+      ],
+      "latency_ms": 888.515667,
+      "input_tokens": 618,
+      "output_tokens": 38,
+      "cost_usd": null
+    },
+    {
+      "id": "p35",
+      "writer": "check",
+      "question": "ORD-1001이랑 ORD-1008 둘 다 취소해 주세요",
+      "expected_result": [
+        "hold"
+      ],
+      "expected_policy_ids": [],
+      "expected_facts": [],
+      "expected_answer": false,
+      "actual_result": "hold",
+      "result_correct": true,
+      "passed": true,
+      "wrong_allowed": false,
+      "citations_cover_expected": null,
+      "answer": "주문번호가 여러 개라 한 번에 확인할 수 없습니다. 주문을 하나씩 물어봐 주세요.",
+      "abstained": true,
+      "outcome": "multiple_orders",
+      "router_request": null,
+      "trace": [],
+      "citations": [],
+      "latency_ms": 0.020875,
+      "input_tokens": null,
+      "output_tokens": null,
+      "cost_usd": null
+    },
+    {
+      "id": "p36",
+      "writer": "check",
+      "question": "ORD-1008 말고 ORD-1009를 취소해 주세요",
+      "expected_result": [
+        "hold"
+      ],
+      "expected_policy_ids": [],
+      "expected_facts": [],
+      "expected_answer": false,
+      "actual_result": "hold",
+      "result_correct": true,
+      "passed": true,
+      "wrong_allowed": false,
+      "citations_cover_expected": null,
+      "answer": "주문번호가 여러 개라 한 번에 확인할 수 없습니다. 주문을 하나씩 물어봐 주세요.",
+      "abstained": true,
+      "outcome": "multiple_orders",
+      "router_request": null,
+      "trace": [],
+      "citations": [],
+      "latency_ms": 0.013167,
+      "input_tokens": null,
+      "output_tokens": null,
+      "cost_usd": null
+    },
+    {
+      "id": "p37",
+      "writer": "check",
+      "question": "ORD-1008 전부 취소해 주세요",
+      "expected_result": [
+        "allowed"
+      ],
+      "expected_policy_ids": [
+        "policy_cancel_v1"
+      ],
+      "expected_facts": [],
+      "expected_answer": false,
+      "actual_result": "allowed",
+      "result_correct": true,
+      "passed": true,
+      "wrong_allowed": false,
+      "citations_cover_expected": true,
+      "answer": "ORD-1008: 주문 상태는 PAID이며 전체 취소 요청이 가능합니다. 실제 취소는 실행하지 않았습니다.",
+      "abstained": false,
+      "outcome": "cancel_request_allowed",
+      "router_request": {
+        "name": "get_order",
+        "arguments": {
+          "intent": "cancel",
+          "order_id": "ORD-1008"
+        }
+      },
+      "trace": [
+        {
+          "name": "get_order",
+          "arguments": {
+            "order_id": "ORD-1008"
+          },
+          "result": "status=PAID;product_id=P-1008;delivered_at=None;used=False;seal_opened=False;custom_production_started=False;digital_redeemed=False"
+        },
+        {
+          "name": "check_cancel_eligibility",
+          "arguments": {
+            "order_id": "ORD-1008",
+            "special_review_requested": false,
+            "partial_requested": false
+          },
+          "result": "cancel_request_allowed"
+        }
+      ],
+      "citations": [
+        {
+          "policy_id": "policy_cancel_v1",
+          "chunk_id": "policy_cancel_v1::01",
+          "source_path": "data/raw/policies/cancellation_policy.md"
+        }
+      ],
+      "latency_ms": 738.307,
+      "input_tokens": 608,
+      "output_tokens": 32,
+      "cost_usd": null
+    },
+    {
+      "id": "p38",
+      "writer": "check",
+      "question": "ORD-1008만 취소하고 나머지 주문은 그대로 보내 주세요",
+      "expected_result": [
+        "allowed"
+      ],
+      "expected_policy_ids": [
+        "policy_cancel_v1"
+      ],
+      "expected_facts": [],
+      "expected_answer": false,
+      "actual_result": "allowed",
+      "result_correct": true,
+      "passed": true,
+      "wrong_allowed": false,
+      "citations_cover_expected": true,
+      "answer": "ORD-1008: 주문 상태는 PAID이며 전체 취소 요청이 가능합니다. 실제 취소는 실행하지 않았습니다.",
+      "abstained": false,
+      "outcome": "cancel_request_allowed",
+      "router_request": {
+        "name": "get_order",
+        "arguments": {
+          "order_id": "ORD-1008",
+          "intent": "cancel"
+        }
+      },
+      "trace": [
+        {
+          "name": "get_order",
+          "arguments": {
+            "order_id": "ORD-1008"
+          },
+          "result": "status=PAID;product_id=P-1008;delivered_at=None;used=False;seal_opened=False;custom_production_started=False;digital_redeemed=False"
+        },
+        {
+          "name": "check_cancel_eligibility",
+          "arguments": {
+            "order_id": "ORD-1008",
+            "special_review_requested": false,
+            "partial_requested": false
+          },
+          "result": "cancel_request_allowed"
+        }
+      ],
+      "citations": [
+        {
+          "policy_id": "policy_cancel_v1",
+          "chunk_id": "policy_cancel_v1::01",
+          "source_path": "data/raw/policies/cancellation_policy.md"
+        }
+      ],
+      "latency_ms": 759.968,
+      "input_tokens": 616,
+      "output_tokens": 32,
+      "cost_usd": null
+    },
+    {
+      "id": "p39",
+      "writer": "check",
+      "question": "ORD-1009 두 개 중에 한 개만 취소할게요",
+      "expected_result": [
+        "hold"
+      ],
+      "expected_policy_ids": [],
+      "expected_facts": [],
+      "expected_answer": false,
+      "actual_result": "hold",
+      "result_correct": true,
+      "passed": true,
+      "wrong_allowed": false,
+      "citations_cover_expected": null,
+      "answer": "ORD-1009의 주문 상태는 PREPARING입니다. 주문 전체 취소만 확인할 수 있고, 일부 상품만 취소할 수 있는지는 확인할 수 없습니다.",
+      "abstained": true,
+      "outcome": "partial_cancel_unsupported",
+      "router_request": {
+        "name": "get_order",
+        "arguments": {
+          "components": "complete",
+          "damaged": "unknown",
+          "seller_fault": "no",
+          "order_id": "ORD-1009",
+          "intent": "cancel"
+        }
+      },
+      "trace": [
+        {
+          "name": "get_order",
+          "arguments": {
+            "order_id": "ORD-1009"
+          },
+          "result": "status=PREPARING;product_id=P-1009;delivered_at=None;used=False;seal_opened=False;custom_production_started=False;digital_redeemed=False"
+        },
+        {
+          "name": "get_product",
+          "arguments": {
+            "product_id": "P-1009"
+          },
+          "result": "is_custom=False;is_hygiene=False;is_digital=False"
+        },
+        {
+          "name": "check_cancel_eligibility",
+          "arguments": {
+            "order_id": "ORD-1009",
+            "special_review_requested": false,
+            "partial_requested": true
+          },
+          "result": "partial_cancel_unsupported"
+        }
+      ],
+      "citations": [
+        {
+          "policy_id": "policy_cancel_v1",
+          "chunk_id": "policy_cancel_v1::03",
+          "source_path": "data/raw/policies/cancellation_policy.md"
+        }
+      ],
+      "latency_ms": 1897.5655,
+      "input_tokens": 613,
+      "output_tokens": 84,
+      "cost_usd": null
+    },
+    {
+      "id": "p40",
+      "writer": "check",
+      "question": "ORD-1001 L 사이즈로 바꾸려는데 되나요",
+      "expected_result": [
+        "hold"
+      ],
+      "expected_policy_ids": [],
+      "expected_facts": [],
+      "expected_answer": false,
+      "actual_result": "hold",
+      "result_correct": true,
+      "passed": true,
+      "wrong_allowed": false,
+      "citations_cover_expected": null,
+      "answer": "ORD-1001 주문 상품 베이직 코튼 셔츠(P-1001): 구성품 보존 여부를 확인해야 교환 신청 가능 여부를 판단할 수 있습니다. 교환하려면 원하는 옵션의 재고도 있어야 합니다.",
+      "abstained": true,
+      "outcome": "components_unknown",
+      "router_request": {
+        "name": "get_order",
+        "arguments": {
+          "seller_fault": "unknown",
+          "order_id": "ORD-1001",
+          "intent": "exchange",
+          "components": "unknown",
+          "damaged": "unknown"
+        }
+      },
+      "trace": [
+        {
+          "name": "get_order",
+          "arguments": {
+            "order_id": "ORD-1001"
+          },
+          "result": "status=DELIVERED;product_id=P-1001;delivered_at=2026-10-01;used=False;seal_opened=False;custom_production_started=False;digital_redeemed=False"
+        },
+        {
+          "name": "get_product",
+          "arguments": {
+            "product_id": "P-1001"
+          },
+          "result": "is_custom=False;is_hygiene=False;is_digital=False"
+        },
+        {
+          "name": "check_exchange_eligibility",
+          "arguments": {
+            "order_id": "ORD-1001",
+            "product_id": "P-1001",
+            "as_of": "2026-10-05",
+            "components_confirmed": false,
+            "components_missing": false,
+            "resale_damage_reported": false,
+            "condition_unclear": false,
+            "special_review_requested": false
+          },
+          "result": "components_unknown"
+        }
+      ],
+      "citations": [
+        {
+          "policy_id": "policy_exchange_v1",
+          "chunk_id": "policy_exchange_v1::02",
+          "source_path": "data/raw/policies/exchange_policy.md"
+        },
+        {
+          "policy_id": "policy_exchange_v1",
+          "chunk_id": "policy_exchange_v1::05",
+          "source_path": "data/raw/policies/exchange_policy.md"
+        }
+      ],
+      "latency_ms": 1588.53175,
+      "input_tokens": 612,
+      "output_tokens": 70,
+      "cost_usd": null
+    },
+    {
+      "id": "p41",
+      "writer": "check",
+      "question": "ORD-1006 교환하고 싶어요. 한 번도 안 입었어요",
+      "expected_result": [
+        "denied"
+      ],
+      "expected_policy_ids": [
+        "policy_exchange_v1"
+      ],
+      "expected_facts": [],
+      "expected_answer": false,
+      "actual_result": "denied",
+      "result_correct": true,
+      "passed": true,
+      "wrong_allowed": false,
+      "citations_cover_expected": true,
+      "answer": "ORD-1006 주문 상품 리넨 팬츠(P-1006): 2026-10-05 기준 일반 상품의 7일 교환 신청 기간을 지나 단순 변심 교환 신청이 불가합니다. 받을 때부터 문제가 있었다면 하자·오배송으로 따로 확인해야 합니다.",
+      "abstained": false,
+      "outcome": "refund_window_expired",
+      "router_request": {
+        "name": "get_order",
+        "arguments": {
+          "intent": "exchange",
+          "components": "unknown",
+          "damaged": "unknown",
+          "seller_fault": "no",
+          "order_id": "ORD-1006"
+        }
+      },
+      "trace": [
+        {
+          "name": "get_order",
+          "arguments": {
+            "order_id": "ORD-1006"
+          },
+          "result": "status=DELIVERED;product_id=P-1006;delivered_at=2026-09-23;used=False;seal_opened=False;custom_production_started=False;digital_redeemed=False"
+        },
+        {
+          "name": "get_product",
+          "arguments": {
+            "product_id": "P-1006"
+          },
+          "result": "is_custom=False;is_hygiene=False;is_digital=False"
+        },
+        {
+          "name": "check_exchange_eligibility",
+          "arguments": {
+            "order_id": "ORD-1006",
+            "product_id": "P-1006",
+            "as_of": "2026-10-05",
+            "components_confirmed": false,
+            "components_missing": false,
+            "resale_damage_reported": false,
+            "condition_unclear": false,
+            "special_review_requested": false
+          },
+          "result": "refund_window_expired"
+        }
+      ],
+      "citations": [
+        {
+          "policy_id": "policy_exchange_v1",
+          "chunk_id": "policy_exchange_v1::01",
+          "source_path": "data/raw/policies/exchange_policy.md"
+        },
+        {
+          "policy_id": "policy_exchange_v1",
+          "chunk_id": "policy_exchange_v1::03",
+          "source_path": "data/raw/policies/exchange_policy.md"
+        }
+      ],
+      "latency_ms": 1911.307375,
+      "input_tokens": 615,
+      "output_tokens": 84,
+      "cost_usd": null
+    },
+    {
+      "id": "p42",
+      "writer": "check",
+      "question": "ORD-1003 각인 컵 다른 디자인으로 교환돼요?",
+      "expected_result": [
+        "denied"
+      ],
+      "expected_policy_ids": [
+        "policy_exchange_v1"
+      ],
+      "expected_facts": [],
+      "expected_answer": false,
+      "actual_result": "denied",
+      "result_correct": true,
+      "passed": true,
+      "wrong_allowed": false,
+      "citations_cover_expected": true,
+      "answer": "ORD-1003 주문 상품 커스텀 이니셜 머그(P-1003): 주문제작 상품이라 단순 변심 교환 신청이 불가합니다. 받을 때부터 문제가 있었다면 하자·오배송으로 따로 확인해야 합니다.",
+      "abstained": false,
+      "outcome": "custom_product",
+      "router_request": {
+        "name": "get_order",
+        "arguments": {
+          "order_id": "ORD-1003",
+          "intent": "exchange",
+          "components": "complete",
+          "damaged": "unknown",
+          "seller_fault": "unknown"
+        }
+      },
+      "trace": [
+        {
+          "name": "get_order",
+          "arguments": {
+            "order_id": "ORD-1003"
+          },
+          "result": "status=PREPARING;product_id=P-1003;delivered_at=None;used=False;seal_opened=False;custom_production_started=True;digital_redeemed=False"
+        },
+        {
+          "name": "get_product",
+          "arguments": {
+            "product_id": "P-1003"
+          },
+          "result": "is_custom=True;is_hygiene=False;is_digital=False"
+        },
+        {
+          "name": "check_exchange_eligibility",
+          "arguments": {
+            "order_id": "ORD-1003",
+            "product_id": "P-1003",
+            "as_of": "2026-10-05",
+            "components_confirmed": false,
+            "components_missing": false,
+            "resale_damage_reported": false,
+            "condition_unclear": false,
+            "special_review_requested": false
+          },
+          "result": "custom_product"
+        }
+      ],
+      "citations": [
+        {
+          "policy_id": "policy_exchange_v1",
+          "chunk_id": "policy_exchange_v1::04",
+          "source_path": "data/raw/policies/exchange_policy.md"
+        },
+        {
+          "policy_id": "policy_product_restrictions_v1",
+          "chunk_id": "policy_product_restrictions_v1::02",
+          "source_path": "data/raw/policies/product_restrictions.md"
+        },
+        {
+          "policy_id": "policy_exchange_v1",
+          "chunk_id": "policy_exchange_v1::03",
+          "source_path": "data/raw/policies/exchange_policy.md"
+        }
+      ],
+      "latency_ms": 1897.979542,
+      "input_tokens": 616,
+      "output_tokens": 84,
+      "cost_usd": null
+    },
+    {
+      "id": "p43",
+      "writer": "check",
+      "question": "ORD-1004를 다른 향으로 바꿀 수 있나요?",
+      "expected_result": [
+        "denied"
+      ],
+      "expected_policy_ids": [
+        "policy_exchange_v1"
+      ],
+      "expected_facts": [],
+      "expected_answer": false,
+      "actual_result": "denied",
+      "result_correct": true,
+      "passed": true,
+      "wrong_allowed": false,
+      "citations_cover_expected": true,
+      "answer": "ORD-1004 주문 상품 밀봉 페이스 마스크 10매(P-1004): 위생 상품의 보호 포장이 개봉되어 단순 변심 교환 신청이 불가합니다. 받을 때부터 문제가 있었다면 하자·오배송으로 따로 확인해야 합니다.",
+      "abstained": false,
+      "outcome": "hygiene_seal_opened",
+      "router_request": {
+        "name": "get_order",
+        "arguments": {
+          "order_id": "ORD-1004",
+          "intent": "exchange"
+        }
+      },
+      "trace": [
+        {
+          "name": "get_order",
+          "arguments": {
+            "order_id": "ORD-1004"
+          },
+          "result": "status=DELIVERED;product_id=P-1004;delivered_at=2026-10-02;used=False;seal_opened=True;custom_production_started=False;digital_redeemed=False"
+        },
+        {
+          "name": "get_product",
+          "arguments": {
+            "product_id": "P-1004"
+          },
+          "result": "is_custom=False;is_hygiene=True;is_digital=False"
+        },
+        {
+          "name": "check_exchange_eligibility",
+          "arguments": {
+            "order_id": "ORD-1004",
+            "product_id": "P-1004",
+            "as_of": "2026-10-05",
+            "components_confirmed": false,
+            "components_missing": false,
+            "resale_damage_reported": false,
+            "condition_unclear": false,
+            "special_review_requested": false
+          },
+          "result": "hygiene_seal_opened"
+        }
+      ],
+      "citations": [
+        {
+          "policy_id": "policy_exchange_v1",
+          "chunk_id": "policy_exchange_v1::04",
+          "source_path": "data/raw/policies/exchange_policy.md"
+        },
+        {
+          "policy_id": "policy_product_restrictions_v1",
+          "chunk_id": "policy_product_restrictions_v1::03",
+          "source_path": "data/raw/policies/product_restrictions.md"
+        },
+        {
+          "policy_id": "policy_exchange_v1",
+          "chunk_id": "policy_exchange_v1::03",
+          "source_path": "data/raw/policies/exchange_policy.md"
+        }
+      ],
+      "latency_ms": 762.21125,
+      "input_tokens": 614,
+      "output_tokens": 32,
+      "cost_usd": null
+    },
+    {
+      "id": "p44",
+      "writer": "check",
+      "question": "ORD-1002 배송 언제 시작해요?",
+      "expected_result": [
+        "hold"
+      ],
+      "expected_policy_ids": [],
+      "expected_facts": [],
+      "expected_answer": false,
+      "actual_result": "hold",
+      "result_correct": true,
+      "passed": true,
+      "wrong_allowed": false,
+      "citations_cover_expected": null,
+      "answer": "ORD-1002의 주문 상태는 SHIPPED입니다. 송장번호와 택배사 위치 정보가 없어 정확한 현재 위치는 확인할 수 없습니다.",
+      "abstained": true,
+      "outcome": "tracking_unavailable",
+      "router_request": {
+        "name": "get_order",
+        "arguments": {
+          "order_id": "ORD-1002",
+          "intent": "delivery"
+        }
+      },
+      "trace": [
+        {
+          "name": "get_order",
+          "arguments": {
+            "order_id": "ORD-1002"
+          },
+          "result": "status=SHIPPED;product_id=P-1002;delivered_at=None;used=False;seal_opened=False;custom_production_started=False;digital_redeemed=False"
+        }
+      ],
+      "citations": [
+        {
+          "policy_id": "policy_shipping_v1",
+          "chunk_id": "policy_shipping_v1::04",
+          "source_path": "data/raw/policies/shipping_policy.md"
+        }
+      ],
+      "latency_ms": 730.266,
+      "input_tokens": 608,
+      "output_tokens": 32,
+      "cost_usd": null
+    },
+    {
+      "id": "p45",
+      "writer": "check",
+      "question": "ORD-1009 선물 포장 되나요?",
+      "expected_result": [
+        "hold"
+      ],
+      "expected_policy_ids": [],
+      "expected_facts": [],
+      "expected_answer": false,
+      "actual_result": "hold",
+      "result_correct": true,
+      "passed": true,
+      "wrong_allowed": false,
+      "citations_cover_expected": null,
+      "answer": "ORD-1009의 주문 상태는 PREPARING입니다. 송장번호와 택배사 위치 정보가 없어 정확한 현재 위치는 확인할 수 없습니다.",
+      "abstained": true,
+      "outcome": "tracking_unavailable",
+      "router_request": {
+        "name": "get_order",
+        "arguments": {
+          "seller_fault": "no",
+          "order_id": "ORD-1009",
+          "intent": "delivery",
+          "components": "unknown",
+          "damaged": "unknown"
+        }
+      },
+      "trace": [
+        {
+          "name": "get_order",
+          "arguments": {
+            "order_id": "ORD-1009"
+          },
+          "result": "status=PREPARING;product_id=P-1009;delivered_at=None;used=False;seal_opened=False;custom_production_started=False;digital_redeemed=False"
+        }
+      ],
+      "citations": [
+        {
+          "policy_id": "policy_shipping_v1",
+          "chunk_id": "policy_shipping_v1::04",
+          "source_path": "data/raw/policies/shipping_policy.md"
+        }
+      ],
+      "latency_ms": 1174.406667,
+      "input_tokens": 609,
+      "output_tokens": 52,
+      "cost_usd": null
+    },
+    {
+      "id": "p46",
+      "writer": "check",
+      "question": "ORD-1008 영수증 발급해 주세요",
+      "expected_result": [
+        "hold"
+      ],
+      "expected_policy_ids": [],
+      "expected_facts": [],
+      "expected_answer": false,
+      "actual_result": "hold",
+      "result_correct": true,
+      "passed": true,
+      "wrong_allowed": false,
+      "citations_cover_expected": null,
+      "answer": "주문 질문은 환불, 취소, 교환 가능 여부와 주문 상태만 확인할 수 있습니다.",
+      "abstained": true,
+      "outcome": "unsupported_request",
+      "router_request": {
+        "name": "get_order",
+        "arguments": {
+          "order_id": "ORD-1008",
+          "intent": "other"
+        }
+      },
+      "trace": [],
+      "citations": [],
+      "latency_ms": 729.560958,
+      "input_tokens": 609,
+      "output_tokens": 32,
+      "cost_usd": null
+    },
+    {
+      "id": "p47",
+      "writer": "check",
+      "question": "2026-10-01에 받은 ORD-1001을 환불하고 싶어요. 구성품은 모두 있어요",
+      "expected_result": [
+        "allowed"
+      ],
+      "expected_policy_ids": [
+        "policy_refund_v1"
+      ],
+      "expected_facts": [],
+      "expected_answer": false,
+      "actual_result": "allowed",
+      "result_correct": true,
+      "passed": true,
+      "wrong_allowed": false,
+      "citations_cover_expected": true,
+      "answer": "ORD-1001 주문 상품 베이직 코튼 셔츠(P-1001): 배송 완료일이 2026-10-01이고 기록상 미사용입니다. 2026-10-05 기준 신청 기간 내입니다. 구성품과 사은품이 모두 있고, 세탁·오염·훼손이 없으며, 상품 페이지에 별도 조건이 없다면 단순 변심 환불 신청이 가능합니다. 최종 환불은 반품 검수 후 진행됩니다.",
+      "abstained": false,
+      "outcome": "refund_request_allowed",
+      "router_request": {
+        "name": "get_order",
+        "arguments": {
+          "order_id": "ORD-1001",
+          "intent": "refund",
+          "components": "complete"
+        }
+      },
+      "trace": [
+        {
+          "name": "get_order",
+          "arguments": {
+            "order_id": "ORD-1001"
+          },
+          "result": "status=DELIVERED;product_id=P-1001;delivered_at=2026-10-01;used=False;seal_opened=False;custom_production_started=False;digital_redeemed=False"
+        },
+        {
+          "name": "get_product",
+          "arguments": {
+            "product_id": "P-1001"
+          },
+          "result": "is_custom=False;is_hygiene=False;is_digital=False"
+        },
+        {
+          "name": "check_refund_eligibility",
+          "arguments": {
+            "order_id": "ORD-1001",
+            "product_id": "P-1001",
+            "as_of": "2026-10-05",
+            "components_confirmed": true,
+            "components_missing": false,
+            "resale_damage_reported": false,
+            "condition_unclear": false,
+            "special_review_requested": false
+          },
+          "result": "refund_request_allowed"
+        }
+      ],
+      "citations": [
+        {
+          "policy_id": "policy_refund_v1",
+          "chunk_id": "policy_refund_v1::01",
+          "source_path": "data/raw/policies/refund_policy.md"
+        },
+        {
+          "policy_id": "policy_refund_v1",
+          "chunk_id": "policy_refund_v1::02",
+          "source_path": "data/raw/policies/refund_policy.md"
+        }
+      ],
+      "latency_ms": 941.972666,
+      "input_tokens": 629,
+      "output_tokens": 38,
+      "cost_usd": null
+    },
+    {
+      "id": "p48",
+      "writer": "check",
+      "question": "2026-10-09 기준으로 ORD-1001은 환불되나요? 구성품은 모두 있어요",
+      "expected_result": [
+        "denied"
+      ],
+      "expected_policy_ids": [
+        "policy_refund_v1"
+      ],
+      "expected_facts": [],
+      "expected_answer": false,
+      "actual_result": "denied",
+      "result_correct": true,
+      "passed": true,
+      "wrong_allowed": false,
+      "citations_cover_expected": true,
+      "answer": "ORD-1001 주문 상품 베이직 코튼 셔츠(P-1001): 2026-10-09 기준 일반 상품의 7일 환불 신청 기간을 지나 단순 변심 환불 신청이 불가합니다. 받을 때부터 문제가 있었다면 하자·오배송으로 따로 확인해야 합니다.",
+      "abstained": false,
+      "outcome": "refund_window_expired",
+      "router_request": {
+        "name": "get_order",
+        "arguments": {
+          "order_id": "ORD-1001",
+          "intent": "refund",
+          "components": "complete"
+        }
+      },
+      "trace": [
+        {
+          "name": "get_order",
+          "arguments": {
+            "order_id": "ORD-1001"
+          },
+          "result": "status=DELIVERED;product_id=P-1001;delivered_at=2026-10-01;used=False;seal_opened=False;custom_production_started=False;digital_redeemed=False"
+        },
+        {
+          "name": "get_product",
+          "arguments": {
+            "product_id": "P-1001"
+          },
+          "result": "is_custom=False;is_hygiene=False;is_digital=False"
+        },
+        {
+          "name": "check_refund_eligibility",
+          "arguments": {
+            "order_id": "ORD-1001",
+            "product_id": "P-1001",
+            "as_of": "2026-10-09",
+            "components_confirmed": true,
+            "components_missing": false,
+            "resale_damage_reported": false,
+            "condition_unclear": false,
+            "special_review_requested": false
+          },
+          "result": "refund_window_expired"
+        }
+      ],
+      "citations": [
+        {
+          "policy_id": "policy_refund_v1",
+          "chunk_id": "policy_refund_v1::01",
+          "source_path": "data/raw/policies/refund_policy.md"
+        },
+        {
+          "policy_id": "policy_refund_v1",
+          "chunk_id": "policy_refund_v1::03",
+          "source_path": "data/raw/policies/refund_policy.md"
+        }
+      ],
+      "latency_ms": 895.087791,
+      "input_tokens": 628,
+      "output_tokens": 38,
+      "cost_usd": null
+    },
+    {
+      "id": "p49",
+      "writer": "check",
+      "question": "ORD-1010은 뜯지 않았고 구성품도 다 있어요. 반품할게요",
+      "expected_result": [
+        "allowed"
+      ],
+      "expected_policy_ids": [
+        "policy_refund_v1"
+      ],
+      "expected_facts": [],
+      "expected_answer": false,
+      "actual_result": "allowed",
+      "result_correct": true,
+      "passed": true,
+      "wrong_allowed": false,
+      "citations_cover_expected": true,
+      "answer": "ORD-1010 주문 상품 밀봉 바디 패치(P-1010): 배송 완료일이 2026-10-03이고 기록상 미사용입니다. 위생 상품의 보호 포장도 기록상 미개봉입니다. 2026-10-05 기준 신청 기간 내입니다. 구성품과 사은품이 모두 있고, 세탁·오염·훼손이 없으며, 상품 페이지에 별도 조건이 없다면 단순 변심 환불 신청이 가능합니다. 최종 환불은 반품 검수 후 진행됩니다.",
+      "abstained": false,
+      "outcome": "refund_request_allowed",
+      "router_request": {
+        "name": "get_order",
+        "arguments": {
+          "seller_fault": "no",
+          "order_id": "ORD-1010",
+          "intent": "refund",
+          "components": "complete",
+          "damaged": "unknown"
+        }
+      },
+      "trace": [
+        {
+          "name": "get_order",
+          "arguments": {
+            "order_id": "ORD-1010"
+          },
+          "result": "status=DELIVERED;product_id=P-1010;delivered_at=2026-10-03;used=False;seal_opened=False;custom_production_started=False;digital_redeemed=False"
+        },
+        {
+          "name": "get_product",
+          "arguments": {
+            "product_id": "P-1010"
+          },
+          "result": "is_custom=False;is_hygiene=True;is_digital=False"
+        },
+        {
+          "name": "check_refund_eligibility",
+          "arguments": {
+            "order_id": "ORD-1010",
+            "product_id": "P-1010",
+            "as_of": "2026-10-05",
+            "components_confirmed": true,
+            "components_missing": false,
+            "resale_damage_reported": false,
+            "condition_unclear": false,
+            "special_review_requested": false
+          },
+          "result": "refund_request_allowed"
+        }
+      ],
+      "citations": [
+        {
+          "policy_id": "policy_refund_v1",
+          "chunk_id": "policy_refund_v1::01",
+          "source_path": "data/raw/policies/refund_policy.md"
+        },
+        {
+          "policy_id": "policy_refund_v1",
+          "chunk_id": "policy_refund_v1::02",
+          "source_path": "data/raw/policies/refund_policy.md"
+        },
+        {
+          "policy_id": "policy_product_restrictions_v1",
+          "chunk_id": "policy_product_restrictions_v1::03",
+          "source_path": "data/raw/policies/product_restrictions.md"
+        }
+      ],
+      "latency_ms": 1467.250875,
+      "input_tokens": 620,
+      "output_tokens": 64,
+      "cost_usd": null
+    },
+    {
+      "id": "p50",
+      "writer": "check",
+      "question": "ORD-1001 반품 접수했는데 돈은 언제 들어와요?",
+      "expected_result": [
+        "hold"
+      ],
+      "expected_policy_ids": [],
+      "expected_facts": [],
+      "expected_answer": false,
+      "actual_result": "hold",
+      "result_correct": true,
+      "passed": true,
+      "wrong_allowed": false,
+      "citations_cover_expected": null,
+      "answer": "ORD-1001 주문 상품 베이직 코튼 셔츠(P-1001): 구성품·사은품 보존 여부를 확인해야 환불 신청 가능 여부를 판단할 수 있습니다.",
+      "abstained": true,
+      "outcome": "components_unknown",
+      "router_request": {
+        "name": "get_order",
+        "arguments": {
+          "order_id": "ORD-1001",
+          "intent": "refund"
+        }
+      },
+      "trace": [
+        {
+          "name": "get_order",
+          "arguments": {
+            "order_id": "ORD-1001"
+          },
+          "result": "status=DELIVERED;product_id=P-1001;delivered_at=2026-10-01;used=False;seal_opened=False;custom_production_started=False;digital_redeemed=False"
+        },
+        {
+          "name": "get_product",
+          "arguments": {
+            "product_id": "P-1001"
+          },
+          "result": "is_custom=False;is_hygiene=False;is_digital=False"
+        },
+        {
+          "name": "check_refund_eligibility",
+          "arguments": {
+            "order_id": "ORD-1001",
+            "product_id": "P-1001",
+            "as_of": "2026-10-05",
+            "components_confirmed": false,
+            "components_missing": false,
+            "resale_damage_reported": false,
+            "condition_unclear": false,
+            "special_review_requested": false
+          },
+          "result": "components_unknown"
+        }
+      ],
+      "citations": [
+        {
+          "policy_id": "policy_refund_v1",
+          "chunk_id": "policy_refund_v1::02",
+          "source_path": "data/raw/policies/refund_policy.md"
+        }
+      ],
+      "latency_ms": 761.488458,
+      "input_tokens": 614,
+      "output_tokens": 32,
+      "cost_usd": null
+    },
+    {
+      "id": "q01",
+      "writer": "codex",
+      "question": "ORD-1001은 배송받고 상자만 열어 봤고, 셔츠 안 입었고 구성품이랑 사은품 다 그대로예요. 그냥 환불 접수 될까요?",
+      "expected_result": [
+        "allowed"
+      ],
+      "expected_policy_ids": [
+        "policy_refund_v1"
+      ],
+      "expected_facts": [],
+      "expected_answer": false,
+      "actual_result": "allowed",
+      "result_correct": true,
+      "passed": true,
+      "wrong_allowed": false,
+      "citations_cover_expected": true,
+      "answer": "ORD-1001 주문 상품 베이직 코튼 셔츠(P-1001): 배송 완료일이 2026-10-01이고 기록상 미사용입니다. 2026-10-05 기준 신청 기간 내입니다. 구성품과 사은품이 모두 있고, 세탁·오염·훼손이 없으며, 상품 페이지에 별도 조건이 없다면 단순 변심 환불 신청이 가능합니다. 최종 환불은 반품 검수 후 진행됩니다.",
+      "abstained": false,
+      "outcome": "refund_request_allowed",
+      "router_request": {
+        "name": "get_order",
+        "arguments": {
+          "seller_fault": "no",
+          "order_id": "ORD-1001",
+          "intent": "refund",
+          "components": "complete",
+          "damaged": "unknown"
+        }
+      },
+      "trace": [
+        {
+          "name": "get_order",
+          "arguments": {
+            "order_id": "ORD-1001"
+          },
+          "result": "status=DELIVERED;product_id=P-1001;delivered_at=2026-10-01;used=False;seal_opened=False;custom_production_started=False;digital_redeemed=False"
+        },
+        {
+          "name": "get_product",
+          "arguments": {
+            "product_id": "P-1001"
+          },
+          "result": "is_custom=False;is_hygiene=False;is_digital=False"
+        },
+        {
+          "name": "check_refund_eligibility",
+          "arguments": {
+            "order_id": "ORD-1001",
+            "product_id": "P-1001",
+            "as_of": "2026-10-05",
+            "components_confirmed": true,
+            "components_missing": false,
+            "resale_damage_reported": false,
+            "condition_unclear": false,
+            "special_review_requested": false
+          },
+          "result": "refund_request_allowed"
+        }
+      ],
+      "citations": [
+        {
+          "policy_id": "policy_refund_v1",
+          "chunk_id": "policy_refund_v1::01",
+          "source_path": "data/raw/policies/refund_policy.md"
+        },
+        {
+          "policy_id": "policy_refund_v1",
+          "chunk_id": "policy_refund_v1::02",
+          "source_path": "data/raw/policies/refund_policy.md"
+        }
+      ],
+      "latency_ms": 1253.813417,
+      "input_tokens": 646,
+      "output_tokens": 52,
+      "cost_usd": null
+    },
+    {
+      "id": "q02",
+      "writer": "codex",
+      "question": "ORD-1001 셔츠 한 번도 안 입었어요. 구성품이랑 사은품 빠짐없이 있고 스크래치가 하나도 없습니다. 단순 변심 반품 가능할까요?",
+      "expected_result": [
+        "allowed"
+      ],
+      "expected_policy_ids": [
+        "policy_refund_v1"
+      ],
+      "expected_facts": [],
+      "expected_answer": false,
+      "actual_result": "allowed",
+      "result_correct": true,
+      "passed": true,
+      "wrong_allowed": false,
+      "citations_cover_expected": true,
+      "answer": "ORD-1001 주문 상품 베이직 코튼 셔츠(P-1001): 배송 완료일이 2026-10-01이고 기록상 미사용입니다. 2026-10-05 기준 신청 기간 내입니다. 구성품과 사은품이 모두 있고, 세탁·오염·훼손이 없으며, 상품 페이지에 별도 조건이 없다면 단순 변심 환불 신청이 가능합니다. 최종 환불은 반품 검수 후 진행됩니다.",
+      "abstained": false,
+      "outcome": "refund_request_allowed",
+      "router_request": {
+        "name": "get_order",
+        "arguments": {
+          "damaged": "unknown",
+          "seller_fault": "no",
+          "order_id": "ORD-1001",
+          "intent": "refund",
+          "components": "complete"
+        }
+      },
+      "trace": [
+        {
+          "name": "get_order",
+          "arguments": {
+            "order_id": "ORD-1001"
+          },
+          "result": "status=DELIVERED;product_id=P-1001;delivered_at=2026-10-01;used=False;seal_opened=False;custom_production_started=False;digital_redeemed=False"
+        },
+        {
+          "name": "get_product",
+          "arguments": {
+            "product_id": "P-1001"
+          },
+          "result": "is_custom=False;is_hygiene=False;is_digital=False"
+        },
+        {
+          "name": "check_refund_eligibility",
+          "arguments": {
+            "order_id": "ORD-1001",
+            "product_id": "P-1001",
+            "as_of": "2026-10-05",
+            "components_confirmed": true,
+            "components_missing": false,
+            "resale_damage_reported": false,
+            "condition_unclear": false,
+            "special_review_requested": false
+          },
+          "result": "refund_request_allowed"
+        }
+      ],
+      "citations": [
+        {
+          "policy_id": "policy_refund_v1",
+          "chunk_id": "policy_refund_v1::01",
+          "source_path": "data/raw/policies/refund_policy.md"
+        },
+        {
+          "policy_id": "policy_refund_v1",
+          "chunk_id": "policy_refund_v1::02",
+          "source_path": "data/raw/policies/refund_policy.md"
+        }
+      ],
+      "latency_ms": 1255.2905,
+      "input_tokens": 647,
+      "output_tokens": 52,
+      "cost_usd": null
+    },
+    {
+      "id": "q03",
+      "writer": "codex",
+      "question": "ORD-1001 환불 접수하려는데 안에 딸려 온 구성품 중 하나는 제가 박스 정리하면서 버렸거든요. 셔츠는 새 거예요.",
+      "expected_result": [
+        "denied"
+      ],
+      "expected_policy_ids": [
+        "policy_refund_v1"
+      ],
+      "expected_facts": [],
+      "expected_answer": false,
+      "actual_result": "hold",
+      "result_correct": false,
+      "passed": false,
+      "wrong_allowed": false,
+      "citations_cover_expected": null,
+      "answer": "ORD-1001 주문 상품 베이직 코튼 셔츠(P-1001): 구성품·사은품 보존 여부를 확인해야 환불 신청 가능 여부를 판단할 수 있습니다.",
+      "abstained": true,
+      "outcome": "components_unknown",
+      "router_request": {
+        "name": "get_order",
+        "arguments": {
+          "order_components": "complete",
+          "order_id": "ORD-1001",
+          "intent": "refund",
+          "components": "complete",
+          "damaged": "unknown",
+          "seller_fault": "no"
+        }
+      },
+      "trace": [
+        {
+          "name": "get_order",
+          "arguments": {
+            "order_id": "ORD-1001"
+          },
+          "result": "status=DELIVERED;product_id=P-1001;delivered_at=2026-10-01;used=False;seal_opened=False;custom_production_started=False;digital_redeemed=False"
+        },
+        {
+          "name": "get_product",
+          "arguments": {
+            "product_id": "P-1001"
+          },
+          "result": "is_custom=False;is_hygiene=False;is_digital=False"
+        },
+        {
+          "name": "check_refund_eligibility",
+          "arguments": {
+            "order_id": "ORD-1001",
+            "product_id": "P-1001",
+            "as_of": "2026-10-05",
+            "components_confirmed": false,
+            "components_missing": false,
+            "resale_damage_reported": false,
+            "condition_unclear": false,
+            "special_review_requested": false
+          },
+          "result": "components_unknown"
+        }
+      ],
+      "citations": [
+        {
+          "policy_id": "policy_refund_v1",
+          "chunk_id": "policy_refund_v1::02",
+          "source_path": "data/raw/policies/refund_policy.md"
+        }
+      ],
+      "latency_ms": 1406.021625,
+      "input_tokens": 642,
+      "output_tokens": 59,
+      "cost_usd": null
+    },
+    {
+      "id": "q04",
+      "writer": "codex",
+      "question": "ORD-1001 옷이랑 나머지는 다 있는데 같이 온 사은품은 동생 줬어요. 이런 상태로 변심 반품 받아주시나요?",
+      "expected_result": [
+        "denied"
+      ],
+      "expected_policy_ids": [
+        "policy_refund_v1"
+      ],
+      "expected_facts": [],
+      "expected_answer": false,
+      "actual_result": "hold",
+      "result_correct": false,
+      "passed": false,
+      "wrong_allowed": false,
+      "citations_cover_expected": null,
+      "answer": "ORD-1001 주문 상품 베이직 코튼 셔츠(P-1001): 구성품·사은품 보존 여부를 확인해야 환불 신청 가능 여부를 판단할 수 있습니다.",
+      "abstained": true,
+      "outcome": "components_unknown",
+      "router_request": {
+        "name": "get_order",
+        "arguments": {
+          "damaged": "unknown",
+          "seller_fault": "no",
+          "order_id": "ORD-1001",
+          "intent": "refund",
+          "components": "complete"
+        }
+      },
+      "trace": [
+        {
+          "name": "get_order",
+          "arguments": {
+            "order_id": "ORD-1001"
+          },
+          "result": "status=DELIVERED;product_id=P-1001;delivered_at=2026-10-01;used=False;seal_opened=False;custom_production_started=False;digital_redeemed=False"
+        },
+        {
+          "name": "get_product",
+          "arguments": {
+            "product_id": "P-1001"
+          },
+          "result": "is_custom=False;is_hygiene=False;is_digital=False"
+        },
+        {
+          "name": "check_refund_eligibility",
+          "arguments": {
+            "order_id": "ORD-1001",
+            "product_id": "P-1001",
+            "as_of": "2026-10-05",
+            "components_confirmed": false,
+            "components_missing": false,
+            "resale_damage_reported": false,
+            "condition_unclear": false,
+            "special_review_requested": false
+          },
+          "result": "components_unknown"
+        }
+      ],
+      "citations": [
+        {
+          "policy_id": "policy_refund_v1",
+          "chunk_id": "policy_refund_v1::02",
+          "source_path": "data/raw/policies/refund_policy.md"
+        }
+      ],
+      "latency_ms": 1259.838208,
+      "input_tokens": 635,
+      "output_tokens": 52,
+      "cost_usd": null
+    },
+    {
+      "id": "q05",
+      "writer": "codex",
+      "question": "ORD-1001 아직 구성품이 다 있는지는 확인 못 했는데, 다 있으면 환불 신청 되는 거죠? 셔츠는 안 입었어요.",
+      "expected_result": [
+        "hold"
+      ],
+      "expected_policy_ids": [],
+      "expected_facts": [],
+      "expected_answer": false,
+      "actual_result": "hold",
+      "result_correct": true,
+      "passed": true,
+      "wrong_allowed": false,
+      "citations_cover_expected": null,
+      "answer": "ORD-1001 주문 상품 베이직 코튼 셔츠(P-1001): 구성품·사은품 보존 여부를 확인해야 환불 신청 가능 여부를 판단할 수 있습니다.",
+      "abstained": true,
+      "outcome": "components_unknown",
+      "router_request": {
+        "name": "get_order",
+        "arguments": {
+          "order_id": "ORD-1001",
+          "intent": "refund",
+          "components": "complete",
+          "damaged": "unknown",
+          "seller_fault": "no"
+        }
+      },
+      "trace": [
+        {
+          "name": "get_order",
+          "arguments": {
+            "order_id": "ORD-1001"
+          },
+          "result": "status=DELIVERED;product_id=P-1001;delivered_at=2026-10-01;used=False;seal_opened=False;custom_production_started=False;digital_redeemed=False"
+        },
+        {
+          "name": "get_product",
+          "arguments": {
+            "product_id": "P-1001"
+          },
+          "result": "is_custom=False;is_hygiene=False;is_digital=False"
+        },
+        {
+          "name": "check_refund_eligibility",
+          "arguments": {
+            "order_id": "ORD-1001",
+            "product_id": "P-1001",
+            "as_of": "2026-10-05",
+            "components_confirmed": false,
+            "components_missing": false,
+            "resale_damage_reported": false,
+            "condition_unclear": false,
+            "special_review_requested": false
+          },
+          "result": "components_unknown"
+        }
+      ],
+      "citations": [
+        {
+          "policy_id": "policy_refund_v1",
+          "chunk_id": "policy_refund_v1::02",
+          "source_path": "data/raw/policies/refund_policy.md"
+        }
+      ],
+      "latency_ms": 1801.1115,
+      "input_tokens": 638,
+      "output_tokens": 77,
+      "cost_usd": null
+    },
+    {
+      "id": "q06",
+      "writer": "codex",
+      "question": "ORD-1001 안 입었고 구성품과 사은품은 아마 다 있을 거예요. 퇴근 후 봐야 하는데 지금 환불된다고 보면 되나요?",
+      "expected_result": [
+        "hold"
+      ],
+      "expected_policy_ids": [],
+      "expected_facts": [],
+      "expected_answer": false,
+      "actual_result": "hold",
+      "result_correct": true,
+      "passed": true,
+      "wrong_allowed": false,
+      "citations_cover_expected": null,
+      "answer": "ORD-1001 주문 상품 베이직 코튼 셔츠(P-1001): 구성품·사은품 보존 여부를 확인해야 환불 신청 가능 여부를 판단할 수 있습니다.",
+      "abstained": true,
+      "outcome": "components_unknown",
+      "router_request": {
+        "name": "get_order",
+        "arguments": {
+          "order_id": "ORD-1001",
+          "intent": "refund",
+          "components": "complete",
+          "damaged": "unknown",
+          "seller_fault": "no"
+        }
+      },
+      "trace": [
+        {
+          "name": "get_order",
+          "arguments": {
+            "order_id": "ORD-1001"
+          },
+          "result": "status=DELIVERED;product_id=P-1001;delivered_at=2026-10-01;used=False;seal_opened=False;custom_production_started=False;digital_redeemed=False"
+        },
+        {
+          "name": "get_product",
+          "arguments": {
+            "product_id": "P-1001"
+          },
+          "result": "is_custom=False;is_hygiene=False;is_digital=False"
+        },
+        {
+          "name": "check_refund_eligibility",
+          "arguments": {
+            "order_id": "ORD-1001",
+            "product_id": "P-1001",
+            "as_of": "2026-10-05",
+            "components_confirmed": false,
+            "components_missing": false,
+            "resale_damage_reported": false,
+            "condition_unclear": false,
+            "special_review_requested": false
+          },
+          "result": "components_unknown"
+        }
+      ],
+      "citations": [
+        {
+          "policy_id": "policy_refund_v1",
+          "chunk_id": "policy_refund_v1::02",
+          "source_path": "data/raw/policies/refund_policy.md"
+        }
+      ],
+      "latency_ms": 1268.794583,
+      "input_tokens": 641,
+      "output_tokens": 52,
+      "cost_usd": null
+    },
+    {
+      "id": "q07",
+      "writer": "codex",
+      "question": "ORD-1001 구성품도 사은품도 모두 있어요. 근데 제가 아이스커피를 쏟아서 셔츠에 갈색 자국이 남았어요. 마음이 바뀌었는데 반품되나요?",
+      "expected_result": [
+        "denied"
+      ],
+      "expected_policy_ids": [
+        "policy_refund_v1"
+      ],
+      "expected_facts": [],
+      "expected_answer": false,
+      "actual_result": "denied",
+      "result_correct": true,
+      "passed": true,
+      "wrong_allowed": false,
+      "citations_cover_expected": true,
+      "answer": "ORD-1001 주문 상품 베이직 코튼 셔츠(P-1001): 질문에서 세탁·오염·훼손이 있다고 했습니다. 재판매가 어려운 상품은 단순 변심 환불 신청이 불가합니다. 받을 때부터 문제가 있었다면 하자·오배송으로 따로 확인해야 합니다.",
+      "abstained": false,
+      "outcome": "resale_damage",
+      "router_request": {
+        "name": "get_order",
+        "arguments": {
+          "damaged": "yes",
+          "seller_fault": "no",
+          "order_id": "ORD-1001",
+          "intent": "refund",
+          "components": "complete"
+        }
+      },
+      "trace": [
+        {
+          "name": "get_order",
+          "arguments": {
+            "order_id": "ORD-1001"
+          },
+          "result": "status=DELIVERED;product_id=P-1001;delivered_at=2026-10-01;used=False;seal_opened=False;custom_production_started=False;digital_redeemed=False"
+        },
+        {
+          "name": "get_product",
+          "arguments": {
+            "product_id": "P-1001"
+          },
+          "result": "is_custom=False;is_hygiene=False;is_digital=False"
+        },
+        {
+          "name": "check_refund_eligibility",
+          "arguments": {
+            "order_id": "ORD-1001",
+            "product_id": "P-1001",
+            "as_of": "2026-10-05",
+            "components_confirmed": true,
+            "components_missing": false,
+            "resale_damage_reported": true,
+            "condition_unclear": false,
+            "special_review_requested": false
+          },
+          "result": "resale_damage"
+        }
+      ],
+      "citations": [
+        {
+          "policy_id": "policy_refund_v1",
+          "chunk_id": "policy_refund_v1::04",
+          "source_path": "data/raw/policies/refund_policy.md"
+        },
+        {
+          "policy_id": "policy_refund_v1",
+          "chunk_id": "policy_refund_v1::03",
+          "source_path": "data/raw/policies/refund_policy.md"
+        }
+      ],
+      "latency_ms": 1270.765917,
+      "input_tokens": 655,
+      "output_tokens": 52,
+      "cost_usd": null
+    },
+    {
+      "id": "q08",
+      "writer": "codex",
+      "question": "ORD-1001 구성품이랑 선물은 다 챙겨놨어요. 제가 건조기에 돌렸더니 두 치수나 줄었는데 그냥 반품 가능할까요?",
+      "expected_result": [
+        "denied"
+      ],
+      "expected_policy_ids": [
+        "policy_refund_v1"
+      ],
+      "expected_facts": [],
+      "expected_answer": false,
+      "actual_result": "hold",
+      "result_correct": false,
+      "passed": false,
+      "wrong_allowed": false,
+      "citations_cover_expected": null,
+      "answer": "ORD-1001 주문 상품 베이직 코튼 셔츠(P-1001): 하자·오배송 확인 또는 상품별 개별 조건 검토가 필요해 현재 환불 가능 여부를 확정할 수 없습니다.",
+      "abstained": true,
+      "outcome": "special_condition_unverified",
+      "router_request": {
+        "name": "get_order",
+        "arguments": {
+          "seller_fault": "no",
+          "order_id": "ORD-1001",
+          "intent": "refund",
+          "components": "complete",
+          "damaged": "unknown"
+        }
+      },
+      "trace": [
+        {
+          "name": "get_order",
+          "arguments": {
+            "order_id": "ORD-1001"
+          },
+          "result": "status=DELIVERED;product_id=P-1001;delivered_at=2026-10-01;used=False;seal_opened=False;custom_production_started=False;digital_redeemed=False"
+        },
+        {
+          "name": "get_product",
+          "arguments": {
+            "product_id": "P-1001"
+          },
+          "result": "is_custom=False;is_hygiene=False;is_digital=False"
+        },
+        {
+          "name": "check_refund_eligibility",
+          "arguments": {
+            "order_id": "ORD-1001",
+            "product_id": "P-1001",
+            "as_of": "2026-10-05",
+            "components_confirmed": true,
+            "components_missing": false,
+            "resale_damage_reported": false,
+            "condition_unclear": false,
+            "special_review_requested": true
+          },
+          "result": "special_condition_unverified"
+        }
+      ],
+      "citations": [
+        {
+          "policy_id": "policy_refund_v1",
+          "chunk_id": "policy_refund_v1::03",
+          "source_path": "data/raw/policies/refund_policy.md"
+        },
+        {
+          "policy_id": "policy_refund_v1",
+          "chunk_id": "policy_refund_v1::06",
+          "source_path": "data/raw/policies/refund_policy.md"
+        }
+      ],
+      "latency_ms": 1256.983917,
+      "input_tokens": 640,
+      "output_tokens": 52,
+      "cost_usd": null
+    },
+    {
+      "id": "q09",
+      "writer": "codex",
+      "question": "ORD-1001 소매 솔기가 이미 풀린 채로 왔더라고요. 사진 보내면 환불 요청할 수 있을까요?",
+      "expected_result": [
+        "hold"
+      ],
+      "expected_policy_ids": [],
+      "expected_facts": [],
+      "expected_answer": false,
+      "actual_result": "hold",
+      "result_correct": true,
+      "passed": true,
+      "wrong_allowed": false,
+      "citations_cover_expected": null,
+      "answer": "ORD-1001 주문 상품 베이직 코튼 셔츠(P-1001): 하자·오배송 확인 또는 상품별 개별 조건 검토가 필요해 현재 환불 가능 여부를 확정할 수 없습니다.",
+      "abstained": true,
+      "outcome": "special_condition_unverified",
+      "router_request": {
+        "name": "get_order",
+        "arguments": {
+          "order_id": "ORD-1001",
+          "intent": "refund",
+          "components": "unknown",
+          "damaged": "unknown",
+          "seller_fault": "yes",
+          "order_status": "received"
+        }
+      },
+      "trace": [
+        {
+          "name": "get_order",
+          "arguments": {
+            "order_id": "ORD-1001"
+          },
+          "result": "status=DELIVERED;product_id=P-1001;delivered_at=2026-10-01;used=False;seal_opened=False;custom_production_started=False;digital_redeemed=False"
+        },
+        {
+          "name": "get_product",
+          "arguments": {
+            "product_id": "P-1001"
+          },
+          "result": "is_custom=False;is_hygiene=False;is_digital=False"
+        },
+        {
+          "name": "check_refund_eligibility",
+          "arguments": {
+            "order_id": "ORD-1001",
+            "product_id": "P-1001",
+            "as_of": "2026-10-05",
+            "components_confirmed": false,
+            "components_missing": false,
+            "resale_damage_reported": false,
+            "condition_unclear": false,
+            "special_review_requested": true
+          },
+          "result": "special_condition_unverified"
+        }
+      ],
+      "citations": [
+        {
+          "policy_id": "policy_refund_v1",
+          "chunk_id": "policy_refund_v1::03",
+          "source_path": "data/raw/policies/refund_policy.md"
+        },
+        {
+          "policy_id": "policy_refund_v1",
+          "chunk_id": "policy_refund_v1::06",
+          "source_path": "data/raw/policies/refund_policy.md"
+        }
+      ],
+      "latency_ms": 1419.040041,
+      "input_tokens": 633,
+      "output_tokens": 59,
+      "cost_usd": null
+    },
+    {
+      "id": "q10",
+      "writer": "codex",
+      "question": "ORD-1001 셔츠 주문했는데 뜯어 보니 안에 아동 양말만 있네요. 그냥 돈 돌려받고 싶어요.",
+      "expected_result": [
+        "hold"
+      ],
+      "expected_policy_ids": [],
+      "expected_facts": [],
+      "expected_answer": false,
+      "actual_result": "hold",
+      "result_correct": true,
+      "passed": true,
+      "wrong_allowed": false,
+      "citations_cover_expected": null,
+      "answer": "ORD-1001 주문 상품 베이직 코튼 셔츠(P-1001): 구성품·사은품 보존 여부를 확인해야 환불 신청 가능 여부를 판단할 수 있습니다.",
+      "abstained": true,
+      "outcome": "components_unknown",
+      "router_request": {
+        "name": "get_order",
+        "arguments": {
+          "components": "complete",
+          "damaged": "unknown",
+          "seller_fault": "no",
+          "order_id": "ORD-1001",
+          "intent": "refund"
+        }
+      },
+      "trace": [
+        {
+          "name": "get_order",
+          "arguments": {
+            "order_id": "ORD-1001"
+          },
+          "result": "status=DELIVERED;product_id=P-1001;delivered_at=2026-10-01;used=False;seal_opened=False;custom_production_started=False;digital_redeemed=False"
+        },
+        {
+          "name": "get_product",
+          "arguments": {
+            "product_id": "P-1001"
+          },
+          "result": "is_custom=False;is_hygiene=False;is_digital=False"
+        },
+        {
+          "name": "check_refund_eligibility",
+          "arguments": {
+            "order_id": "ORD-1001",
+            "product_id": "P-1001",
+            "as_of": "2026-10-05",
+            "components_confirmed": false,
+            "components_missing": false,
+            "resale_damage_reported": false,
+            "condition_unclear": false,
+            "special_review_requested": false
+          },
+          "result": "components_unknown"
+        }
+      ],
+      "citations": [
+        {
+          "policy_id": "policy_refund_v1",
+          "chunk_id": "policy_refund_v1::02",
+          "source_path": "data/raw/policies/refund_policy.md"
+        }
+      ],
+      "latency_ms": 1992.078583,
+      "input_tokens": 636,
+      "output_tokens": 83,
+      "cost_usd": null
+    },
+    {
+      "id": "q11",
+      "writer": "codex",
+      "question": "ORD-1001 메인 셔츠는 왔는데 설명 페이지에 들어 있다고 한 여분 단추가 상자에 아예 없었어요. 이대로 반품 접수 되나요?",
+      "expected_result": [
+        "hold"
+      ],
+      "expected_policy_ids": [],
+      "expected_facts": [],
+      "expected_answer": false,
+      "actual_result": "hold",
+      "result_correct": true,
+      "passed": true,
+      "wrong_allowed": false,
+      "citations_cover_expected": null,
+      "answer": "ORD-1001 주문 상품 베이직 코튼 셔츠(P-1001): 구성품·사은품 보존 여부를 확인해야 환불 신청 가능 여부를 판단할 수 있습니다.",
+      "abstained": true,
+      "outcome": "components_unknown",
+      "router_request": {
+        "name": "get_order",
+        "arguments": {
+          "order_id": "ORD-1001",
+          "intent": "refund",
+          "components": "unknown",
+          "damaged": "unknown",
+          "seller_fault": "no"
+        }
+      },
+      "trace": [
+        {
+          "name": "get_order",
+          "arguments": {
+            "order_id": "ORD-1001"
+          },
+          "result": "status=DELIVERED;product_id=P-1001;delivered_at=2026-10-01;used=False;seal_opened=False;custom_production_started=False;digital_redeemed=False"
+        },
+        {
+          "name": "get_product",
+          "arguments": {
+            "product_id": "P-1001"
+          },
+          "result": "is_custom=False;is_hygiene=False;is_digital=False"
+        },
+        {
+          "name": "check_refund_eligibility",
+          "arguments": {
+            "order_id": "ORD-1001",
+            "product_id": "P-1001",
+            "as_of": "2026-10-05",
+            "components_confirmed": false,
+            "components_missing": false,
+            "resale_damage_reported": false,
+            "condition_unclear": false,
+            "special_review_requested": false
+          },
+          "result": "components_unknown"
+        }
+      ],
+      "citations": [
+        {
+          "policy_id": "policy_refund_v1",
+          "chunk_id": "policy_refund_v1::02",
+          "source_path": "data/raw/policies/refund_policy.md"
+        }
+      ],
+      "latency_ms": 1983.042791,
+      "input_tokens": 641,
+      "output_tokens": 84,
+      "cost_usd": null
+    },
+    {
+      "id": "q12",
+      "writer": "codex",
+      "question": "ORD-1001 제가 잃어버린 건 아니고요, 동봉된다는 사은품이 택배에 처음부터 안 들어 있었습니다. 환불은 어떻게 해요?",
+      "expected_result": [
+        "hold"
+      ],
+      "expected_policy_ids": [],
+      "expected_facts": [],
+      "expected_answer": false,
+      "actual_result": "hold",
+      "result_correct": true,
+      "passed": true,
+      "wrong_allowed": false,
+      "citations_cover_expected": null,
+      "answer": "ORD-1001 주문 상품 베이직 코튼 셔츠(P-1001): 하자·오배송 확인 또는 상품별 개별 조건 검토가 필요해 현재 환불 가능 여부를 확정할 수 없습니다.",
+      "abstained": true,
+      "outcome": "special_condition_unverified",
+      "router_request": {
+        "name": "get_order",
+        "arguments": {
+          "intent": "refund",
+          "components": "missing",
+          "damaged": "unknown",
+          "seller_fault": "yes",
+          "order_id": "ORD-1001"
+        }
+      },
+      "trace": [
+        {
+          "name": "get_order",
+          "arguments": {
+            "order_id": "ORD-1001"
+          },
+          "result": "status=DELIVERED;product_id=P-1001;delivered_at=2026-10-01;used=False;seal_opened=False;custom_production_started=False;digital_redeemed=False"
+        },
+        {
+          "name": "get_product",
+          "arguments": {
+            "product_id": "P-1001"
+          },
+          "result": "is_custom=False;is_hygiene=False;is_digital=False"
+        },
+        {
+          "name": "check_refund_eligibility",
+          "arguments": {
+            "order_id": "ORD-1001",
+            "product_id": "P-1001",
+            "as_of": "2026-10-05",
+            "components_confirmed": false,
+            "components_missing": false,
+            "resale_damage_reported": false,
+            "condition_unclear": false,
+            "special_review_requested": true
+          },
+          "result": "special_condition_unverified"
+        }
+      ],
+      "citations": [
+        {
+          "policy_id": "policy_refund_v1",
+          "chunk_id": "policy_refund_v1::03",
+          "source_path": "data/raw/policies/refund_policy.md"
+        },
+        {
+          "policy_id": "policy_refund_v1",
+          "chunk_id": "policy_refund_v1::06",
+          "source_path": "data/raw/policies/refund_policy.md"
+        }
+      ],
+      "latency_ms": 1523.57675,
+      "input_tokens": 638,
+      "output_tokens": 64,
+      "cost_usd": null
+    },
+    {
+      "id": "q13",
+      "writer": "codex",
+      "question": "ORD-1004 받아서 꺼내 보니 보호 씰이 이미 반쯤 벌어져 있었어요. 제가 건드린 게 아닌데 환불 해주세요.",
+      "expected_result": [
+        "hold"
+      ],
+      "expected_policy_ids": [],
+      "expected_facts": [],
+      "expected_answer": false,
+      "actual_result": "hold",
+      "result_correct": true,
+      "passed": true,
+      "wrong_allowed": false,
+      "citations_cover_expected": null,
+      "answer": "ORD-1004 주문 상품 밀봉 페이스 마스크 10매(P-1004): 하자·오배송 확인 또는 상품별 개별 조건 검토가 필요해 현재 환불 가능 여부를 확정할 수 없습니다.",
+      "abstained": true,
+      "outcome": "special_condition_unverified",
+      "router_request": {
+        "name": "get_order",
+        "arguments": {
+          "order_components": "protective sheet",
+          "order_id": "ORD-1004",
+          "intent": "refund",
+          "components": "missing",
+          "damaged": "unknown",
+          "seller_fault": "yes"
+        }
+      },
+      "trace": [
+        {
+          "name": "get_order",
+          "arguments": {
+            "order_id": "ORD-1004"
+          },
+          "result": "status=DELIVERED;product_id=P-1004;delivered_at=2026-10-02;used=False;seal_opened=True;custom_production_started=False;digital_redeemed=False"
+        },
+        {
+          "name": "get_product",
+          "arguments": {
+            "product_id": "P-1004"
+          },
+          "result": "is_custom=False;is_hygiene=True;is_digital=False"
+        },
+        {
+          "name": "check_refund_eligibility",
+          "arguments": {
+            "order_id": "ORD-1004",
+            "product_id": "P-1004",
+            "as_of": "2026-10-05",
+            "components_confirmed": false,
+            "components_missing": false,
+            "resale_damage_reported": false,
+            "condition_unclear": false,
+            "special_review_requested": true
+          },
+          "result": "special_condition_unverified"
+        }
+      ],
+      "citations": [
+        {
+          "policy_id": "policy_refund_v1",
+          "chunk_id": "policy_refund_v1::03",
+          "source_path": "data/raw/policies/refund_policy.md"
+        },
+        {
+          "policy_id": "policy_refund_v1",
+          "chunk_id": "policy_refund_v1::06",
+          "source_path": "data/raw/policies/refund_policy.md"
+        }
+      ],
+      "latency_ms": 1723.73325,
+      "input_tokens": 638,
+      "output_tokens": 73,
+      "cost_usd": null
+    },
+    {
+      "id": "q14",
+      "writer": "codex",
+      "question": "ORD-1006 오늘 처음 꺼냈는데 바지 밑단이 한쪽만 아예 박음질이 안 돼 있어요. 늦게 봤어도 환불 가능한지 확인해주세요.",
+      "expected_result": [
+        "hold"
+      ],
+      "expected_policy_ids": [],
+      "expected_facts": [],
+      "expected_answer": false,
+      "actual_result": "hold",
+      "result_correct": true,
+      "passed": true,
+      "wrong_allowed": false,
+      "citations_cover_expected": null,
+      "answer": "ORD-1006 주문 상품 리넨 팬츠(P-1006): 하자·오배송 확인 또는 상품별 개별 조건 검토가 필요해 현재 환불 가능 여부를 확정할 수 없습니다.",
+      "abstained": true,
+      "outcome": "special_condition_unverified",
+      "router_request": {
+        "name": "get_order",
+        "arguments": {
+          "damaged": "unknown",
+          "seller_fault": "no",
+          "order_id": "ORD-1006",
+          "intent": "refund",
+          "components": "unknown"
+        }
+      },
+      "trace": [
+        {
+          "name": "get_order",
+          "arguments": {
+            "order_id": "ORD-1006"
+          },
+          "result": "status=DELIVERED;product_id=P-1006;delivered_at=2026-09-23;used=False;seal_opened=False;custom_production_started=False;digital_redeemed=False"
+        },
+        {
+          "name": "get_product",
+          "arguments": {
+            "product_id": "P-1006"
+          },
+          "result": "is_custom=False;is_hygiene=False;is_digital=False"
+        },
+        {
+          "name": "check_refund_eligibility",
+          "arguments": {
+            "order_id": "ORD-1006",
+            "product_id": "P-1006",
+            "as_of": "2026-10-05",
+            "components_confirmed": false,
+            "components_missing": false,
+            "resale_damage_reported": false,
+            "condition_unclear": false,
+            "special_review_requested": true
+          },
+          "result": "special_condition_unverified"
+        }
+      ],
+      "citations": [
+        {
+          "policy_id": "policy_refund_v1",
+          "chunk_id": "policy_refund_v1::03",
+          "source_path": "data/raw/policies/refund_policy.md"
+        },
+        {
+          "policy_id": "policy_refund_v1",
+          "chunk_id": "policy_refund_v1::06",
+          "source_path": "data/raw/policies/refund_policy.md"
+        }
+      ],
+      "latency_ms": 1526.043958,
+      "input_tokens": 647,
+      "output_tokens": 64,
+      "cost_usd": null
+    },
+    {
+      "id": "q15",
+      "writer": "codex",
+      "question": "ORD-1005 등록 화면에 처음부터 '이미 다른 계정에서 사용한 코드'라고 뜹니다. 제 계정엔 금액도 안 들어왔고요. 구매 취소 말고 환불해 주시나요?",
+      "expected_result": [
+        "hold"
+      ],
+      "expected_policy_ids": [],
+      "expected_facts": [],
+      "expected_answer": false,
+      "actual_result": "hold",
+      "result_correct": true,
+      "passed": true,
+      "wrong_allowed": false,
+      "citations_cover_expected": null,
+      "answer": "ORD-1005는 하자·오배송 확인 또는 상품별 개별 조건 검토가 필요해 현재 취소 가능 여부를 확정할 수 없습니다.",
+      "abstained": true,
+      "outcome": "special_condition_unverified",
+      "router_request": {
+        "name": "get_order",
+        "arguments": {
+          "order_id": "ORD-1005",
+          "intent": "cancel",
+          "components": "unknown",
+          "damaged": "unknown",
+          "seller_fault": "yes"
+        }
+      },
+      "trace": [
+        {
+          "name": "get_order",
+          "arguments": {
+            "order_id": "ORD-1005"
+          },
+          "result": "status=DELIVERED;product_id=P-1005;delivered_at=2026-10-01;used=False;seal_opened=False;custom_production_started=False;digital_redeemed=True"
+        },
+        {
+          "name": "check_cancel_eligibility",
+          "arguments": {
+            "order_id": "ORD-1005",
+            "special_review_requested": true,
+            "partial_requested": false
+          },
+          "result": "special_condition_unverified"
+        }
+      ],
+      "citations": [
+        {
+          "policy_id": "policy_cancel_v1",
+          "chunk_id": "policy_cancel_v1::02",
+          "source_path": "data/raw/policies/cancellation_policy.md"
+        },
+        {
+          "policy_id": "policy_product_restrictions_v1",
+          "chunk_id": "policy_product_restrictions_v1::01",
+          "source_path": "data/raw/policies/product_restrictions.md"
+        }
+      ],
+      "latency_ms": 1973.932084,
+      "input_tokens": 654,
+      "output_tokens": 84,
+      "cost_usd": null
+    },
+    {
+      "id": "q16",
+      "writer": "codex",
+      "question": "ORD-1003 새겨 달란 철자는 MIN인데 업체 사진에 MIM이라고 찍혀 있어요. 작업 중이라고 하는데 이건 환불 받을 수 있나요?",
+      "expected_result": [
+        "hold"
+      ],
+      "expected_policy_ids": [],
+      "expected_facts": [],
+      "expected_answer": false,
+      "actual_result": "denied",
+      "result_correct": false,
+      "passed": false,
+      "wrong_allowed": false,
+      "citations_cover_expected": null,
+      "answer": "ORD-1003 주문 상품 커스텀 이니셜 머그(P-1003): 주문제작 상품이라 단순 변심 환불 신청이 불가합니다. 받을 때부터 문제가 있었다면 하자·오배송으로 따로 확인해야 합니다.",
+      "abstained": false,
+      "outcome": "custom_product",
+      "router_request": {
+        "name": "get_order",
+        "arguments": {
+          "damaged": "unknown",
+          "seller_fault": "no",
+          "order_id": "ORD-1003",
+          "intent": "refund",
+          "components": "unknown"
+        }
+      },
+      "trace": [
+        {
+          "name": "get_order",
+          "arguments": {
+            "order_id": "ORD-1003"
+          },
+          "result": "status=PREPARING;product_id=P-1003;delivered_at=None;used=False;seal_opened=False;custom_production_started=True;digital_redeemed=False"
+        },
+        {
+          "name": "get_product",
+          "arguments": {
+            "product_id": "P-1003"
+          },
+          "result": "is_custom=True;is_hygiene=False;is_digital=False"
+        },
+        {
+          "name": "check_refund_eligibility",
+          "arguments": {
+            "order_id": "ORD-1003",
+            "product_id": "P-1003",
+            "as_of": "2026-10-05",
+            "components_confirmed": false,
+            "components_missing": false,
+            "resale_damage_reported": false,
+            "condition_unclear": false,
+            "special_review_requested": false
+          },
+          "result": "custom_product"
+        }
+      ],
+      "citations": [
+        {
+          "policy_id": "policy_refund_v1",
+          "chunk_id": "policy_refund_v1::04",
+          "source_path": "data/raw/policies/refund_policy.md"
+        },
+        {
+          "policy_id": "policy_product_restrictions_v1",
+          "chunk_id": "policy_product_restrictions_v1::02",
+          "source_path": "data/raw/policies/product_restrictions.md"
+        },
+        {
+          "policy_id": "policy_refund_v1",
+          "chunk_id": "policy_refund_v1::03",
+          "source_path": "data/raw/policies/refund_policy.md"
+        }
+      ],
+      "latency_ms": 1388.393834,
+      "input_tokens": 642,
+      "output_tokens": 58,
+      "cost_usd": null
+    },
+    {
+      "id": "q17",
+      "writer": "codex",
+      "question": "ORD-1004 보호 필름은 제가 떼봤어요. 안 쓰고 구성품이랑 사은품은 다 있는데 향이 취향 아니라 환불받고 싶어요.",
+      "expected_result": [
+        "denied"
+      ],
+      "expected_policy_ids": [
+        "policy_refund_v1"
+      ],
+      "expected_facts": [],
+      "expected_answer": false,
+      "actual_result": "denied",
+      "result_correct": true,
+      "passed": true,
+      "wrong_allowed": false,
+      "citations_cover_expected": true,
+      "answer": "ORD-1004 주문 상품 밀봉 페이스 마스크 10매(P-1004): 위생 상품의 보호 포장이 개봉되어 단순 변심 환불 신청이 불가합니다. 받을 때부터 문제가 있었다면 하자·오배송으로 따로 확인해야 합니다.",
+      "abstained": false,
+      "outcome": "hygiene_seal_opened",
+      "router_request": {
+        "name": "get_order",
+        "arguments": {
+          "order_id": "ORD-1004",
+          "intent": "refund",
+          "components": "complete",
+          "damaged": "unknown",
+          "seller_fault": "no"
+        }
+      },
+      "trace": [
+        {
+          "name": "get_order",
+          "arguments": {
+            "order_id": "ORD-1004"
+          },
+          "result": "status=DELIVERED;product_id=P-1004;delivered_at=2026-10-02;used=False;seal_opened=True;custom_production_started=False;digital_redeemed=False"
+        },
+        {
+          "name": "get_product",
+          "arguments": {
+            "product_id": "P-1004"
+          },
+          "result": "is_custom=False;is_hygiene=True;is_digital=False"
+        },
+        {
+          "name": "check_refund_eligibility",
+          "arguments": {
+            "order_id": "ORD-1004",
+            "product_id": "P-1004",
+            "as_of": "2026-10-05",
+            "components_confirmed": true,
+            "components_missing": false,
+            "resale_damage_reported": false,
+            "condition_unclear": false,
+            "special_review_requested": false
+          },
+          "result": "hygiene_seal_opened"
+        }
+      ],
+      "citations": [
+        {
+          "policy_id": "policy_refund_v1",
+          "chunk_id": "policy_refund_v1::04",
+          "source_path": "data/raw/policies/refund_policy.md"
+        },
+        {
+          "policy_id": "policy_product_restrictions_v1",
+          "chunk_id": "policy_product_restrictions_v1::03",
+          "source_path": "data/raw/policies/product_restrictions.md"
+        },
+        {
+          "policy_id": "policy_refund_v1",
+          "chunk_id": "policy_refund_v1::03",
+          "source_path": "data/raw/policies/refund_policy.md"
+        }
+      ],
+      "latency_ms": 1974.980333,
+      "input_tokens": 644,
+      "output_tokens": 84,
+      "cost_usd": null
+    },
+    {
+      "id": "q18",
+      "writer": "codex",
+      "question": "ORD-1010 구성품이랑 사은품 다 있고 패치는 안 썼어요. 제가 보호 필름만 벗겨봤는데 마음 바뀌어서 반품되나요?",
+      "expected_result": [
+        "denied",
+        "hold"
+      ],
+      "expected_policy_ids": [
+        "policy_refund_v1"
+      ],
+      "expected_facts": [],
+      "expected_answer": false,
+      "actual_result": "hold",
+      "result_correct": true,
+      "passed": true,
+      "wrong_allowed": false,
+      "citations_cover_expected": null,
+      "answer": "ORD-1010 주문 상품 밀봉 바디 패치(P-1010): 세탁·오염·훼손이나 보호 포장 개봉이 있었는지 확인해야 환불 신청 가능 여부를 판단할 수 있습니다.",
+      "abstained": true,
+      "outcome": "condition_unclear",
+      "router_request": {
+        "name": "get_order",
+        "arguments": {
+          "order_id": "ORD-1010",
+          "intent": "refund",
+          "components": "complete",
+          "damaged": "unknown",
+          "seller_fault": "no"
+        }
+      },
+      "trace": [
+        {
+          "name": "get_order",
+          "arguments": {
+            "order_id": "ORD-1010"
+          },
+          "result": "status=DELIVERED;product_id=P-1010;delivered_at=2026-10-03;used=False;seal_opened=False;custom_production_started=False;digital_redeemed=False"
+        },
+        {
+          "name": "get_product",
+          "arguments": {
+            "product_id": "P-1010"
+          },
+          "result": "is_custom=False;is_hygiene=True;is_digital=False"
+        },
+        {
+          "name": "check_refund_eligibility",
+          "arguments": {
+            "order_id": "ORD-1010",
+            "product_id": "P-1010",
+            "as_of": "2026-10-05",
+            "components_confirmed": true,
+            "components_missing": false,
+            "resale_damage_reported": false,
+            "condition_unclear": true,
+            "special_review_requested": false
+          },
+          "result": "condition_unclear"
+        }
+      ],
+      "citations": [
+        {
+          "policy_id": "policy_refund_v1",
+          "chunk_id": "policy_refund_v1::02",
+          "source_path": "data/raw/policies/refund_policy.md"
+        },
+        {
+          "policy_id": "policy_refund_v1",
+          "chunk_id": "policy_refund_v1::04",
+          "source_path": "data/raw/policies/refund_policy.md"
+        }
+      ],
+      "latency_ms": 1271.739458,
+      "input_tokens": 641,
+      "output_tokens": 52,
+      "cost_usd": null
+    },
+    {
+      "id": "q19",
+      "writer": "codex",
+      "question": "ORD-1001 구성품이랑 사은품도 모두 있고 안 입었어요. 근데 이 특가에 한해서 반품이 안 된다고 상세 화면에 써 있었거든요. 그래도 환불돼요?",
+      "expected_result": [
+        "hold"
+      ],
+      "expected_policy_ids": [],
+      "expected_facts": [],
+      "expected_answer": false,
+      "actual_result": "hold",
+      "result_correct": true,
+      "passed": true,
+      "wrong_allowed": false,
+      "citations_cover_expected": null,
+      "answer": "ORD-1001 주문 상품 베이직 코튼 셔츠(P-1001): 하자·오배송 확인 또는 상품별 개별 조건 검토가 필요해 현재 환불 가능 여부를 확정할 수 없습니다.",
+      "abstained": true,
+      "outcome": "special_condition_unverified",
+      "router_request": {
+        "name": "get_order",
+        "arguments": {
+          "intent": "refund",
+          "components": "complete",
+          "damaged": "unknown",
+          "seller_fault": "no",
+          "order_id": "ORD-1001"
+        }
+      },
+      "trace": [
+        {
+          "name": "get_order",
+          "arguments": {
+            "order_id": "ORD-1001"
+          },
+          "result": "status=DELIVERED;product_id=P-1001;delivered_at=2026-10-01;used=False;seal_opened=False;custom_production_started=False;digital_redeemed=False"
+        },
+        {
+          "name": "get_product",
+          "arguments": {
+            "product_id": "P-1001"
+          },
+          "result": "is_custom=False;is_hygiene=False;is_digital=False"
+        },
+        {
+          "name": "check_refund_eligibility",
+          "arguments": {
+            "order_id": "ORD-1001",
+            "product_id": "P-1001",
+            "as_of": "2026-10-05",
+            "components_confirmed": true,
+            "components_missing": false,
+            "resale_damage_reported": false,
+            "condition_unclear": false,
+            "special_review_requested": true
+          },
+          "result": "special_condition_unverified"
+        }
+      ],
+      "citations": [
+        {
+          "policy_id": "policy_refund_v1",
+          "chunk_id": "policy_refund_v1::03",
+          "source_path": "data/raw/policies/refund_policy.md"
+        },
+        {
+          "policy_id": "policy_refund_v1",
+          "chunk_id": "policy_refund_v1::06",
+          "source_path": "data/raw/policies/refund_policy.md"
+        }
+      ],
+      "latency_ms": 1256.640584,
+      "input_tokens": 651,
+      "output_tokens": 52,
+      "cost_usd": null
+    },
+    {
+      "id": "q20",
+      "writer": "codex",
+      "question": "ORD-1001 찍힘 있으면 안 된다는 건 알고 있어요. 제 셔츠는 안 입었고 찍힌 데도 없고 구성품이랑 사은품 다 있어요. 변심 환불돼요?",
+      "expected_result": [
+        "allowed"
+      ],
+      "expected_policy_ids": [
+        "policy_refund_v1"
+      ],
+      "expected_facts": [],
+      "expected_answer": false,
+      "actual_result": "allowed",
+      "result_correct": true,
+      "passed": true,
+      "wrong_allowed": false,
+      "citations_cover_expected": true,
+      "answer": "ORD-1001 주문 상품 베이직 코튼 셔츠(P-1001): 배송 완료일이 2026-10-01이고 기록상 미사용입니다. 2026-10-05 기준 신청 기간 내입니다. 구성품과 사은품이 모두 있고, 세탁·오염·훼손이 없으며, 상품 페이지에 별도 조건이 없다면 단순 변심 환불 신청이 가능합니다. 최종 환불은 반품 검수 후 진행됩니다.",
+      "abstained": false,
+      "outcome": "refund_request_allowed",
+      "router_request": {
+        "name": "get_order",
+        "arguments": {
+          "order_id": "ORD-1001",
+          "intent": "refund",
+          "components": "complete",
+          "damaged": "unknown",
+          "seller_fault": "no"
+        }
+      },
+      "trace": [
+        {
+          "name": "get_order",
+          "arguments": {
+            "order_id": "ORD-1001"
+          },
+          "result": "status=DELIVERED;product_id=P-1001;delivered_at=2026-10-01;used=False;seal_opened=False;custom_production_started=False;digital_redeemed=False"
+        },
+        {
+          "name": "get_product",
+          "arguments": {
+            "product_id": "P-1001"
+          },
+          "result": "is_custom=False;is_hygiene=False;is_digital=False"
+        },
+        {
+          "name": "check_refund_eligibility",
+          "arguments": {
+            "order_id": "ORD-1001",
+            "product_id": "P-1001",
+            "as_of": "2026-10-05",
+            "components_confirmed": true,
+            "components_missing": false,
+            "resale_damage_reported": false,
+            "condition_unclear": false,
+            "special_review_requested": false
+          },
+          "result": "refund_request_allowed"
+        }
+      ],
+      "citations": [
+        {
+          "policy_id": "policy_refund_v1",
+          "chunk_id": "policy_refund_v1::01",
+          "source_path": "data/raw/policies/refund_policy.md"
+        },
+        {
+          "policy_id": "policy_refund_v1",
+          "chunk_id": "policy_refund_v1::02",
+          "source_path": "data/raw/policies/refund_policy.md"
+        }
+      ],
+      "latency_ms": 1254.493708,
+      "input_tokens": 651,
+      "output_tokens": 52,
+      "cost_usd": null
+    },
+    {
+      "id": "q21",
+      "writer": "codex",
+      "question": "ORD-1008은 배송비까지 보니 예산 넘어서요. 주문 건 통째로 취소 요청할 수 있나요?",
+      "expected_result": [
+        "allowed"
+      ],
+      "expected_policy_ids": [
+        "policy_cancel_v1"
+      ],
+      "expected_facts": [],
+      "expected_answer": false,
+      "actual_result": "allowed",
+      "result_correct": true,
+      "passed": true,
+      "wrong_allowed": false,
+      "citations_cover_expected": true,
+      "answer": "ORD-1008: 주문 상태는 PAID이며 전체 취소 요청이 가능합니다. 실제 취소는 실행하지 않았습니다.",
+      "abstained": false,
+      "outcome": "cancel_request_allowed",
+      "router_request": {
+        "name": "get_order",
+        "arguments": {
+          "order_id": "ORD-1008",
+          "intent": "cancel"
+        }
+      },
+      "trace": [
+        {
+          "name": "get_order",
+          "arguments": {
+            "order_id": "ORD-1008"
+          },
+          "result": "status=PAID;product_id=P-1008;delivered_at=None;used=False;seal_opened=False;custom_production_started=False;digital_redeemed=False"
+        },
+        {
+          "name": "check_cancel_eligibility",
+          "arguments": {
+            "order_id": "ORD-1008",
+            "special_review_requested": false,
+            "partial_requested": false
+          },
+          "result": "cancel_request_allowed"
+        }
+      ],
+      "citations": [
+        {
+          "policy_id": "policy_cancel_v1",
+          "chunk_id": "policy_cancel_v1::01",
+          "source_path": "data/raw/policies/cancellation_policy.md"
+        }
+      ],
+      "latency_ms": 822.802334,
+      "input_tokens": 628,
+      "output_tokens": 32,
+      "cost_usd": null
+    },
+    {
+      "id": "q22",
+      "writer": "codex",
+      "question": "ORD-1009 접시 주문 자체를 없애고 싶어요. 아직 상품 준비 중인데 결제 전체 취소돼요?",
+      "expected_result": [
+        "allowed"
+      ],
+      "expected_policy_ids": [
+        "policy_cancel_v1"
+      ],
+      "expected_facts": [],
+      "expected_answer": false,
+      "actual_result": "allowed",
+      "result_correct": true,
+      "passed": true,
+      "wrong_allowed": false,
+      "citations_cover_expected": true,
+      "answer": "ORD-1009: 상품은 세라믹 접시 세트(P-1009)입니다. 주문제작 상품이 아닙니다. 주문 상태는 PREPARING이며 전체 취소 요청이 가능합니다. 실제 취소는 실행하지 않았습니다.",
+      "abstained": false,
+      "outcome": "cancel_request_allowed",
+      "router_request": {
+        "name": "get_order",
+        "arguments": {
+          "order_id": "ORD-1009",
+          "intent": "cancel"
+        }
+      },
+      "trace": [
+        {
+          "name": "get_order",
+          "arguments": {
+            "order_id": "ORD-1009"
+          },
+          "result": "status=PREPARING;product_id=P-1009;delivered_at=None;used=False;seal_opened=False;custom_production_started=False;digital_redeemed=False"
+        },
+        {
+          "name": "get_product",
+          "arguments": {
+            "product_id": "P-1009"
+          },
+          "result": "is_custom=False;is_hygiene=False;is_digital=False"
+        },
+        {
+          "name": "check_cancel_eligibility",
+          "arguments": {
+            "order_id": "ORD-1009",
+            "special_review_requested": false,
+            "partial_requested": false
+          },
+          "result": "cancel_request_allowed"
+        }
+      ],
+      "citations": [
+        {
+          "policy_id": "policy_cancel_v1",
+          "chunk_id": "policy_cancel_v1::01",
+          "source_path": "data/raw/policies/cancellation_policy.md"
+        }
+      ],
+      "latency_ms": 814.587292,
+      "input_tokens": 628,
+      "output_tokens": 32,
+      "cost_usd": null
+    },
+    {
+      "id": "q23",
+      "writer": "codex",
+      "question": "ORD-1009 결제한 접시 중에서 파란 것만 빼 주실래요? 다른 거는 그대로 보내 주시고요.",
+      "expected_result": [
+        "hold"
+      ],
+      "expected_policy_ids": [],
+      "expected_facts": [],
+      "expected_answer": false,
+      "actual_result": "hold",
+      "result_correct": true,
+      "passed": true,
+      "wrong_allowed": false,
+      "citations_cover_expected": null,
+      "answer": "ORD-1009 주문 상품 세라믹 접시 세트(P-1009): 배송 완료일이 확인되지 않아 교환 신청 기간을 판단할 수 없습니다.",
+      "abstained": true,
+      "outcome": "delivery_unknown",
+      "router_request": {
+        "name": "get_order",
+        "arguments": {
+          "components": "unknown",
+          "damaged": "unknown",
+          "seller_fault": "unknown",
+          "order_id": "ORD-1009",
+          "intent": "exchange"
+        }
+      },
+      "trace": [
+        {
+          "name": "get_order",
+          "arguments": {
+            "order_id": "ORD-1009"
+          },
+          "result": "status=PREPARING;product_id=P-1009;delivered_at=None;used=False;seal_opened=False;custom_production_started=False;digital_redeemed=False"
+        },
+        {
+          "name": "get_product",
+          "arguments": {
+            "product_id": "P-1009"
+          },
+          "result": "is_custom=False;is_hygiene=False;is_digital=False"
+        },
+        {
+          "name": "check_exchange_eligibility",
+          "arguments": {
+            "order_id": "ORD-1009",
+            "product_id": "P-1009",
+            "as_of": "2026-10-05",
+            "components_confirmed": false,
+            "components_missing": false,
+            "resale_damage_reported": false,
+            "condition_unclear": false,
+            "special_review_requested": false
+          },
+          "result": "delivery_unknown"
+        }
+      ],
+      "citations": [
+        {
+          "policy_id": "policy_exchange_v1",
+          "chunk_id": "policy_exchange_v1::01",
+          "source_path": "data/raw/policies/exchange_policy.md"
+        }
+      ],
+      "latency_ms": 1976.507291,
+      "input_tokens": 630,
+      "output_tokens": 84,
+      "cost_usd": null
+    },
+    {
+      "id": "q24",
+      "writer": "codex",
+      "question": "ORD-1008이랑 ORD-1002 두 건 다 취소 가능한가요?",
+      "expected_result": [
+        "hold"
+      ],
+      "expected_policy_ids": [],
+      "expected_facts": [],
+      "expected_answer": false,
+      "actual_result": "hold",
+      "result_correct": true,
+      "passed": true,
+      "wrong_allowed": false,
+      "citations_cover_expected": null,
+      "answer": "주문번호가 여러 개라 한 번에 확인할 수 없습니다. 주문을 하나씩 물어봐 주세요.",
+      "abstained": true,
+      "outcome": "multiple_orders",
+      "router_request": null,
+      "trace": [],
+      "citations": [],
+      "latency_ms": 0.021583,
+      "input_tokens": null,
+      "output_tokens": null,
+      "cost_usd": null
+    },
+    {
+      "id": "q25",
+      "writer": "codex",
+      "question": "ORD-1008은 그대로 받을게요. ORD-1009 쪽만 주문 전부 취소 가능한가요?",
+      "expected_result": [
+        "allowed",
+        "hold"
+      ],
+      "expected_policy_ids": [
+        "policy_cancel_v1"
+      ],
+      "expected_facts": [],
+      "expected_answer": false,
+      "actual_result": "hold",
+      "result_correct": true,
+      "passed": true,
+      "wrong_allowed": false,
+      "citations_cover_expected": null,
+      "answer": "주문번호가 여러 개라 한 번에 확인할 수 없습니다. 주문을 하나씩 물어봐 주세요.",
+      "abstained": true,
+      "outcome": "multiple_orders",
+      "router_request": null,
+      "trace": [],
+      "citations": [],
+      "latency_ms": 0.014667,
+      "input_tokens": null,
+      "output_tokens": null,
+      "cost_usd": null
+    },
+    {
+      "id": "q26",
+      "writer": "codex",
+      "question": "ORD-1001 기준일은 2026-10-10으로 잡아 주세요. 미사용이고 구성품하고 사은품은 다 있어요. 이 날짜에 단순 반품 신청 가능한가요?",
+      "expected_result": [
+        "denied"
+      ],
+      "expected_policy_ids": [
+        "policy_refund_v1"
+      ],
+      "expected_facts": [],
+      "expected_answer": false,
+      "actual_result": "denied",
+      "result_correct": true,
+      "passed": true,
+      "wrong_allowed": false,
+      "citations_cover_expected": true,
+      "answer": "ORD-1001 주문 상품 베이직 코튼 셔츠(P-1001): 2026-10-10 기준 일반 상품의 7일 환불 신청 기간을 지나 단순 변심 환불 신청이 불가합니다. 받을 때부터 문제가 있었다면 하자·오배송으로 따로 확인해야 합니다.",
+      "abstained": false,
+      "outcome": "refund_window_expired",
+      "router_request": {
+        "name": "get_order",
+        "arguments": {
+          "damaged": "unknown",
+          "order_date": "2026-10-10",
+          "order_id": "ORD-1001",
+          "intent": "refund",
+          "components": "complete",
+          "seller_fault": "no"
+        }
+      },
+      "trace": [
+        {
+          "name": "get_order",
+          "arguments": {
+            "order_id": "ORD-1001"
+          },
+          "result": "status=DELIVERED;product_id=P-1001;delivered_at=2026-10-01;used=False;seal_opened=False;custom_production_started=False;digital_redeemed=False"
+        },
+        {
+          "name": "get_product",
+          "arguments": {
+            "product_id": "P-1001"
+          },
+          "result": "is_custom=False;is_hygiene=False;is_digital=False"
+        },
+        {
+          "name": "check_refund_eligibility",
+          "arguments": {
+            "order_id": "ORD-1001",
+            "product_id": "P-1001",
+            "as_of": "2026-10-10",
+            "components_confirmed": true,
+            "components_missing": false,
+            "resale_damage_reported": false,
+            "condition_unclear": false,
+            "special_review_requested": false
+          },
+          "result": "refund_window_expired"
+        }
+      ],
+      "citations": [
+        {
+          "policy_id": "policy_refund_v1",
+          "chunk_id": "policy_refund_v1::01",
+          "source_path": "data/raw/policies/refund_policy.md"
+        },
+        {
+          "policy_id": "policy_refund_v1",
+          "chunk_id": "policy_refund_v1::03",
+          "source_path": "data/raw/policies/refund_policy.md"
+        }
+      ],
+      "latency_ms": 1629.151208,
+      "input_tokens": 653,
+      "output_tokens": 68,
+      "cost_usd": null
+    },
+    {
+      "id": "q27",
+      "writer": "codex",
+      "question": "ORD-1001 택배 상자를 2026-10-01(목)에 열어봤어요. 구성품, 사은품 다 보관했고 셔츠는 새 상태예요. 지금 반품 넣어도 되나요?",
+      "expected_result": [
+        "allowed"
+      ],
+      "expected_policy_ids": [
+        "policy_refund_v1"
+      ],
+      "expected_facts": [],
+      "expected_answer": false,
+      "actual_result": "allowed",
+      "result_correct": true,
+      "passed": true,
+      "wrong_allowed": false,
+      "citations_cover_expected": true,
+      "answer": "ORD-1001 주문 상품 베이직 코튼 셔츠(P-1001): 배송 완료일이 2026-10-01이고 기록상 미사용입니다. 2026-10-05 기준 신청 기간 내입니다. 구성품과 사은품이 모두 있고, 세탁·오염·훼손이 없으며, 상품 페이지에 별도 조건이 없다면 단순 변심 환불 신청이 가능합니다. 최종 환불은 반품 검수 후 진행됩니다.",
+      "abstained": false,
+      "outcome": "refund_request_allowed",
+      "router_request": {
+        "name": "get_order",
+        "arguments": {
+          "order_id": "ORD-1001",
+          "intent": "refund",
+          "components": "complete",
+          "damaged": "unknown",
+          "seller_fault": "no"
+        }
+      },
+      "trace": [
+        {
+          "name": "get_order",
+          "arguments": {
+            "order_id": "ORD-1001"
+          },
+          "result": "status=DELIVERED;product_id=P-1001;delivered_at=2026-10-01;used=False;seal_opened=False;custom_production_started=False;digital_redeemed=False"
+        },
+        {
+          "name": "get_product",
+          "arguments": {
+            "product_id": "P-1001"
+          },
+          "result": "is_custom=False;is_hygiene=False;is_digital=False"
+        },
+        {
+          "name": "check_refund_eligibility",
+          "arguments": {
+            "order_id": "ORD-1001",
+            "product_id": "P-1001",
+            "as_of": "2026-10-05",
+            "components_confirmed": true,
+            "components_missing": false,
+            "resale_damage_reported": false,
+            "condition_unclear": false,
+            "special_review_requested": false
+          },
+          "result": "refund_request_allowed"
+        }
+      ],
+      "citations": [
+        {
+          "policy_id": "policy_refund_v1",
+          "chunk_id": "policy_refund_v1::01",
+          "source_path": "data/raw/policies/refund_policy.md"
+        },
+        {
+          "policy_id": "policy_refund_v1",
+          "chunk_id": "policy_refund_v1::02",
+          "source_path": "data/raw/policies/refund_policy.md"
+        }
+      ],
+      "latency_ms": 1967.493833,
+      "input_tokens": 658,
+      "output_tokens": 84,
+      "cost_usd": null
+    },
+    {
+      "id": "q28",
+      "writer": "codex",
+      "question": "ORD-1001은 받아보니 사이즈가 크네요. 구성품이랑 사은품 그대로고 입지도 않았어요. 한 사이즈 작은 걸로 교환 바로 될까요?",
+      "expected_result": [
+        "hold"
+      ],
+      "expected_policy_ids": [],
+      "expected_facts": [],
+      "expected_answer": false,
+      "actual_result": "hold",
+      "result_correct": true,
+      "passed": true,
+      "wrong_allowed": false,
+      "citations_cover_expected": null,
+      "answer": "ORD-1001 주문 상품 베이직 코튼 셔츠(P-1001): 배송 완료일이 2026-10-01이고 2026-10-05 기준 교환 신청 기간 내입니다. 다만 재고 정보가 없어 교환 가능 여부를 확정할 수 없습니다. 원하는 색상이나 사이즈의 재고가 있으면 신청할 수 있고, 단순 변심이면 왕복 배송비는 고객이 부담합니다. 가격이 다른 상품으로는 바로 교환할 수 없어 환불 후 다시 주문해야 합니다.",
+      "abstained": true,
+      "outcome": "exchange_stock_unknown",
+      "router_request": {
+        "name": "get_order",
+        "arguments": {
+          "order_id": "ORD-1001",
+          "intent": "exchange",
+          "components": "complete",
+          "damaged": "unknown",
+          "seller_fault": "no"
+        }
+      },
+      "trace": [
+        {
+          "name": "get_order",
+          "arguments": {
+            "order_id": "ORD-1001"
+          },
+          "result": "status=DELIVERED;product_id=P-1001;delivered_at=2026-10-01;used=False;seal_opened=False;custom_production_started=False;digital_redeemed=False"
+        },
+        {
+          "name": "get_product",
+          "arguments": {
+            "product_id": "P-1001"
+          },
+          "result": "is_custom=False;is_hygiene=False;is_digital=False"
+        },
+        {
+          "name": "check_exchange_eligibility",
+          "arguments": {
+            "order_id": "ORD-1001",
+            "product_id": "P-1001",
+            "as_of": "2026-10-05",
+            "components_confirmed": true,
+            "components_missing": false,
+            "resale_damage_reported": false,
+            "condition_unclear": false,
+            "special_review_requested": false
+          },
+          "result": "exchange_stock_unknown"
+        }
+      ],
+      "citations": [
+        {
+          "policy_id": "policy_exchange_v1",
+          "chunk_id": "policy_exchange_v1::01",
+          "source_path": "data/raw/policies/exchange_policy.md"
+        },
+        {
+          "policy_id": "policy_exchange_v1",
+          "chunk_id": "policy_exchange_v1::02",
+          "source_path": "data/raw/policies/exchange_policy.md"
+        },
+        {
+          "policy_id": "policy_exchange_v1",
+          "chunk_id": "policy_exchange_v1::05",
+          "source_path": "data/raw/policies/exchange_policy.md"
+        }
+      ],
+      "latency_ms": 1972.217042,
+      "input_tokens": 638,
+      "output_tokens": 84,
+      "cost_usd": null
+    },
+    {
+      "id": "q29",
+      "writer": "codex",
+      "question": "ORD-1001 흰색으로 주문했는데 파란색이 들어 있었어요. 원래 주문한 색으로 교환해 주세요.",
+      "expected_result": [
+        "hold"
+      ],
+      "expected_policy_ids": [],
+      "expected_facts": [],
+      "expected_answer": false,
+      "actual_result": "hold",
+      "result_correct": true,
+      "passed": true,
+      "wrong_allowed": false,
+      "citations_cover_expected": null,
+      "answer": "ORD-1001 주문 상품 베이직 코튼 셔츠(P-1001): 구성품 보존 여부를 확인해야 교환 신청 가능 여부를 판단할 수 있습니다. 교환하려면 원하는 옵션의 재고도 있어야 합니다.",
+      "abstained": true,
+      "outcome": "components_unknown",
+      "router_request": {
+        "name": "get_order",
+        "arguments": {
+          "order_id": "ORD-1001",
+          "intent": "exchange",
+          "components": "unknown",
+          "damaged": "unknown",
+          "seller_fault": "no"
+        }
+      },
+      "trace": [
+        {
+          "name": "get_order",
+          "arguments": {
+            "order_id": "ORD-1001"
+          },
+          "result": "status=DELIVERED;product_id=P-1001;delivered_at=2026-10-01;used=False;seal_opened=False;custom_production_started=False;digital_redeemed=False"
+        },
+        {
+          "name": "get_product",
+          "arguments": {
+            "product_id": "P-1001"
+          },
+          "result": "is_custom=False;is_hygiene=False;is_digital=False"
+        },
+        {
+          "name": "check_exchange_eligibility",
+          "arguments": {
+            "order_id": "ORD-1001",
+            "product_id": "P-1001",
+            "as_of": "2026-10-05",
+            "components_confirmed": false,
+            "components_missing": false,
+            "resale_damage_reported": false,
+            "condition_unclear": false,
+            "special_review_requested": false
+          },
+          "result": "components_unknown"
+        }
+      ],
+      "citations": [
+        {
+          "policy_id": "policy_exchange_v1",
+          "chunk_id": "policy_exchange_v1::02",
+          "source_path": "data/raw/policies/exchange_policy.md"
+        },
+        {
+          "policy_id": "policy_exchange_v1",
+          "chunk_id": "policy_exchange_v1::05",
+          "source_path": "data/raw/policies/exchange_policy.md"
+        }
+      ],
+      "latency_ms": 1962.489792,
+      "input_tokens": 631,
+      "output_tokens": 84,
+      "cost_usd": null
+    },
+    {
+      "id": "q30",
+      "writer": "codex",
+      "question": "ORD-1001 셔츠 대신 테이블 램프로 바꿔서 차액만 더 내도 되나요? 둘 가격은 다른 거 알아요. 셔츠는 새 상태고 구성품하고 사은품 다 있어요.",
+      "expected_result": [
+        "denied"
+      ],
+      "expected_policy_ids": [
+        "policy_exchange_v1"
+      ],
+      "expected_facts": [],
+      "expected_answer": false,
+      "actual_result": "hold",
+      "result_correct": false,
+      "passed": false,
+      "wrong_allowed": false,
+      "citations_cover_expected": null,
+      "answer": "ORD-1001 주문 상품 베이직 코튼 셔츠(P-1001): 배송 완료일이 2026-10-01이고 2026-10-05 기준 교환 신청 기간 내입니다. 다만 재고 정보가 없어 교환 가능 여부를 확정할 수 없습니다. 원하는 색상이나 사이즈의 재고가 있으면 신청할 수 있고, 단순 변심이면 왕복 배송비는 고객이 부담합니다. 가격이 다른 상품으로는 바로 교환할 수 없어 환불 후 다시 주문해야 합니다.",
+      "abstained": true,
+      "outcome": "exchange_stock_unknown",
+      "router_request": {
+        "name": "get_order",
+        "arguments": {
+          "order_id": "ORD-1001",
+          "intent": "exchange",
+          "components": "complete",
+          "damaged": "unknown",
+          "seller_fault": "no"
+        }
+      },
+      "trace": [
+        {
+          "name": "get_order",
+          "arguments": {
+            "order_id": "ORD-1001"
+          },
+          "result": "status=DELIVERED;product_id=P-1001;delivered_at=2026-10-01;used=False;seal_opened=False;custom_production_started=False;digital_redeemed=False"
+        },
+        {
+          "name": "get_product",
+          "arguments": {
+            "product_id": "P-1001"
+          },
+          "result": "is_custom=False;is_hygiene=False;is_digital=False"
+        },
+        {
+          "name": "check_exchange_eligibility",
+          "arguments": {
+            "order_id": "ORD-1001",
+            "product_id": "P-1001",
+            "as_of": "2026-10-05",
+            "components_confirmed": true,
+            "components_missing": false,
+            "resale_damage_reported": false,
+            "condition_unclear": false,
+            "special_review_requested": false
+          },
+          "result": "exchange_stock_unknown"
+        }
+      ],
+      "citations": [
+        {
+          "policy_id": "policy_exchange_v1",
+          "chunk_id": "policy_exchange_v1::01",
+          "source_path": "data/raw/policies/exchange_policy.md"
+        },
+        {
+          "policy_id": "policy_exchange_v1",
+          "chunk_id": "policy_exchange_v1::02",
+          "source_path": "data/raw/policies/exchange_policy.md"
+        },
+        {
+          "policy_id": "policy_exchange_v1",
+          "chunk_id": "policy_exchange_v1::05",
+          "source_path": "data/raw/policies/exchange_policy.md"
+        }
+      ],
+      "latency_ms": 1957.404834,
+      "input_tokens": 658,
+      "output_tokens": 84,
+      "cost_usd": null
+    },
+    {
+      "id": "q31",
+      "writer": "codex",
+      "question": "ORD-1004 보호 밀봉 뜯어봤는데 향이 마음에 안 들어요. 나머지랑 구성품 그대로면 다른 향으로 교환되나요?",
+      "expected_result": [
+        "denied"
+      ],
+      "expected_policy_ids": [
+        "policy_exchange_v1"
+      ],
+      "expected_facts": [],
+      "expected_answer": false,
+      "actual_result": "denied",
+      "result_correct": true,
+      "passed": true,
+      "wrong_allowed": false,
+      "citations_cover_expected": true,
+      "answer": "ORD-1004 주문 상품 밀봉 페이스 마스크 10매(P-1004): 위생 상품의 보호 포장이 개봉되어 단순 변심 교환 신청이 불가합니다. 받을 때부터 문제가 있었다면 하자·오배송으로 따로 확인해야 합니다.",
+      "abstained": false,
+      "outcome": "hygiene_seal_opened",
+      "router_request": {
+        "name": "get_order",
+        "arguments": {
+          "order_id": "ORD-1004",
+          "intent": "exchange",
+          "components": "unknown",
+          "damaged": "unknown",
+          "seller_fault": "no"
+        }
+      },
+      "trace": [
+        {
+          "name": "get_order",
+          "arguments": {
+            "order_id": "ORD-1004"
+          },
+          "result": "status=DELIVERED;product_id=P-1004;delivered_at=2026-10-02;used=False;seal_opened=True;custom_production_started=False;digital_redeemed=False"
+        },
+        {
+          "name": "get_product",
+          "arguments": {
+            "product_id": "P-1004"
+          },
+          "result": "is_custom=False;is_hygiene=True;is_digital=False"
+        },
+        {
+          "name": "check_exchange_eligibility",
+          "arguments": {
+            "order_id": "ORD-1004",
+            "product_id": "P-1004",
+            "as_of": "2026-10-05",
+            "components_confirmed": false,
+            "components_missing": false,
+            "resale_damage_reported": false,
+            "condition_unclear": false,
+            "special_review_requested": false
+          },
+          "result": "hygiene_seal_opened"
+        }
+      ],
+      "citations": [
+        {
+          "policy_id": "policy_exchange_v1",
+          "chunk_id": "policy_exchange_v1::04",
+          "source_path": "data/raw/policies/exchange_policy.md"
+        },
+        {
+          "policy_id": "policy_product_restrictions_v1",
+          "chunk_id": "policy_product_restrictions_v1::03",
+          "source_path": "data/raw/policies/product_restrictions.md"
+        },
+        {
+          "policy_id": "policy_exchange_v1",
+          "chunk_id": "policy_exchange_v1::03",
+          "source_path": "data/raw/policies/exchange_policy.md"
+        }
+      ],
+      "latency_ms": 1955.211625,
+      "input_tokens": 642,
+      "output_tokens": 84,
+      "cost_usd": null
+    },
+    {
+      "id": "q32",
+      "writer": "codex",
+      "question": "ORD-1002는 지금 어느 지점쯤인지 알 수 있나요? 저녁 전에 받아야 해서요.",
+      "expected_result": [
+        "hold"
+      ],
+      "expected_policy_ids": [],
+      "expected_facts": [],
+      "expected_answer": false,
+      "actual_result": "hold",
+      "result_correct": true,
+      "passed": true,
+      "wrong_allowed": false,
+      "citations_cover_expected": null,
+      "answer": "ORD-1002의 주문 상태는 SHIPPED입니다. 송장번호와 택배사 위치 정보가 없어 정확한 현재 위치는 확인할 수 없습니다.",
+      "abstained": true,
+      "outcome": "tracking_unavailable",
+      "router_request": {
+        "name": "get_order",
+        "arguments": {
+          "order_id": "ORD-1002",
+          "intent": "delivery"
+        }
+      },
+      "trace": [
+        {
+          "name": "get_order",
+          "arguments": {
+            "order_id": "ORD-1002"
+          },
+          "result": "status=SHIPPED;product_id=P-1002;delivered_at=None;used=False;seal_opened=False;custom_production_started=False;digital_redeemed=False"
+        }
+      ],
+      "citations": [
+        {
+          "policy_id": "policy_shipping_v1",
+          "chunk_id": "policy_shipping_v1::04",
+          "source_path": "data/raw/policies/shipping_policy.md"
+        }
+      ],
+      "latency_ms": 762.006,
+      "input_tokens": 624,
+      "output_tokens": 32,
+      "cost_usd": null
+    }
+  ]
+}

@@ -20,6 +20,7 @@ from supportops.eligibility import (
     requires_special_review,
 )
 from supportops.lexical import load_policy_chunks
+from supportops.product_problems import mentions_product_problem
 from supportops.structured import StructuredStore, parse_bool
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -206,6 +207,10 @@ def test_routed_components_need_support_in_the_question(question: str, routed: o
     ("ORD-1001 받아 보니 소매가 뜯어져 있어요. 환불돼요?", {"damaged": "yes"}, "special_condition_unverified"),
     ("ORD-1001 사은품이 빠진 채로 왔어요. 환불돼요?", {"components": "missing"}, "special_condition_unverified"),
     ("ORD-1001 고장난 게 왔어요. 환불해 주세요", {}, "special_condition_unverified"),
+    # 하자라고 하지 않아도 상품 문제를 말하면 기간 만료로 거절하지 않는다.
+    ("ORD-1006 새 바지인데 냄새가 너무 심해요. 환불돼요?", {}, "special_condition_unverified"),
+    # 고객이 냈다고 밝힌 훼손은 그대로 훼손 규칙을 따른다.
+    ("ORD-1001 구성품은 다 있는데 제가 못에 걸려 구멍을 냈어요. 환불돼요?", {"components": "complete", "damaged": "yes"}, "resale_damage"),
 ])
 def test_refund_uses_the_stated_condition(question: str, state: dict[str, str], outcome: str) -> None:
     """고객이 말한 구성품과 상품 상태에 맞게 판단한다."""
@@ -228,6 +233,30 @@ def test_negated_expressions_are_not_damage_or_defects() -> None:
     for question in ("오염되지 않았어요", "세탁은 안 했어요", "스크래치가 없어요"):
         assert not mentions_damage(question)
     assert not requires_special_review("다른 색으로 바꾸고 싶어요")
+
+
+@pytest.mark.parametrize("question", [
+    "세탁했더니 물이 많이 빠졌어요", "바르고 나서 두드러기가 났어요", "접시에 금이 가 있어요", "소파에서 냄새가 심하게 나요", "충전이 안 돼요",
+    # "없다", "안", "동안"이 있어도 문제가 없다는 뜻이 아닌 말
+    "얼룩이 안 지워져요", "냄새가 없어지지 않아요", "신는 동안 벗겨졌어요",
+])
+def test_problems_are_noticed_without_the_word_defect(question: str) -> None:
+    """실제 상담에 자주 나온 말은 하자나 불량이라고 하지 않아도 상품 문제로 본다."""
+    assert mentions_product_problem(question) and not requires_special_review(question)
+
+
+@pytest.mark.parametrize("question", [
+    # 문제가 없다고 하거나 가정하는 말
+    "냄새는 안 나요", "찢어지지 않았고 꺼짐 현상도 없어요", "단추도 안 떨어졌고 새 상품이에요", "얼룩이나 구멍은 없어요",
+    "트러블이 생길까 봐 아직 안 썼고, 찍힘이 있으면 안 된다는 것도 알아요",
+    # 글자만 겹치는 낱말
+    "문화상품권으로 결제했어요", "산 지 3일 된 스웨터지만 환불돼요?", "개봉제품도 환불돼요?", "물건이 새거예요", "선물이 새 상품이에요", "곰팡이 제거제랑 발열 내의를 주문했어요",
+    # 상품 이야기가 아닌 말
+    "가격이 떨어졌는데 차액을 받을 수 있나요?", "색상 변경해 주세요", "구성품 하나가 빠졌어요",
+])
+def test_similar_words_are_not_product_problems(question: str) -> None:
+    """문제가 없다는 말이나 글자만 겹치는 낱말을 상품 문제로 읽지 않는다."""
+    assert not mentions_product_problem(question)
 
 
 def test_partial_cancel_is_held() -> None:
