@@ -30,6 +30,7 @@ from supportops.eligibility import (
     requires_special_review,
 )
 from supportops.lexical import PolicyChunk
+from supportops.product_problems import mentions_product_problem
 from supportops.rag import Citation, ORDER_ID_RE, PolicyRAG, RagAnswer
 from supportops.structured import Order, OrderProductStore, Product
 from supportops.tracing import observe
@@ -287,12 +288,14 @@ class SupportAgent:
             missing = components == "missing"
             damaged = request.arguments.get("damaged") == "yes"
             opened = product.is_hygiene and not order.seal_opened and mentions_opened_seal(question)
+            # 고객이 쓰다가 생긴 훼손이라고 밝혔으면 훼손 규칙을 따르고, 아니면 받을 때부터 그랬는지 확인한다.
+            problem = not damaged and mentions_product_problem(question)
             conditions = {
                 "components_confirmed": components == "complete",
                 "components_missing": missing,
                 "resale_damage_reported": damaged,
                 "condition_unclear": opened or (not damaged and mentions_damage(question)),
-                "special_review_requested": special_review or ((missing or damaged) and mentions_arrival(question)),
+                "special_review_requested": special_review or problem or ((missing or damaged) and mentions_arrival(question)),
             }
             with observe(f"check-{intent}-eligibility", "tool", input={"as_of": effective_date.isoformat()}) as step:
                 assessment = check(order, product, effective_date, **conditions)

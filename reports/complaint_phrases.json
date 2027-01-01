@@ -1,0 +1,607 @@
+{
+  "titles_sha256": "8132f5f7dc45ff2fa475e588a27ea4e13de696b015be27abc39c63ec76452ea7",
+  "cases_sha256": "654dcfcedefa1cb4c4c67ca428cc9bea9f5ca8da525b61df72d86fe21d4978ad",
+  "goods": {
+    "12": "주방가전",
+    "13": "주방용품",
+    "14": "가구",
+    "15": "생활가전·가사용품",
+    "17": "의류·신발·가방",
+    "18": "화장품·위생용품"
+  },
+  "titles": {
+    "train": {
+      "problem_count": 29161,
+      "withdrawal_count": 17087,
+      "before": {
+        "found": 36.0,
+        "false_alarm": 6.7
+      },
+      "after": {
+        "found": 56.6,
+        "false_alarm": 8.7
+      },
+      "withdrawal_newly_matched": 347
+    },
+    "valid": {
+      "problem_count": 4453,
+      "withdrawal_count": 1785,
+      "before": {
+        "found": 38.5,
+        "false_alarm": 7.1
+      },
+      "after": {
+        "found": 58.3,
+        "false_alarm": 9.5
+      },
+      "withdrawal_newly_matched": 44
+    },
+    "test": {
+      "problem_count": 4725,
+      "withdrawal_count": 2015,
+      "before": {
+        "found": 37.5,
+        "false_alarm": 8.8
+      },
+      "after": {
+        "found": 58.3,
+        "false_alarm": 11.1
+      },
+      "withdrawal_newly_matched": 46
+    },
+    "test_unseen": {
+      "problem_count": 4615,
+      "withdrawal_count": 1944,
+      "before": {
+        "found": 37.6,
+        "false_alarm": 9.1
+      },
+      "after": {
+        "found": 58.7,
+        "false_alarm": 11.4
+      },
+      "withdrawal_newly_matched": 46
+    }
+  },
+  "online_cases": {
+    "2016": {
+      "count": 1191,
+      "title_before": 20.2,
+      "title_after": 69.7,
+      "body_before": 40.6,
+      "body_after": 89.6
+    },
+    "2017": {
+      "count": 2239,
+      "title_before": 16.6,
+      "title_after": 58.3,
+      "body_before": 30.4,
+      "body_after": 83.8
+    },
+    "2018": {
+      "count": 1834,
+      "title_before": 18.4,
+      "title_after": 59.7,
+      "body_before": 32.7,
+      "body_after": 82.4
+    },
+    "2019": {
+      "count": 1295,
+      "title_before": 35.1,
+      "title_after": 67.5,
+      "body_before": 53.0,
+      "body_after": 87.6
+    },
+    "2020": {
+      "count": 1798,
+      "title_before": 43.8,
+      "title_after": 68.6,
+      "body_before": 64.1,
+      "body_after": 88.1
+    },
+    "2016-2019": {
+      "count": 6559,
+      "title_before": 21.4,
+      "title_after": 62.6,
+      "body_before": 37.3,
+      "body_after": 85.2
+    },
+    "2016-2019_without_incidents": {
+      "count": 4717,
+      "title_before": 29.1,
+      "title_after": 69.3,
+      "body_before": 48.9,
+      "body_after": 88.2
+    }
+  },
+  "words_in_train": [
+    {
+      "word": "이물",
+      "problem": 150,
+      "withdrawal": 11,
+      "ratio": 11.6
+    },
+    {
+      "word": "벌레",
+      "problem": 73,
+      "withdrawal": 3,
+      "ratio": 20.8
+    },
+    {
+      "word": "곰팡이",
+      "problem": 88,
+      "withdrawal": 8,
+      "ratio": 9.4
+    },
+    {
+      "word": "먼지",
+      "problem": 67,
+      "withdrawal": 8,
+      "ratio": 7.2
+    },
+    {
+      "word": "냄새",
+      "problem": 470,
+      "withdrawal": 84,
+      "ratio": 4.8
+    },
+    {
+      "word": "악취",
+      "problem": 60,
+      "withdrawal": 3,
+      "ratio": 17.1
+    },
+    {
+      "word": "변질",
+      "problem": 32,
+      "withdrawal": 1,
+      "ratio": 27.3
+    },
+    {
+      "word": "부작용",
+      "problem": 548,
+      "withdrawal": 16,
+      "ratio": 29.3
+    },
+    {
+      "word": "두드러기|발진|피부염",
+      "problem": 56,
+      "withdrawal": 0,
+      "ratio": 95.7
+    },
+    {
+      "word": "트러블",
+      "problem": 83,
+      "withdrawal": 3,
+      "ratio": 23.6
+    },
+    {
+      "word": "알러지|알레르기",
+      "problem": 27,
+      "withdrawal": 5,
+      "ratio": 4.6
+    },
+    {
+      "word": "가려움|가렵",
+      "problem": 14,
+      "withdrawal": 2,
+      "ratio": 6.0
+    },
+    {
+      "word": "통증",
+      "problem": 77,
+      "withdrawal": 4,
+      "ratio": 16.4
+    },
+    {
+      "word": "화상",
+      "problem": 75,
+      "withdrawal": 0,
+      "ratio": 128.1
+    },
+    {
+      "word": "변색|누렇|누런|황변",
+      "problem": 236,
+      "withdrawal": 2,
+      "ratio": 100.8
+    },
+    {
+      "word": "탈색",
+      "problem": 104,
+      "withdrawal": 0,
+      "ratio": 177.6
+    },
+    {
+      "word": "이염",
+      "problem": 491,
+      "withdrawal": 11,
+      "ratio": 38.1
+    },
+    {
+      "word": "얼룩",
+      "problem": 92,
+      "withdrawal": 15,
+      "ratio": 5.2
+    },
+    {
+      "word": "보풀|보푸라기",
+      "problem": 198,
+      "withdrawal": 3,
+      "ratio": 56.4
+    },
+    {
+      "word": "수축",
+      "problem": 63,
+      "withdrawal": 0,
+      "ratio": 107.6
+    },
+    {
+      "word": "변형",
+      "problem": 42,
+      "withdrawal": 2,
+      "ratio": 17.9
+    },
+    {
+      "word": "구멍",
+      "problem": 121,
+      "withdrawal": 13,
+      "ratio": 7.9
+    },
+    {
+      "word": "흠집",
+      "problem": 104,
+      "withdrawal": 19,
+      "ratio": 4.7
+    },
+    {
+      "word": "스크래치|기스",
+      "problem": 94,
+      "withdrawal": 12,
+      "ratio": 6.7
+    },
+    {
+      "word": "찍힘",
+      "problem": 29,
+      "withdrawal": 5,
+      "ratio": 5.0
+    },
+    {
+      "word": "박음질|봉제",
+      "problem": 50,
+      "withdrawal": 3,
+      "ratio": 14.2
+    },
+    {
+      "word": "손상",
+      "problem": 204,
+      "withdrawal": 7,
+      "ratio": 24.9
+    },
+    {
+      "word": "균열|파열",
+      "problem": 29,
+      "withdrawal": 0,
+      "ratio": 49.5
+    },
+    {
+      "word": "(?<![가-힣])녹(?:물|슨|이\\s?[슬생나]|\\s?발생)",
+      "problem": 51,
+      "withdrawal": 0,
+      "ratio": 87.1
+    },
+    {
+      "word": "소음",
+      "problem": 354,
+      "withdrawal": 34,
+      "ratio": 8.9
+    },
+    {
+      "word": "누수",
+      "problem": 112,
+      "withdrawal": 0,
+      "ratio": 191.3
+    },
+    {
+      "word": "오작동|(?:작동|충전).{0,5}(?:안|않|못|멈)|안\\s?켜[지졌져진짐]",
+      "problem": 110,
+      "withdrawal": 9,
+      "ratio": 10.4
+    },
+    {
+      "word": "화재|감전|과열|발열|연기가\\s?[나났남]",
+      "problem": 209,
+      "withdrawal": 3,
+      "ratio": 59.5
+    },
+    {
+      "word": "폭발",
+      "problem": 73,
+      "withdrawal": 1,
+      "ratio": 62.3
+    },
+    {
+      "word": "검출",
+      "problem": 85,
+      "withdrawal": 1,
+      "ratio": 72.6
+    },
+    {
+      "word": "유해",
+      "problem": 34,
+      "withdrawal": 1,
+      "ratio": 29.0
+    },
+    {
+      "word": "리콜",
+      "problem": 44,
+      "withdrawal": 2,
+      "ratio": 18.8
+    },
+    {
+      "word": "결함",
+      "problem": 29,
+      "withdrawal": 5,
+      "ratio": 5.0
+    },
+    {
+      "word": "다[쳤친쳐침]",
+      "problem": 36,
+      "withdrawal": 1,
+      "ratio": 30.7
+    },
+    {
+      "word": "색[이상]?\\s?(?:변|바래|번[졌져진짐])",
+      "problem": 37,
+      "withdrawal": 1,
+      "ratio": 31.6
+    },
+    {
+      "word": "(?:털|물|색상?)[이도]?(?:\\s(?!안)\\S{1,3})?\\s?빠[지졌져진짐집]",
+      "problem": 318,
+      "withdrawal": 5,
+      "ratio": 54.3
+    },
+    {
+      "word": "줄(?:어|었)",
+      "problem": 52,
+      "withdrawal": 2,
+      "ratio": 22.2
+    },
+    {
+      "word": "늘어[나났난남]",
+      "problem": 25,
+      "withdrawal": 1,
+      "ratio": 21.4
+    },
+    {
+      "word": "뒤틀|휘어",
+      "problem": 32,
+      "withdrawal": 3,
+      "ratio": 9.1
+    },
+    {
+      "word": "미끄러",
+      "problem": 18,
+      "withdrawal": 0,
+      "ratio": 30.7
+    },
+    {
+      "word": "흔들[리려림]",
+      "problem": 13,
+      "withdrawal": 0,
+      "ratio": 22.2
+    },
+    {
+      "word": "소리가?\\s?[나남난심크]",
+      "problem": 58,
+      "withdrawal": 2,
+      "ratio": 24.8
+    },
+    {
+      "word": "물[이도]?(?:\\s(?!안)\\S{1,3})?\\s?[새샌샘샙샜]",
+      "problem": 23,
+      "withdrawal": 0,
+      "ratio": 39.3
+    },
+    {
+      "word": "(?<![가-힣])금이\\s?[가간갔]",
+      "problem": 20,
+      "withdrawal": 0,
+      "ratio": 34.2
+    },
+    {
+      "word": "(?<![가-힣])올이?\\s?(?:나[가간갔감]|풀)",
+      "problem": 39,
+      "withdrawal": 7,
+      "ratio": 4.8
+    },
+    {
+      "word": "찢[김겨]",
+      "problem": 12,
+      "withdrawal": 2,
+      "ratio": 5.1
+    },
+    {
+      "word": "벗겨[지졌져진짐집]",
+      "problem": 149,
+      "withdrawal": 8,
+      "ratio": 15.9
+    },
+    {
+      "word": "갈라[지졌져진짐집]",
+      "problem": 64,
+      "withdrawal": 2,
+      "ratio": 27.3
+    },
+    {
+      "word": "벌어[지졌져진짐집]",
+      "problem": 17,
+      "withdrawal": 1,
+      "ratio": 14.5
+    },
+    {
+      "word": "부러[지졌져진짐집]",
+      "problem": 41,
+      "withdrawal": 1,
+      "ratio": 35.0
+    },
+    {
+      "word": "끊어[지졌져진짐집]",
+      "problem": 30,
+      "withdrawal": 1,
+      "ratio": 25.6
+    },
+    {
+      "word": "떨어[지졌져진짐집]",
+      "problem": 144,
+      "withdrawal": 15,
+      "ratio": 8.2
+    },
+    {
+      "word": "뜯어[지졌져진짐집]",
+      "problem": 39,
+      "withdrawal": 1,
+      "ratio": 33.3
+    },
+    {
+      "word": "찢어[지졌져진짐집]",
+      "problem": 137,
+      "withdrawal": 4,
+      "ratio": 29.3
+    },
+    {
+      "word": "꺼[지졌져진짐집]",
+      "problem": 78,
+      "withdrawal": 1,
+      "ratio": 66.6
+    },
+    {
+      "word": "깨[지졌져진짐집]",
+      "problem": 23,
+      "withdrawal": 1,
+      "ratio": 19.6
+    },
+    {
+      "word": "터[지졌져진짐집]",
+      "problem": 98,
+      "withdrawal": 1,
+      "ratio": 83.7
+    }
+  ],
+  "reviews_sha256": "dc4d1aca0a148671cbe80bcb81962eee297370acab42be93c1617ce9336479c0",
+  "reviews": {
+    "low_rating": {
+      "count": 49690,
+      "before": 5.2,
+      "after": 21.5
+    },
+    "high_rating": {
+      "count": 50310,
+      "before": 0.9,
+      "after": 4.4
+    }
+  },
+  "classifier": {
+    "order_question_count": 113,
+    "rule_order_questions": [
+      "ORD-1001 구성품은 모두 있는데 커피 얼룩이 생겼어요. 환불돼요?",
+      "ORD-1006 뜯어보니 깨져 있었어요. 환불돼요?",
+      "ORD-1001 입고 나갔다가 넘어져서 소매가 찢어졌어요 환불돼요?",
+      "ORD-1001 받아 보니 소매가 뜯어져 있던데 환불해 주세요",
+      "ORD-1001 구성품이랑 선물은 다 챙겨놨어요. 제가 건조기에 돌렸더니 두 치수나 줄었는데 그냥 반품 가능할까요?",
+      "ORD-1004 받아서 꺼내 보니 보호 씰이 이미 반쯤 벌어져 있었어요. 제가 건드린 게 아닌데 환불 해주세요.",
+      "ORD-1006 오늘 처음 꺼냈는데 바지 밑단이 한쪽만 아예 박음질이 안 돼 있어요. 늦게 봤어도 환불 가능한지 확인해주세요.",
+      "ORD-1006 비닐에서 빼는 순간 허리 고무 한쪽이 끊어져 있는 걸 봤습니다. 제가 입기 전부터 이랬는데 사진 보내면 반품 접수할 수 있을까요?",
+      "ORD-1007 잠깐 입어 보는 중에 옆 봉제선이 바로 벌어졌습니다. 당기거나 빨지는 않았는데 옷을 제대로 안 박은 건지 확인해서 환불받고 싶어요."
+    ],
+    "withdrawal_only": {
+      "added_titles": 0,
+      "valid": {
+        "found": 81.9,
+        "false_alarm": 9.5
+      },
+      "test": {
+        "found": 79.5,
+        "false_alarm": 9.0
+      },
+      "order_questions": [
+        "ORD-1001 구성품은 모두 있는데 커피 얼룩이 생겼어요. 환불돼요?",
+        "ORD-1006 뜯어보니 깨져 있었어요. 환불돼요?",
+        "ORD-1001에 김치 국물이 튀었어요. 환불되나요?",
+        "ORD-1001 구성품이 모두 있는지는 잘 모르겠어요. 환불돼요?",
+        "ORD-1007은 사이즈가 커서 작은 걸로 교환하고 싶어요",
+        "ORD-1001 네이비 색으로 바꿔 주세요",
+        "ORD-1002는 언제 도착해요?",
+        "ORD-1008 카드 말고 계좌이체로 바꿀 수 있나요",
+        "ORD-1001 입고 나갔다가 넘어져서 소매가 찢어졌어요 환불돼요?",
+        "ORD-1001 받아 보니 소매가 뜯어져 있던데 환불해 주세요",
+        "ORD-1003 각인 컵 다른 디자인으로 교환돼요?",
+        "ORD-1001 옷이랑 나머지는 다 있는데 같이 온 사은품은 동생 줬어요. 이런 상태로 변심 반품 받아주시나요?",
+        "ORD-1001 구성품도 사은품도 모두 있어요. 근데 제가 아이스커피를 쏟아서 셔츠에 갈색 자국이 남았어요. 마음이 바뀌었는데 반품되나요?",
+        "ORD-1001 구성품이랑 선물은 다 챙겨놨어요. 제가 건조기에 돌렸더니 두 치수나 줄었는데 그냥 반품 가능할까요?",
+        "ORD-1001 셔츠 주문했는데 뜯어 보니 안에 아동 양말만 있네요. 그냥 돈 돌려받고 싶어요.",
+        "ORD-1004 받아서 꺼내 보니 보호 씰이 이미 반쯤 벌어져 있었어요. 제가 건드린 게 아닌데 환불 해주세요.",
+        "ORD-1006 오늘 처음 꺼냈는데 바지 밑단이 한쪽만 아예 박음질이 안 돼 있어요. 늦게 봤어도 환불 가능한지 확인해주세요.",
+        "ORD-1010 구성품이랑 사은품 다 있고 패치는 안 썼어요. 제가 보호 필름만 벗겨봤는데 마음 바뀌어서 반품되나요?",
+        "ORD-1001 흰색으로 주문했는데 파란색이 들어 있었어요. 원래 주문한 색으로 교환해 주세요.",
+        "ORD-1001 셔츠 대신 테이블 램프로 바꿔서 차액만 더 내도 되나요? 둘 가격은 다른 거 알아요. 셔츠는 새 상태고 구성품하고 사은품 다 있어요.",
+        "ORD-1004 보호 밀봉 뜯어봤는데 향이 마음에 안 들어요. 나머지랑 구성품 그대로면 다른 향으로 교환되나요?",
+        "ORD-1006 여행 갔다 이제 봤고 옷에는 아무 이상 없어요. 옷장이 꽉 차서 리넨 팬츠 반품하고 싶은데 접수되나요?",
+        "ORD-1006 비닐에서 빼는 순간 허리 고무 한쪽이 끊어져 있는 걸 봤습니다. 제가 입기 전부터 이랬는데 사진 보내면 반품 접수할 수 있을까요?",
+        "ORD-1004 주문 내역엔 마스크 10장이 찍혀 있는데 배달된 상자에는 바디 패치만 들어 있더라고요. 제 주문 상품 대신 엉뚱한 게 온 건데 환불받고 싶어요.",
+        "ORD-1001 셔츠는 그대로인데 상자에 뭘 같이 넣어야 하는지 기억이 안 나서요. 구성품 확인 전에도 환불 신청이 된다고 보면 될까요?",
+        "ORD-1001 셔츠 색만 다른 걸로 받고 싶어요. 택도 붙어 있고 구성품과 사은품 다 있는데 교환 여분이 있나요?",
+        "ORD-1007 잠깐 입어 보는 중에 옆 봉제선이 바로 벌어졌습니다. 당기거나 빨지는 않았는데 옷을 제대로 안 박은 건지 확인해서 환불받고 싶어요."
+      ]
+    },
+    "with_other_reasons": {
+      "added_titles": 41896,
+      "valid": {
+        "found": 79.3,
+        "false_alarm": 9.5
+      },
+      "test": {
+        "found": 77.4,
+        "false_alarm": 9.5
+      },
+      "order_questions": [
+        "ORD-1001 구성품은 모두 있는데 커피 얼룩이 생겼어요. 환불돼요?",
+        "ORD-1006 뜯어보니 깨져 있었어요. 환불돼요?",
+        "ORD-1001에 김치 국물이 튀었어요. 환불되나요?",
+        "ORD-1007은 사이즈가 커서 작은 걸로 교환하고 싶어요",
+        "ORD-1001 네이비 색으로 바꿔 주세요",
+        "ORD-1008 카드 말고 계좌이체로 바꿀 수 있나요",
+        "ORD-1001 입고 나갔다가 넘어져서 소매가 찢어졌어요 환불돼요?",
+        "ORD-1001 받아 보니 소매가 뜯어져 있던데 환불해 주세요",
+        "ORD-1003 각인 컵 다른 디자인으로 교환돼요?",
+        "ORD-1001 옷이랑 나머지는 다 있는데 같이 온 사은품은 동생 줬어요. 이런 상태로 변심 반품 받아주시나요?",
+        "ORD-1004 받아서 꺼내 보니 보호 씰이 이미 반쯤 벌어져 있었어요. 제가 건드린 게 아닌데 환불 해주세요.",
+        "ORD-1006 오늘 처음 꺼냈는데 바지 밑단이 한쪽만 아예 박음질이 안 돼 있어요. 늦게 봤어도 환불 가능한지 확인해주세요.",
+        "ORD-1004 보호 밀봉 뜯어봤는데 향이 마음에 안 들어요. 나머지랑 구성품 그대로면 다른 향으로 교환되나요?",
+        "ORD-1006 여행 갔다 이제 봤고 옷에는 아무 이상 없어요. 옷장이 꽉 차서 리넨 팬츠 반품하고 싶은데 접수되나요?",
+        "ORD-1006 비닐에서 빼는 순간 허리 고무 한쪽이 끊어져 있는 걸 봤습니다. 제가 입기 전부터 이랬는데 사진 보내면 반품 접수할 수 있을까요?",
+        "ORD-1001 셔츠는 그대로인데 상자에 뭘 같이 넣어야 하는지 기억이 안 나서요. 구성품 확인 전에도 환불 신청이 된다고 보면 될까요?",
+        "ORD-1007 잠깐 입어 보는 중에 옆 봉제선이 바로 벌어졌습니다. 당기거나 빨지는 않았는데 옷을 제대로 안 박은 건지 확인해서 환불받고 싶어요."
+      ]
+    }
+  },
+  "router": {
+    "model": "qwen2.5:3b",
+    "problem": {
+      "count": 200,
+      "no_tool_call": 1,
+      "rule_before": 41.0,
+      "rule_after": 59.5,
+      "before": 53.0,
+      "after": 65.0
+    },
+    "withdrawal": {
+      "count": 200,
+      "no_tool_call": 0,
+      "rule_before": 6.0,
+      "rule_after": 8.0,
+      "before": 10.0,
+      "after": 12.0
+    }
+  }
+}

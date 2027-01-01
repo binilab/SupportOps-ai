@@ -18,9 +18,11 @@ from supportops.structured import StructuredStore
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
+import evaluate_complaints as complaints  # noqa: E402
 import evaluate_formats  # noqa: E402
 import evaluate_holdout as holdout  # noqa: E402
 import judge_rag  # noqa: E402
+import replay_orders  # noqa: E402
 import summarize_providers  # noqa: E402
 
 POLICY_IDS = {"policy_refund_v1", "policy_cancel_v1", "policy_shipping_v1"}
@@ -211,3 +213,51 @@ def test_holdout_does_not_overwrite_report(tmp_path: Path, monkeypatch: pytest.M
     with pytest.raises(SystemExit):
         holdout.main()
     assert report.read_text(encoding="utf-8") == "{}"
+
+
+def test_complaint_titles_keep_only_shop_goods(tmp_path: Path) -> None:
+    """쇼핑몰에서 파는 품목의 품질·안전 상담과 청약철회 상담만 평가에 쓴다."""
+    rows = [
+        "사건번호,접수일자,품목코드,품목명,사건제목,상담이유코드",
+        '2020-1,2020-09-01,170402,셔츠,"세탁 후 ""이염""이 생긴 셔츠",608',
+        "2020-2,2020-08-01,140302,소파,소파 단순 반품 문의,606",
+        "2020-3,2020-01-01,170402,셔츠,셔츠 배송 지연,607",
+        "2020-4,2020-01-01,130102,정수기대여(렌트),정수기 물맛 이상,608",
+        "2020-5,2020-01-01,370306,영화관람,영화관 의자 파손,608",
+    ]
+    path = tmp_path / "titles.csv"
+    path.write_bytes("\r\n".join(rows).encode("cp949"))
+    titles = complaints.read_titles(complaints.read_rows(path))
+    assert [(item.month, item.text, item.problem) for item in titles] == [
+        ("2020-09", '세탁 후 "이염"이 생긴 셔츠', True), ("2020-08", "소파 단순 반품 문의", False),
+    ]
+
+
+def test_complaint_router_check_follows_agent_rules() -> None:
+    """라우터가 고객 훼손이라고 한 문장은 서비스처럼 상품 문제로 넘기지 않는다."""
+    class DamageRouter:
+        def choose(self, question: str) -> ToolRequest | None:
+            if "문의" in question:
+                return None
+            return ToolRequest("get_order", {"damaged": "yes" if "구멍" in question else "no", "seller_fault": "no"})
+
+    titles = [
+        complaints.Title("2020-09", "니트 구멍", True), complaints.Title("2020-09", "니트 보풀", True),
+        complaints.Title("2020-09", "니트 불량", True), *[complaints.Title("2020-09", "니트 냄새 문의", False)] * 3,
+    ]
+    result = complaints.evaluate_router(titles, 3, DamageRouter())
+    assert result["problem"] == {
+        "count": 3, "no_tool_call": 0, "rule_before": 33.3, "rule_after": 100.0, "before": 33.3, "after": 66.7,
+    }
+    assert result["withdrawal"] == {
+        "count": 3, "no_tool_call": 3, "rule_before": 0.0, "rule_after": 100.0, "before": 0.0, "after": 100.0,
+    }
+
+
+@pytest.mark.parametrize("name", complaints.ORDER_REPORTS)
+def test_rules_keep_recorded_order_answers(name: str) -> None:
+    """저장해 둔 라우터 출력으로 다시 판단했을 때 맞던 답이 줄지 않는지 확인한다."""
+    saved = json.loads((ROOT / f"reports/{name}.json").read_text(encoding="utf-8"))
+    result = replay_orders.replay(saved["cases"])
+    assert result["passed_after"] >= result["passed_before"]
+    assert result["wrong_allowed_after"] <= sum(case.get("wrong_allowed", False) for case in saved["cases"])
