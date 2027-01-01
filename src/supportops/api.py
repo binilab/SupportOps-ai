@@ -14,9 +14,9 @@ from __future__ import annotations
 import json
 import logging
 import os
+import threading
 from contextlib import asynccontextmanager, nullcontext
 from datetime import date
-from functools import lru_cache
 from pathlib import Path
 from time import perf_counter
 from typing import AsyncIterator, Callable, Iterator
@@ -110,19 +110,29 @@ class AnswerResponse(BaseModel):
     trace: list[ToolTraceResponse]
 
 
-@lru_cache(maxsize=1)
+_RAG_LOCK = threading.Lock()
+_RAG_INSTANCE: PolicyRAG | None = None
+
+
 def _production_rag() -> PolicyRAG:
     """서비스용 정책 RAG를 만든다 (하이브리드 검색 + 설정한 LLM).
 
     임베딩 모델을 불러오는 데 시간이 걸려서, 서버 시작 시점이 아니라 첫 정책 질문이 올 때 한 번만 만든다.
     """
-    from supportops.dense import DensePolicyIndex, load_embedding_model
-    from supportops.hybrid import HybridPolicyIndex
-    from supportops.lexical import BM25PolicyIndex
+    global _RAG_INSTANCE
+    if _RAG_INSTANCE is not None:
+        return _RAG_INSTANCE
+    with _RAG_LOCK:
+        if _RAG_INSTANCE is not None:
+            return _RAG_INSTANCE
+        from supportops.dense import DensePolicyIndex, load_embedding_model
+        from supportops.hybrid import HybridPolicyIndex
+        from supportops.lexical import BM25PolicyIndex
 
-    chunks = load_policy_chunks(ROOT / "data/raw/policies", ROOT)
-    retriever = HybridPolicyIndex(BM25PolicyIndex(chunks), DensePolicyIndex(chunks, load_embedding_model()))
-    return PolicyRAG(retriever, make_answer_model())
+        chunks = load_policy_chunks(ROOT / "data/raw/policies", ROOT)
+        retriever = HybridPolicyIndex(BM25PolicyIndex(chunks), DensePolicyIndex(chunks, load_embedding_model()))
+        _RAG_INSTANCE = PolicyRAG(retriever, make_answer_model())
+        return _RAG_INSTANCE
 
 
 def create_app(

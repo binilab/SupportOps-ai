@@ -185,6 +185,9 @@ def test_only_a_stated_reference_date_changes_the_period() -> None:
     ("구성품 모두 누락 없이 보관했어요", "complete", "complete"),
     ("구성품은 다 있고 흠집은 하나도 없어요", "complete", "complete"),
     ("사은품은 동생 줬어요", "missing", "missing"),
+    # 정중한 질문 어미의 "있을까요"는 구성품 불확실 표현으로 읽지 않는다.
+    ("ORD-1001 구성품과 사은품 다 있는데 환불 받을 수 있을까요?", "complete", "complete"),
+    ("ORD-1001 사은품 버렸는데 환불 받을 수 있을까요?", "missing", "missing"),
 ])
 def test_routed_components_need_support_in_the_question(question: str, routed: object, expected: str) -> None:
     """라우터가 뽑은 구성품 상태는 질문에 근거가 있을 때만 받아들인다."""
@@ -211,6 +214,8 @@ def test_routed_components_need_support_in_the_question(question: str, routed: o
     ("ORD-1006 새 바지인데 냄새가 너무 심해요. 환불돼요?", {}, "special_condition_unverified"),
     # 고객이 냈다고 밝힌 훼손은 그대로 훼손 규칙을 따른다.
     ("ORD-1001 구성품은 다 있는데 제가 못에 걸려 구멍을 냈어요. 환불돼요?", {"components": "complete", "damaged": "yes"}, "resale_damage"),
+    # "갔다 왔는데"처럼 배송 도착과 무관한 "왔"은 상품 도착 표현으로 보지 않는다.
+    ("ORD-1001 여행 갔다 왔는데 사은품 버렸어요. 환불돼요?", {"components": "missing"}, "components_missing"),
 ])
 def test_refund_uses_the_stated_condition(question: str, state: dict[str, str], outcome: str) -> None:
     """고객이 말한 구성품과 상품 상태에 맞게 판단한다."""

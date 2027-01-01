@@ -4,7 +4,7 @@
 
 - **정책 검색** · [자체 개발 평가셋 37문항](docs/EXPERIMENTS.md#2-정책-검색)에서 Recall@3는 BM25와 Dense가 각각 83.8%, **Hybrid RRF가 93.2%였습니다**.
 - **실제 상담으로 확인** · 공정거래위원회가 공개한 [소비자 상담 제목](docs/EXPERIMENTS.md#실제-소비자-상담으로-다시-잰-상품-문제-표현-2027-01-01) 4,725건으로 재서, 상품 문제를 알아채는 규칙을 37.5%에서 **58.3%로 높였습니다**(LLM까지 합치면 53% → 65%).
-- **구현** · FastAPI · [MCP](docs/DESIGN.md#9-도구를-mcp-서버로도-제공) · [Langfuse](docs/EXPERIMENTS.md#7-langfuse-트레이스로-본-eval_0033) · [GitHub Actions 테스트 163개 통과](https://github.com/binilab/SupportOps-ai/actions/workflows/ci.yml)
+- **구현** · FastAPI · [MCP](docs/DESIGN.md#9-도구를-mcp-서버로도-제공) · [Langfuse](docs/EXPERIMENTS.md#7-langfuse-트레이스로-본-eval_0033) · [GitHub Actions 테스트 166개 통과](https://github.com/binilab/SupportOps-ai/actions/workflows/ci.yml)
 - **검색 구조** · 메모리에서 BM25와 Dense의 검색 순위를 RRF로 결합합니다. 같은 임베딩을 pgvector에도 저장해 검색 결과를 별도로 비교했습니다.
 - **[공개 데모 열기](https://supportops-ai-demo-e00z.onrender.com)** · 가상 쇼핑몰의 5개 시나리오만 체험할 수 있습니다. 정책 답변은 미리 생성했고, 주문 조회와 취소 가능 여부는 요청 시 서버에서 처리합니다.
 

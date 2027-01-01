@@ -29,7 +29,9 @@ def customer_components(question: str, routed: object, *, gifts_required: bool =
     """
     items = "구성품|부속품|사은품" if gifts_required else "구성품|부속품"
     text = re.sub(r"(?:누락|빠짐|빠진\s?(?:것|거))\s?없이", "", question)
-    if re.search(r"아마|것\s?같|있을|있는지|모르|확인\s?(?:못|안)", text):
+    # "환불 받을 수 있을까요?"처럼 질문 어미의 "있을/있는지"는 구성품 불확실 표현으로 보지 않는다.
+    cleaned = re.sub(r"수\s*있(?:을까요?|는지)", "", text)
+    if re.search(r"아마|것\s?같|있을(?!까요?)|있는지|모르|확인\s?(?:못|안)", cleaned):
         return "unknown"
     # "구성품은 다 있고 흠집은 없어요"의 "없"을 구성품에 붙여 읽지 않게 "있"을 넘어가지 않는다.
     absent = re.search(rf"(?:{items})(?:(?!있).){{0,30}}(?:없|빠[졌진]|버[렸리]|잃|분실|썼|써\s?버|줬|먹)", text)
@@ -56,7 +58,11 @@ def mentions_arrival(question: str) -> bool:
 
     받을 때부터 훼손되거나 빠져 있었다면 고객 책임이 아니므로 불가로 답하지 않고 확인을 요청해야 한다.
     """
-    return bool(re.search(r"(?:받아|열어|뜯어|꺼내)\s?보니|받자마자|처음부터|왔|도착", question))
+    return bool(re.search(
+        r"(?:받아|열어|뜯어|꺼내)\s?보니|받자마자|처음부터|받았는데|수령했는데"
+        r"|(?:채로|안|빠져|깨져|찢어져|묻어|젖어|배송|택배.{0,6})\s?왔|도착",
+        question,
+    ))
 
 
 def is_partial_cancel(question: str) -> bool:

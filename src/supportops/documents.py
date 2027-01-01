@@ -113,26 +113,30 @@ def read_xlsx(path: Path) -> ParsedPolicy:
     """엑셀: 첫 칸이 제목, `정책 ID` 행, `구분 | 내용` 표. 비어 있는 구분 칸은 위 칸 값을 이어 쓴다."""
     from openpyxl import load_workbook
 
-    sheet = load_workbook(path, read_only=True, data_only=True).worksheets[0]
-    title, policy_id = "", ""
-    sections: list[ParsedSection] = []
-    in_table = False
-    for row in sheet.iter_rows(values_only=True):
-        cells = ["" if value is None else str(value).strip() for value in row]
-        if not any(cells):
-            continue
-        first, second = cells[0], cells[1] if len(cells) > 1 else ""
-        if not title:
-            title = first
-        elif first.replace(" ", "") == "정책ID":
-            policy_id = second
-        elif first == "구분" and second == "내용":
-            in_table = True
-        elif in_table and second:
-            if first:
-                sections.append(ParsedSection(first))
-            if sections:
-                sections[-1].blocks.append(("bullet", second))
+    wb = load_workbook(path, read_only=True, data_only=True)
+    try:
+        sheet = wb.worksheets[0]
+        title, policy_id = "", ""
+        sections: list[ParsedSection] = []
+        in_table = False
+        for row in sheet.iter_rows(values_only=True):
+            cells = ["" if value is None else str(value).strip() for value in row]
+            if not any(cells):
+                continue
+            first, second = cells[0], cells[1] if len(cells) > 1 else ""
+            if not title:
+                title = first
+            elif first.replace(" ", "") == "정책ID":
+                policy_id = second
+            elif first == "구분" and second == "내용":
+                in_table = True
+            elif in_table and second:
+                if first:
+                    sections.append(ParsedSection(first))
+                if sections:
+                    sections[-1].blocks.append(("bullet", second))
+    finally:
+        wb.close()
     return _checked(ParsedPolicy(title, policy_id, sections), path)
 
 
@@ -349,8 +353,12 @@ def extract_plain_text(path: Path) -> str:
     if suffix == ".xlsx":
         from openpyxl import load_workbook
 
-        sheet = load_workbook(path, read_only=True, data_only=True).worksheets[0]
-        rows = [" ".join(str(v) for v in row if v is not None) for row in sheet.iter_rows(values_only=True)]
+        wb = load_workbook(path, read_only=True, data_only=True)
+        try:
+            sheet = wb.worksheets[0]
+            rows = [" ".join(str(v) for v in row if v is not None) for row in sheet.iter_rows(values_only=True)]
+        finally:
+            wb.close()
         return "\n".join(rows)
     if suffix == ".pptx":
         from pptx import Presentation

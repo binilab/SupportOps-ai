@@ -51,7 +51,9 @@ def make_engine(database_url: str) -> Engine:
 
     `postgresql://` 주소는 psycopg 3 드라이버를 쓰도록 `postgresql+psycopg://`로 바꾼다.
     """
-    if database_url.startswith("postgresql://"):
+    if database_url.startswith("postgres://"):
+        database_url = database_url.replace("postgres://", "postgresql+psycopg://", 1)
+    elif database_url.startswith("postgresql://"):
         database_url = database_url.replace("postgresql://", "postgresql+psycopg://", 1)
     if not database_url.startswith("postgresql+psycopg://"):
         raise ValueError("SUPPORTOPS_DATABASE_URL must use postgresql:// or postgresql+psycopg://")

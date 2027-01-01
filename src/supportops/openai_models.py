@@ -66,13 +66,16 @@ def make_client() -> openai.OpenAI:
 
 def cache_tokens(response: Any) -> tuple[int, int]:
     """입력 토큰 중 (캐시에서 읽은 토큰, 캐시에 쓴 토큰)."""
-    details = response.usage.input_tokens_details
+    usage = getattr(response, "usage", None)
+    details = getattr(usage, "input_tokens_details", None)
     return getattr(details, "cached_tokens", 0) or 0, getattr(details, "cache_write_tokens", 0) or 0
 
 
 def usage_of(response: Any, model: str) -> tuple[int, int, float | None]:
     """응답의 (입력 토큰, 출력 토큰, 비용)."""
-    usage = response.usage
+    usage = getattr(response, "usage", None)
+    if usage is None:
+        return 0, 0, None
     return usage.input_tokens, usage.output_tokens, cost_usd(
         model, usage.input_tokens, usage.output_tokens, *cache_tokens(response)
     )
@@ -88,7 +91,8 @@ def _record(response: Any, model: str, step: Observation) -> None:
         if item.type in {"function_call", "message"}
     ]
     step.record_generation(output, input_tokens, output_tokens, cost)
-    reasoning = getattr(response.usage.output_tokens_details, "reasoning_tokens", None)
+    usage = getattr(response, "usage", None)
+    reasoning = getattr(getattr(usage, "output_tokens_details", None), "reasoning_tokens", None)
     cached, cache_write = cache_tokens(response)
     step.update(metadata={
         "status": response.status, "reasoning_tokens": reasoning,
